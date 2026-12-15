@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="420" viewBox="0 0 780 420">
+<rect width="100%" height="100%" fill="#ffffff" rx="12"/>
+<rect x="0.5" y="0.5" width="779" height="419" fill="none" stroke="#e2e8f0" rx="12"/>
+<text x="32" y="38" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Price Range Search: Binary Search O(log N) vs Linear Scan O(N)</text>
+<text x="32" y="60" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Number of comparison steps from N = 1,000 up to N = 2,000,000 products</text>
+<line x1="85" y1="340.0" x2="725" y2="340.0" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+<text x="75" y="344.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">10^0</text>
+<line x1="85" y1="305.7" x2="725" y2="305.7" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+<text x="75" y="309.7" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">10^1</text>
+<line x1="85" y1="271.4" x2="725" y2="271.4" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+<text x="75" y="275.4" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">10^2</text>
+<line x1="85" y1="237.1" x2="725" y2="237.1" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+<text x="75" y="241.1" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">10^3</text>
+<line x1="85" y1="202.9" x2="725" y2="202.9" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+<text x="75" y="206.9" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">10^4</text>
+<line x1="85" y1="168.6" x2="725" y2="168.6" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+<text x="75" y="172.6" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">10^5</text>
+<line x1="85" y1="134.3" x2="725" y2="134.3" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+<text x="75" y="138.3" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">10^6</text>
+<line x1="85" y1="100.0" x2="725" y2="100.0" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+<text x="75" y="104.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">10^7</text>
+<line x1="85" y1="340" x2="725" y2="340" stroke="#94a3b8"/>
+<text x="20" y="220.0" transform="rotate(-90 20 220.0)" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Steps (log10)</text>
+<text x="120.0" y="364" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">1,000</text>
+<text x="262.5" y="364" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">10,000</text>
+<text x="405.0" y="364" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">100,000</text>
+<text x="547.5" y="364" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">1,000,000</text>
+<text x="690.0" y="364" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">2,000,000</text>
+<polyline fill="none" stroke="#dc2626" stroke-width="3" points="120.0,237.1 262.5,202.9 405.0,168.6 547.5,134.3 690.0,124.0"/>
+<polyline fill="none" stroke="#059669" stroke-width="3" points="120.0,296.2 262.5,291.5 405.0,287.9 547.5,285.1 690.0,284.3"/>
+<circle cx="120.0" cy="237.1" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+<text x="120.0" y="227.1" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#dc2626">1,000</text>
+<circle cx="262.5" cy="202.9" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+<text x="262.5" y="192.9" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#dc2626">10,000</text>
+<circle cx="405.0" cy="168.6" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+<text x="405.0" y="158.6" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#dc2626">100,000</text>
+<circle cx="547.5" cy="134.3" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+<text x="547.5" y="124.3" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#dc2626">1,000,000</text>
+<circle cx="690.0" cy="124.0" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+<text x="690.0" y="114.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#dc2626">2,000,000</text>
+<circle cx="120.0" cy="296.2" r="5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+<text x="120.0" y="286.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#059669">19 steps</text>
+<circle cx="262.5" cy="291.5" r="5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+<text x="262.5" y="281.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#059669">26 steps</text>
+<circle cx="405.0" cy="287.9" r="5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+<text x="405.0" y="277.9" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#059669">33 steps</text>
+<circle cx="547.5" cy="285.1" r="5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+<text x="547.5" y="275.1" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#059669">40 steps</text>
+<circle cx="690.0" cy="284.3" r="5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+<text x="690.0" y="274.3" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#059669">42 steps</text>
+<rect x="210" y="382" width="12" height="12" fill="#059669" rx="2"/>
+<text x="228" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">Binary Range Search O(log N)</text>
+<rect x="430" y="382" width="12" height="12" fill="#dc2626" rx="2"/>
+<text x="448" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">Linear Range Scan O(N)</text>
+</svg>
