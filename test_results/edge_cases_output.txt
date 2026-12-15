@@ -1,0 +1,10 @@
+PASS | Case 1: Empty list [] handled by all 3 sorts and range search
+PASS | Case 2: Single element [49.99] preserved and found in range
+PASS | Case 3: Duplicate prices & stability verified (Insertion=Stable, Merge=Stable, Quick=Unstable)
+PASS | Case 4: Negative and zero prices [-100.0 .. 12.0] sorted accurately
+PASS | Case 5: Already sorted (N=50) verified; Insertion Sort O(N) = 49 comparisons
+PASS | Case 6: Reverse sorted (N=50) verified; Insertion Sort O(N^2) = 1225 comparisons
+PASS | Case 7: Binary price range search boundaries, duplicates, and empty ranges verified
+PASS | Case 8: Real dataset (N=1500) sorted & range-searched (Binary=21 steps vs Linear=1500 steps)
+
+All 8/8 edge case and unit tests passed.
