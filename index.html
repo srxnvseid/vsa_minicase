@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VSA Mini-Case — E-Commerce Sorting &amp; Search Engine</title>
+  <link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+  <header class="telemetry-bar">
+    <div class="telemetry-top">
+      <div class="brand-group">
+        <span class="brand-title">ShopSort Lab</span>
+        <span class="brand-sub">Variant B · 1,500 Real Products</span>
+      </div>
+      <div class="metrics-strip">
+        <div class="metric-pill">
+          <span class="metric-label">Algorithm</span>
+          <span class="metric-value" id="topAlgoName">Merge Sort</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">Time</span>
+          <span class="metric-value mono" id="topTime">0.00 ms</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">Comparisons</span>
+          <span class="metric-value mono" id="topComparisons">0</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">Writes / Swaps</span>
+          <span class="metric-value mono" id="topWrites">0</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">Total Steps</span>
+          <span class="metric-value mono" id="topSteps">0</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">Big-O (Best / Avg / Worst)</span>
+          <span class="metric-value mono" id="topBigO">Ω(N log N) · Θ(N log N) · O(N log N)</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">Space</span>
+          <span class="metric-value mono" id="topSpace">O(N)</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">Stability</span>
+          <span class="badge badge-stable" id="topStability">Stable</span>
+        </div>
+      </div>
+    </div>
+    <div class="telemetry-step-row">
+      <span class="step-tag" id="topStepCounter">Ready</span>
+      <span class="step-desc" id="topStepText">Select a sorting algorithm to run on 1,500 marketplace products or inspect step-by-step execution.</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="topProgressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav">
+    <div class="nav-inner">
+      <button class="nav-tab active" data-tab="marketplace">1. Marketplace (1,500 Products)</button>
+      <button class="nav-tab" data-tab="visualizer">2. VisuAlgo Step-by-Step</button>
+      <button class="nav-tab" data-tab="scale">3. Edge Cases &amp; 1M+ Scale Lab</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section id="tab-marketplace" class="tab-panel active">
+      <div class="control-card">
+        <div class="control-row">
+          <div class="control-group">
+            <label class="field-label">Sort Algorithm (From Scratch)</label>
+            <div class="btn-group">
+              <button class="btn btn-algo" data-sort="insertion">Insertion Sort</button>
+              <button class="btn btn-algo active" data-sort="merge">Merge Sort</button>
+              <button class="btn btn-algo" data-sort="quick">Quick Sort</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="field-label">Input Order</label>
+            <div class="btn-group">
+              <button class="btn btn-order active" data-order="random">Random</button>
+              <button class="btn btn-order" data-order="ascending">Ascending</button>
+              <button class="btn btn-order" data-order="descending">Descending</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="field-label">Category</label>
+            <select id="categoryFilter" class="input-field">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+          <div class="control-group grow">
+            <label class="field-label">Search Title</label>
+            <input type="text" id="titleSearch" class="input-field" placeholder="Search 1,500 products...">
+          </div>
+        </div>
+
+        <div class="control-row range-row">
+          <div class="control-group">
+            <label class="field-label">Min Price ($)</label>
+            <input type="number" id="minPriceInput" class="input-field short" value="20" min="0" step="1">
+          </div>
+          <div class="control-group">
+            <label class="field-label">Max Price ($)</label>
+            <input type="number" id="maxPriceInput" class="input-field short" value="60" min="0" step="1">
+          </div>
+          <div class="control-group align-end">
+            <button class="btn btn-primary" id="runRangeSearchBtn">Binary Search Price Range</button>
+            <button class="btn btn-ghost" id="clearRangeBtn">Clear Filter</button>
+          </div>
+          <div class="range-result-box" id="rangeResultBox">
+            Binary Range Search ready on price-sorted catalog.
+          </div>
+        </div>
+      </div>
+
+      <div class="stability-card">
+        <div class="stability-header">
+          <div>
+            <h2>Equal-Price Stability Proof ($29.99 Group)</h2>
+            <p class="muted">Products with the exact same price must keep their original rating order after sorting by price.</p>
+          </div>
+          <span class="badge badge-stable" id="stabilityProofBadge">Order Preserved</span>
+        </div>
+        <div class="stability-columns">
+          <div class="stability-col">
+            <h3>Before Sort (Original Rating Order)</h3>
+            <div class="stability-chips" id="stabilityBeforeList"></div>
+          </div>
+          <div class="stability-col">
+            <h3>After <span id="stabilityAlgoLabel">Merge Sort</span></h3>
+            <div class="stability-chips" id="stabilityAfterList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="catalog-toolbar">
+        <span class="catalog-count" id="catalogCount">Showing 1-24 of 1,500 products</span>
+        <div class="pagination-controls">
+          <button class="btn btn-ghost" id="prevPageBtn">Prev</button>
+          <span class="mono page-label" id="pageIndicator">Page 1 / 63</span>
+          <button class="btn btn-ghost" id="nextPageBtn">Next</button>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section id="tab-visualizer" class="tab-panel">
+      <div class="control-card">
+        <div class="control-row">
+          <div class="control-group">
+            <label class="field-label">Algorithm</label>
+            <div class="btn-group">
+              <button class="btn viz-algo active" data-viz-algo="insertion">Insertion Sort</button>
+              <button class="btn viz-algo" data-viz-algo="merge">Merge Sort</button>
+              <button class="btn viz-algo" data-viz-algo="quick">Quick Sort</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="field-label">Real Data Pattern</label>
+            <div class="btn-group">
+              <button class="btn viz-order active" data-viz-order="random">Random</button>
+              <button class="btn viz-order" data-viz-order="ascending">Ascending</button>
+              <button class="btn viz-order" data-viz-order="descending">Descending</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="field-label">Items</label>
+            <select id="vizCountSelect" class="input-field short">
+              <option value="10">10 items</option>
+              <option value="14" selected>14 items</option>
+              <option value="18">18 items</option>
+              <option value="22">22 items</option>
+            </select>
+          </div>
+          <div class="control-group align-end">
+            <button class="btn btn-ghost" id="vizResampleBtn">Load Real Slice</button>
+          </div>
+        </div>
+
+        <div class="playback-bar">
+          <div class="playback-buttons">
+            <button class="btn btn-ghost" id="vizResetBtn">Reset</button>
+            <button class="btn btn-ghost" id="vizPrevBtn">Prev Step</button>
+            <button class="btn btn-primary" id="vizPlayBtn">Play</button>
+            <button class="btn btn-ghost" id="vizNextBtn">Next Step</button>
+          </div>
+          <div class="scrubber-wrap">
+            <input type="range" id="vizSlider" min="0" max="0" value="0">
+            <span class="mono step-readout" id="vizStepLabel">Step 0 / 0</span>
+          </div>
+          <div class="speed-group">
+            <span class="field-label inline">Speed</span>
+            <button class="btn btn-speed" data-speed="0.5">0.5x</button>
+            <button class="btn btn-speed active" data-speed="1">1x</button>
+            <button class="btn btn-speed" data-speed="2">2x</button>
+            <button class="btn btn-speed" data-speed="4">4x</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="viz-split">
+        <div class="viz-stage-card">
+          <div class="stage-header">
+            <div>
+              <h2 id="vizStageTitle">Insertion Sort — Real Marketplace Slice</h2>
+              <p class="muted" id="vizStepNote">Press Play or Next Step to inspect comparisons, writes, and equal-price stability.</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="dot dot-default"></i>Default</span>
+              <span class="legend-item"><i class="dot dot-compare"></i>Compare</span>
+              <span class="legend-item"><i class="dot dot-swap"></i>Swap / Write</span>
+              <span class="legend-item"><i class="dot dot-pivot"></i>Key / Pivot</span>
+              <span class="legend-item"><i class="dot dot-sorted"></i>Sorted</span>
+            </div>
+          </div>
+          <div class="bars-canvas" id="vizBarsCanvas"></div>
+          <div class="viz-stats-footer">
+            <span>Comparisons: <strong class="mono" id="vizComps">0</strong></span>
+            <span>Writes / Swaps: <strong class="mono" id="vizWrites">0</strong></span>
+            <span>Stability on Equal Prices: <strong id="vizStabilityTag">Checking...</strong></span>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-header">
+            <h2 id="vizCodeTitle">Python Implementation (src/sorting.py)</h2>
+            <span class="mono line-pill" id="vizActiveLinePill">Line -</span>
+          </div>
+          <div class="code-viewer" id="vizCodeViewer"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-scale" class="tab-panel">
+      <div class="scale-card">
+        <div class="section-head">
+          <div>
+            <h2>Unit &amp; Edge Cases Lab (All 6+ Required Scenarios)</h2>
+            <p class="muted">Click any edge case to test all three algorithms live and inspect stability and step counts.</p>
+          </div>
+          <button class="btn btn-primary" id="runAllEdgeCasesBtn">Run All Edge Cases</button>
+        </div>
+        <div class="edge-pills" id="edgeCaseButtons"></div>
+        <div class="edge-results-grid" id="edgeResultsGrid"></div>
+      </div>
+
+      <div class="scale-card">
+        <div class="section-head">
+          <div>
+            <h2>1,000,000+ Products Step-by-Step Scale Visualizer</h2>
+            <p class="muted">Step forward and backward at 1x or 2x to observe what happens when the catalog reaches 1,000,000+ products.</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn scale-mode-btn active" data-scale-mode="sort">Sorting Scale (10 to 10M)</button>
+            <button class="btn scale-mode-btn" data-scale-mode="search">1M Binary Range Search (20 Steps)</button>
+          </div>
+        </div>
+
+        <div class="playback-bar">
+          <div class="playback-buttons">
+            <button class="btn btn-ghost" id="scaleResetBtn">Reset</button>
+            <button class="btn btn-ghost" id="scalePrevBtn">Prev Step</button>
+            <button class="btn btn-primary" id="scalePlayBtn">Play</button>
+            <button class="btn btn-ghost" id="scaleNextBtn">Next Step</button>
+          </div>
+          <div class="scrubber-wrap">
+            <input type="range" id="scaleSlider" min="0" max="0" value="0">
+            <span class="mono step-readout" id="scaleStepLabel">Step 1 / 7</span>
+          </div>
+          <div class="speed-group">
+            <span class="field-label inline">Speed</span>
+            <button class="btn btn-scale-speed" data-scale-speed="0.5">0.5x</button>
+            <button class="btn btn-scale-speed active" data-scale-speed="1">1x</button>
+            <button class="btn btn-scale-speed" data-scale-speed="2">2x</button>
+          </div>
+        </div>
+
+        <div class="viz-split">
+          <div class="viz-stage-card">
+            <div class="stage-header">
+              <div>
+                <h2 id="scaleStageTitle">Catalog Size N = 1,000,000</h2>
+                <p class="muted" id="scaleStageNote">Step through growth from N = 10 to N = 10,000,000.</p>
+              </div>
+            </div>
+            <div id="scaleVisualBody" class="scale-visual-body"></div>
+          </div>
+
+          <div class="code-card">
+            <div class="code-header">
+              <h2 id="scaleCodeTitle">Complexity &amp; Algorithm Trace</h2>
+              <span class="mono line-pill" id="scaleLinePill">Line 1</span>
+            </div>
+            <div class="code-viewer" id="scaleCodeViewer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scale-card">
+        <div class="section-head">
+          <div>
+            <h2>Measured Python Benchmark Results (time.perf_counter)</h2>
+            <p class="muted" id="hardwareSummary">Loading measured results from benchmarks/benchmark.py...</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="benchmarkTable">
+            <thead>
+              <tr>
+                <th>Input Size (N)</th>
+                <th>Order</th>
+                <th>Algorithm</th>
+                <th>Time (ms)</th>
+                <th>Time (s)</th>
+                <th>Comparisons</th>
+                <th>Total Steps</th>
+                <th>Stable</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="scale-card">
+        <div class="section-head">
+          <div>
+            <h2>Price Range Search Benchmark (N = 1,000 to N = 2,000,000)</h2>
+            <p class="muted">Finding all products in [$500, $520] using Binary Range Search vs Linear Scan.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="searchBenchmarkTable">
+            <thead>
+              <tr>
+                <th>Catalog Size (N)</th>
+                <th>Matched Items</th>
+                <th>Binary Search Time</th>
+                <th>Binary Steps</th>
+                <th>Linear Scan Time</th>
+                <th>Linear Steps</th>
+                <th>Step Reduction</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Qarabağ Universiteti · VSA Mini-Case (Variant B) · Səid Saruxanov (KOM25)</span>
+    <span>Built with Python, HTML, CSS, JS in Antigravity &amp; VS Code · Dataset: DummyJSON API</span>
+  </footer>
+
+  <script src="data/products.js"></script>
+  <script src="data/benchmark_data.js"></script>
+  <script src="web/app.js"></script>
+</body>
+</html>
