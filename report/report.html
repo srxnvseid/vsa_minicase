@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <title>VSA Mini-Case Hesabatı — Səid Saruxanov (KOM25)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 18mm 18mm 18mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Times New Roman", Georgia, serif;
+      color: #111827;
+      font-size: 11.5pt;
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+    }
+    .cover-page {
+      min-height: 255mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      page-break-after: always;
+      padding: 12mm 6mm;
+    }
+    .cover-top p {
+      margin: 4px 0;
+      font-weight: 700;
+      font-size: 13pt;
+    }
+    .cover-uni {
+      font-size: 16pt !important;
+      margin-top: 8px !important;
+    }
+    .cover-middle h1 {
+      font-size: 20pt;
+      margin: 0 0 10px;
+    }
+    .cover-middle .subtitle {
+      font-style: italic;
+      font-size: 12pt;
+      color: #374151;
+      margin-bottom: 24px;
+    }
+    .cover-middle h2 {
+      font-size: 17pt;
+      margin: 18px 0 8px;
+      border: none;
+      padding: 0;
+    }
+    .cover-variant {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .cover-meta {
+      width: 320px;
+      margin: 24px 0 0 auto;
+      text-align: left;
+      font-size: 12pt;
+      line-height: 1.8;
+    }
+    .cover-year {
+      font-size: 14pt;
+      font-weight: 700;
+    }
+    h2 {
+      font-size: 14pt;
+      color: #0f172a;
+      border-bottom: 1.5px solid #1e3a8a;
+      padding-bottom: 4px;
+      margin-top: 22px;
+      margin-bottom: 10px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 12pt;
+      color: #1e3a8a;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
+    }
+    p {
+      margin: 6px 0 10px;
+      text-align: justify;
+    }
+    ul, ol {
+      margin: 6px 0 10px;
+      padding-left: 22px;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #94a3b8;
+      padding: 5px 7px;
+      text-align: left;
+    }
+    th {
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .num {
+      text-align: right;
+      font-family: Consolas, monospace;
+    }
+    .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9.5pt;
+    }
+    pre {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: Consolas, monospace;
+      font-size: 8.8pt;
+      line-height: 1.4;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      page-break-inside: avoid;
+    }
+    .figure {
+      margin: 12px 0 16px;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .figure img {
+      max-width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+    .caption {
+      font-size: 9.5pt;
+      color: #475569;
+      font-style: italic;
+      margin-top: 5px;
+    }
+    .callout {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 10px 0 14px;
+      page-break-inside: avoid;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover-page">
+    <div class="cover-top">
+      <p>Azərbaycan Respublikası Elm və Təhsil Nazirliyi</p>
+      <p class="cover-uni">Qarabağ Universiteti</p>
+      <p>Mühəndislik Fakültəsi</p>
+    </div>
+
+    <div class="cover-middle">
+      <h1>Verilənlərin Strukturu və Alqoritmlər</h1>
+      <p class="subtitle">Kompüter mühəndisliyi ixtisası üzrə bakalavr proqramının tələbələri üçün</p>
+      <h2>Fərdi Tətbiqi Portfolio və Mini-Case Layihəsi</h2>
+      <p class="cover-variant">Variant B: E-Ticarət Platformasında Məhsul Axtarışı və Çeşidləmə Mühərriki</p>
+      <div class="cover-meta">
+        <div><strong>Tələbənin adı və soyadı:</strong> Səid Saruxanov</div>
+        <div><strong>Qrup:</strong> KOM25</div>
+        <div><strong>Müəllim:</strong> Şamil Hümbətov</div>
+        <div><strong>GitHub Repo:</strong> github.com/srxnvseid/vsa_minicase</div>
+        <div><strong>Tarix:</strong> 15 dekabr 2026</div>
+      </div>
+    </div>
+
+    <div class="cover-year">2026</div>
+  </div>
+
+  <h2>1. Problem Analizi və Struktur Seçimi (2.0 bal)</h2>
+  <p>
+    Onlayn e-ticarət platformalarında istifadəçilər minlərlə (böyük sistemlərdə milyonlarla) məhsulu qiymətə görə çeşidləyir və müəyyən qiymət aralığındakı (<span class="mono">[min_price, max_price]</span>) məhsulları filtr edir. Bu sistemdə əsas texniki tələb <strong>sabitlikdir (stability)</strong>: eyni qiymətə malik məhsulların (məsələn, <span class="mono">$29.99</span> olan bir neçə məhsulun) qiymətə görə sıralandıqdan sonra əvvəlki reytinq/kataloq sırası pozulmamalıdır.
+  </p>
+  <p>
+    Layihə çərçivəsində ictimai <strong>DummyJSON API</strong> mənbəyindən əldə edilmiş 1 500 real ingilisdilli məhsul kataloqu və 1 000–2 000 000 ölçülü sintetik dəstlər üzərində üç çeşidləmə alqoritmi (<strong>Insertion Sort</strong>, <strong>Merge Sort</strong>, <strong>Quick Sort</strong>) və iki axtarış üsulu (<strong>Binary Range Search</strong> vs <strong>Linear Scan</strong>) sıfırdan reallaşdırılaraq müqayisə olunmuşdur.
+  </p>
+
+  <h3>Yaddaş–Zaman Kompromisi (Time–Space Trade-Off)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Alqoritm</th>
+        <th>Ən yaxşı (Ω)</th>
+        <th>Orta (Θ)</th>
+        <th>Ən pis (O)</th>
+        <th>Əlavə Yaddaş</th>
+        <th>Sabitlik</th>
+        <th>Mühəndislik Rəyi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Insertion Sort</strong></td>
+        <td class="mono">Ω(N)</td>
+        <td class="mono">Θ(N²)</td>
+        <td class="mono">O(N²)</td>
+        <td class="mono">O(1)</td>
+        <td>Bəli (Sabit)</td>
+        <td>Artıq sıralı siyahıda çox sürətlidir, lakin böyük təsadüfi datada yararsızdır</td>
+      </tr>
+      <tr>
+        <td><strong>Merge Sort</strong></td>
+        <td class="mono">Ω(N log N)</td>
+        <td class="mono">Θ(N log N)</td>
+        <td class="mono">O(N log N)</td>
+        <td class="mono">O(N)</td>
+        <td>Bəli (Sabit)</td>
+        <td><strong>Əsas seçim:</strong> Zəmanətli O(N log N) vaxt və tam sabitlik təmin edir</td>
+      </tr>
+      <tr>
+        <td><strong>Quick Sort (Hoare)</strong></td>
+        <td class="mono">Ω(N log N)</td>
+        <td class="mono">Θ(N log N)</td>
+        <td class="mono">O(N²)</td>
+        <td class="mono">O(log N)</td>
+        <td>Xeyr (Qeyri-sabit)</td>
+        <td>Yerində işləyir və orta halda ən sürətlidir, lakin eyni qiymət sırasını pozur</td>
+      </tr>
+      <tr>
+        <td><strong>Binary Range Search</strong></td>
+        <td class="mono">Ω(1)</td>
+        <td class="mono">Θ(log N)</td>
+        <td class="mono">O(log N)</td>
+        <td class="mono">O(1)</td>
+        <td>—</td>
+        <td>Sıralı 1–2M məhsulda qiymət aralığını ~40 addıma (~0.15 ms) tapır</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>Nəticə:</strong> E-ticarət mühərriki üçün ən optimal mühəndislik qərarı <strong>Merge Sort + Binary Range Search</strong> kombinasiyasıdır. Merge Sort-un tələb etdiyi <span class="mono">O(N)</span> köməkçi bufer yaddaşı müasir serverlərdə cüzidir (1 500 məhsulda 24.3 KB), əvəzində həm bütün giriş növlərində sabit <span class="mono">O(N log N)</span> sürət, həm də eyni qiymətli məhsulların reytinq ardıcıllığını qoruyur.
+  </p>
+
+  <h2>2. Mənbə Kodu və Sənədləşdirmə (2.5 bal)</h2>
+  <p>
+    Bütün çeşidləmə və axtarış alqoritmləri Python (<span class="mono">src/sorting.py</span>, <span class="mono">src/search.py</span>) və JavaScript (<span class="mono">web/app.js</span>) dillərində <strong>hazır kitabxanalar olmadan</strong> (<span class="mono">sorted()</span>, <span class="mono">.sort()</span>, <span class="mono">bisect</span> istifadə edilmədən) sıfırdan yazılmışdır. Kodlar sadə, mürəkkəb sinif və giriş modifikatorları olmadan, şifahi müdafiədə rahat izah edilə biləcək formada qurulmuşdur.
+  </p>
+
+  <h3>Repozitoriya Strukturu (<span class="mono">vsa_minicase</span>)</h3>
+  <pre>vsa_minicase/
+├── index.html                  (Server tələb etməyən Marketplace + VisuAlgo + 1M Scale Lab)
+├── web/style.css, web/app.js   (İnteraktiv UI, geriyə/irəli/2x oynadıcı, canlı kod izləmə)
+├── src/fetch_dataset.py        (DummyJSON API-dən 1 500 real məhsul bazası yaradır)
+├── src/sorting.py              (insertion_sort, merge_sort, quick_sort, check_stability)
+├── src/search.py               (lower_bound_price, upper_bound_price, search_price_range)
+├── tests/test_edge_cases.py    (8 vahid və kənar hal testi)
+├── benchmarks/benchmark.py     (N = 1 000 .. 2 000 000 performans və yaddaş ölçmələri)
+├── benchmarks/generate_charts.py
+├── data/                       (products.json, products.js, benchmark_data.js)
+├── test_results/               (edge_cases_output.txt, benchmark_results.json/.csv)
+├── screenshots/                (SVG qrafiklər və UI ekran görüntüləri)
+├── docs/ai_declaration.md      (Ətraflı AI Şəffaflıq Bəyanatı)
+└── report/                     (report.md, report.html, report.pdf)</pre>
+
+  <h3>Funksiyaların İşləmə Məntiqi</h3>
+  <ul>
+    <li><strong><span class="mono">insertion_sort(products)</span>:</strong> Hər növbəti <span class="mono">key</span> məhsulunu sol tərəfdəki sıralı hissəyə yerləşdirir. Ciddi böyük (<span class="mono">&gt;</span>) müqayisəsi sayəsində bərabər qiymətli məhsulları yerindən tərpətmir (sabitlik qorunur).</li>
+    <li><strong><span class="mono">merge_sort(products)</span> və <span class="mono">merge_halves(...)</span>:</strong> Kataloqu yarıya bölür və vahid <span class="mono">buffer</span> vasitəsilə <span class="mono">&lt;=</span> şərti ilə birləşdirir. Bərabər qiymətlərdə sol yarımhissənin elementi üstün tutulur (sabitlik qorunur).</li>
+    <li><strong><span class="mono">quick_sort(products)</span> və <span class="mono">hoare_partition(...)</span>:</strong> Rekursiya limitini aşmamaq üçün açıq <span class="mono">stack</span> ilə iterativ işləyir. Orta elementi pivot götürərək sol və sağ göstəriciləri dəyişdirir; bu yerdəyişmə bərabər qiymətlərin sırasını poza bilir (qeyri-sabitdir).</li>
+    <li><strong><span class="mono">lower_bound_price</span> / <span class="mono">upper_bound_price</span>:</strong> Sıralı siyahıda <span class="mono">[min_price, max_price]</span> aralığının başlanğıc və bitmə indekslərini hər iterasiyada aralığı ikiyə bölərək <span class="mono">O(log N)</span> addımda tapır.</li>
+  </ul>
+
+  <h2>3. Test Halları — Unit &amp; Edge Cases (1.5 bal)</h2>
+  <p>
+    <span class="mono">tests/test_edge_cases.py</span> skripti 8 ssenarini avtomatik icra edir və nəticələri <span class="mono">test_results/edge_cases_output.txt</span> faylına yazır (bütün testlər 8/8 uğurla keçmişdir):
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>№</th>
+        <th>Ssenari</th>
+        <th>Test Girişi</th>
+        <th>Yoxlanılan Şərt və Faktiki Nəticə</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Boş struktur</td><td class="mono">[]</td><td>3 çeşidləmə + ikili axtarış xətasız boş nəticə qaytardı</td><td><strong>PASS</strong></td></tr>
+      <tr><td>2</td><td>Tək element</td><td class="mono">[49.99]</td><td>Element qorundu və [40, 60] aralığında tapıldı</td><td><strong>PASS</strong></td></tr>
+      <tr><td>3</td><td>Təkrarlanan açarlar (Sabitlik)</td><td>5 ədəd <span class="mono">$29.99</span></td><td>Insertion=Sabit, Merge=Sabit, Quick=Qeyri-sabit təsdiqləndi</td><td><strong>PASS</strong></td></tr>
+      <tr><td>4</td><td>Mənfi və sıfır qiymətlər</td><td class="mono">[-100, -15.5, -0.01, 0, 0, 12]</td><td>Bütün alqoritmlər dəqiq artan sıraya düzdü</td><td><strong>PASS</strong></td></tr>
+      <tr><td>5</td><td>Artıq sıralanmış (N=50)</td><td>Artan 5..250</td><td>Insertion Sort tam 49 (<span class="mono">N-1</span>) müqayisə etdi — <span class="mono">Ω(N)</span></td><td><strong>PASS</strong></td></tr>
+      <tr><td>6</td><td>Tərs sıralanmış (N=50)</td><td>Azalan 250..5</td><td>Insertion Sort tam 1225 (<span class="mono">N(N-1)/2</span>) müqayisə etdi — <span class="mono">O(N²)</span></td><td><strong>PASS</strong></td></tr>
+      <tr><td>7</td><td>Qiymət aralığı sərhədləri</td><td>Təkrar sərhəd, boş aralıq</td><td>Bütün bərabər sərhəd elementləri tapıldı, xaricilər boş</td><td><strong>PASS</strong></td></tr>
+      <tr><td>8</td><td>Real kataloq (N=1 500)</td><td>DummyJSON 1500 məhsul</td><td>Binary 21 addım vs Linear 1500 addım; sabitlik yoxlandı</td><td><strong>PASS</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <h2>4. Nəzəri və Empirik Performans Analizi (2.0 bal)</h2>
+
+  <h3>4.1 Sistem Məlumatları (Məcburi)</h3>
+  <table>
+    <tbody>
+      <tr><th>Computer Model</th><td>Lenovo LOQ 15IAX9 (83GS)</td><th>Operating System</th><td>Windows 11 Pro (Build 26300)</td></tr>
+      <tr><th>CPU</th><td>12th Gen Intel Core i5-12450HX</td><th>Interpreter</th><td>CPython 3.14.7</td></tr>
+      <tr><th>RAM</th><td>24 GB (23.78 GB usable)</td><th>IDE</th><td>Antigravity &amp; VS Code</td></tr>
+      <tr><th>GPU</th><td>NVIDIA GeForce RTX 3050 6GB</td><th>Resolution</th><td>1920 × 1080</td></tr>
+      <tr><th>Storage Type</th><td>WD PC SN5000S 512GB NVMe SSD</td><th>Power Mode</th><td>Plugged in / Balanced</td></tr>
+    </tbody>
+  </table>
+  <p>
+    <strong>Sistem parametrlərinin təsiri:</strong> Ölçmələr <span class="mono">time.perf_counter()</span> yüksək dəqiqlikli taymeri ilə aparılmışdır. CPython tək axında (GIL) işlədiyi üçün çeşidləmə sürəti birbaşa i5-12450HX nüvəsinin takt tezliyindən və L2/L3 keşindən asılıdır; 24 GB RAM isə 1–2 milyon obyektlik massivlərin disk swap-ına düşmədən operativ yaddaşda emal olunmasını təmin edir.
+  </p>
+
+  <h3>4.2 Real Kataloq Empirik Nəticələri (<span class="mono">N = 1 500</span>, DummyJSON)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Giriş Növü</th>
+        <th>Alqoritm</th>
+        <th class="num">Vaxt (ms)</th>
+        <th class="num">Müqayisələr</th>
+        <th class="num">Yazma / Swap</th>
+        <th class="num">Cəmi Addım</th>
+        <th class="num">RAM (KB)</th>
+        <th>Sabitlik</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Random</td><td>Insertion Sort</td><td class="num">166.53</td><td class="num">539,014</td><td class="num">539,012</td><td class="num">1,078,026</td><td class="num">12.16</td><td>Bəli</td></tr>
+      <tr><td>Random</td><td>Merge Sort</td><td class="num">15.13</td><td class="num">13,668</td><td class="num">15,952</td><td class="num">29,620</td><td class="num">24.30</td><td>Bəli</td></tr>
+      <tr><td>Random</td><td>Quick Sort</td><td class="num">7.09</td><td class="num">21,535</td><td class="num">8,946</td><td class="num">30,481</td><td class="num">12.68</td><td>Xeyr</td></tr>
+      <tr><td>Ascending</td><td>Insertion Sort</td><td class="num"><strong>0.49</strong></td><td class="num">1,499</td><td class="num">1,499</td><td class="num">2,998</td><td class="num">12.16</td><td>Bəli</td></tr>
+      <tr><td>Ascending</td><td>Merge Sort</td><td class="num">21.30</td><td class="num">8,288</td><td class="num">15,952</td><td class="num">24,240</td><td class="num">24.30</td><td>Bəli</td></tr>
+      <tr><td>Ascending</td><td>Quick Sort</td><td class="num">4.21</td><td class="num">19,326</td><td class="num">1,500</td><td class="num">20,826</td><td class="num">12.68</td><td>Xeyr</td></tr>
+      <tr><td>Descending</td><td>Insertion Sort</td><td class="num">311.48</td><td class="num">1,115,595</td><td class="num">1,115,592</td><td class="num">2,231,187</td><td class="num">12.16</td><td>Bəli</td></tr>
+      <tr><td>Descending</td><td>Merge Sort</td><td class="num">19.29</td><td class="num">8,449</td><td class="num">15,952</td><td class="num">24,401</td><td class="num">24.30</td><td>Bəli</td></tr>
+      <tr><td>Descending</td><td>Quick Sort</td><td class="num">5.32</td><td class="num">19,327</td><td class="num">3,000</td><td class="num">22,327</td><td class="num">12.68</td><td>Xeyr</td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure">
+    <img src="../screenshots/chart_input_types.svg" alt="Real Dataset Chart">
+    <div class="caption">Şəkil 1. Real 1 500 məhsulluq kataloqda Random, Ascending və Descending girişlər üzrə icra müddəti (ms).</div>
+  </div>
+
+  <h3>4.3 Böyük Miqyas Ölçmələri (<span class="mono">N = 1 000</span> → <span class="mono">1 000 000</span>)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th class="num">N</th>
+        <th>Giriş</th>
+        <th class="num">Insertion Sort</th>
+        <th class="num">Merge Sort</th>
+        <th class="num">Quick Sort (Hoare)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1,000</td><td>Random</td><td class="num">292.61 ms (502K)</td><td class="num">17.16 ms (18.7K)</td><td class="num">3.58 ms (18.8K)</td></tr>
+      <tr><td class="num">10,000</td><td>Random</td><td class="num">7.86 s (50.2M)</td><td class="num">61.57 ms (254K)</td><td class="num">50.02 ms (246K)</td></tr>
+      <tr><td class="num">100,000</td><td>Random</td><td class="num">~13.1 min* (5.0B)</td><td class="num">701.96 ms (3.21M)</td><td class="num">567.41 ms (3.18M)</td></tr>
+      <tr><td class="num"><strong>1,000,000</strong></td><td><strong>Random</strong></td><td class="num"><strong>~21.8 saat* (500B)</strong></td><td class="num"><strong>7.81 s (38.6M)</strong></td><td class="num"><strong>6.99 s (38.2M)</strong></td></tr>
+      <tr><td class="num"><strong>1,000,000</strong></td><td><strong>Ascending</strong></td><td class="num"><strong>123.71 ms (2.0M)</strong></td><td class="num"><strong>4.50 s (30.0M)</strong></td><td class="num"><strong>2.34 s (21.0M)</strong></td></tr>
+      <tr><td class="num"><strong>1,000,000</strong></td><td><strong>Descending</strong></td><td class="num"><strong>~24.5 saat* (1.0T)</strong></td><td class="num"><strong>4.33 s (29.8M)</strong></td><td class="num"><strong>2.23 s (22.0M)</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure">
+    <img src="../screenshots/chart_million_scale.svg" alt="Million Scale Chart">
+    <div class="caption">Şəkil 2. N = 1 000-dən N = 1 000 000-a qədər loqarifmik (log10 ms) miqyaslanma müqayisəsi.</div>
+  </div>
+
+  <h3>4.4 Qiymət Aralığı Axtarışı (<span class="mono">[$500, $520]</span>, 1 000 → 2 000 000 Məhsul)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th class="num">Kataloq (N)</th>
+        <th class="num">Tapılan</th>
+        <th class="num">Binary Vaxt</th>
+        <th class="num">Binary Addım</th>
+        <th class="num">Linear Vaxt</th>
+        <th class="num">Linear Addım</th>
+        <th class="num">Addım Azalması</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1,000</td><td class="num">10</td><td class="num">0.0143 ms</td><td class="num"><strong>19</strong></td><td class="num">0.05 ms</td><td class="num">1,000</td><td class="num">53x</td></tr>
+      <tr><td class="num">10,000</td><td class="num">100</td><td class="num">0.0221 ms</td><td class="num"><strong>26</strong></td><td class="num">0.47 ms</td><td class="num">10,000</td><td class="num">385x</td></tr>
+      <tr><td class="num">100,000</td><td class="num">1,000</td><td class="num">0.0412 ms</td><td class="num"><strong>33</strong></td><td class="num">8.96 ms</td><td class="num">100,000</td><td class="num">3,030x</td></tr>
+      <tr><td class="num"><strong>1,000,000</strong></td><td class="num">10,005</td><td class="num"><strong>0.1545 ms</strong></td><td class="num"><strong>40</strong></td><td class="num">52.05 ms</td><td class="num">1,000,000</td><td class="num"><strong>25,000x</strong></td></tr>
+      <tr><td class="num"><strong>2,000,000</strong></td><td class="num">20,010</td><td class="num"><strong>0.1750 ms</strong></td><td class="num"><strong>42</strong></td><td class="num">124.07 ms</td><td class="num">2,000,000</td><td class="num"><strong>47,619x</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure">
+    <img src="../screenshots/chart_range_search.svg" alt="Range Search Chart">
+    <div class="caption">Şəkil 3. İkili axtarış O(log N) və Xətti axtarış O(N) addım saylarının 2 milyon məhsula qədər müqayisəsi.</div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <h3>4.5 İnteraktiv Veb-İnterfeys Ekran Görüntüləri (<span class="mono">index.html</span>)</h3>
+  <div class="figure">
+    <img src="../screenshots/ui_marketplace.png" alt="Marketplace UI">
+    <div class="caption">Şəkil 4. 1 500 real məhsulluq Marketplace, üst Big-O/vaxt telemetriya paneli və $29.99 sabitlik sübutu.</div>
+  </div>
+  <div class="figure">
+    <img src="../screenshots/ui_visualizer.png" alt="VisuAlgo Step Visualizer">
+    <div class="caption">Şəkil 5. VisuAlgo tipli addım-addım (geriyə/irəli, 0.5x–4x sürətli) çeşidləmə və canlı Python kod sətiri.</div>
+  </div>
+  <div class="figure">
+    <img src="../screenshots/ui_scale_search.png" alt="Edge Cases and 1M Scale Visualizer">
+    <div class="caption">Şəkil 6. 6+ kənar halın canlı testi və 1 000 000 məhsulda 20 addımlıq Binary Search addım simulyatoru.</div>
+  </div>
+
+  <h2>5. Texniki Refleksiya və AI Şəffaflıq Bəyanatı (2.0 bal)</h2>
+
+  <h3>5.1 Texniki Refleksiya (1.0 bal)</h3>
+  <ul>
+    <li><strong>Qarşılaşılan əsas bug/məhdudiyyət 1 — Quick Sort Pivot Tələsi və Rekursiya Limiti:</strong> İlk versiyada son elementi pivot seçən rekursiv Lomuto Quick Sort artıq sıralanmış massivdə <span class="mono">O(N²)</span> davranışı göstərdi (N=4 000-də middle pivot <span class="mono">5.29 ms</span>, last pivot isə <span class="mono">853.19 ms</span> — 161x yavaş) və Python-un 1000-lik rekursiya limitini aşdı. Həll olaraq açıq <span class="mono">stack</span> ilə iterativ Hoare (orta pivot) implementasiyası yazıldı.</li>
+    <li><strong>Qarşılaşılan məhdudiyyət 2 — Brauzerdə lokal fayl (CORS):</strong> <span class="mono">index.html</span> faylının server olmadan birbaşa açılması üçün məlumatlar həm <span class="mono">products.json</span>, həm də <span class="mono">products.js</span> şəklində saxlandı.</li>
+    <li><strong><span class="mono">N &gt; 10⁷</span> (10 milyon+) üçün optimallaşdırma planı:</strong> (1) Qismən sıralı real e-ticarət kataloqu üçün hibrid <strong>Timsort</strong> (kiçik bloklarda Insertion Sort + böyük bloklarda Merge Sort); (2) Hər sorğuda RAM-da çeşidləmə əvəzinə PostgreSQL/MySQL-də <span class="mono">(price, rating DESC)</span> üzrə <strong>B+ Tree kompozit indeksi</strong>; (3) RAM-dan böyük verilənlər üçün disk əsaslı <strong>External k-way Merge Sort</strong> və çoxnüvəli paralel C++/Rust/NumPy icrası.</li>
+  </ul>
+
+  <h3>5.2 AI Şəffaflıq Bəyanatı (1.0 bal)</h3>
+  <div class="callout">
+    <p><strong>AI Usage Declaration</strong></p>
+    <p><strong>Tool:</strong> Google Gemini (Antigravity daxilində)</p>
+    <p><strong>Development Environment (IDE):</strong> Antigravity və Visual Studio Code (VS Code)</p>
+    <p><strong>External Data Source:</strong> DummyJSON Public REST API (<span class="mono">https://dummyjson.com/products?limit=0</span>)</p>
+    <p><strong>Purpose:</strong> Çeşidləmə alqoritmlərinin (Insertion Sort, Merge Sort, Quick Sort) psevdokod və Python dilində yazılmasının öyrənilməsi; ictimai API və xarici mənbədən məhsul verilənlərinin alınaraq alqoritmlərin real data üzərində tətbiqi; HTML, CSS və JavaScript ilə sadə marketplace, VisuAlgo tipli addım-addım (irəli/geriyə/2x) və 1 milyon məhsul miqyası vizuallaşdırmasının qurulması; vahid/kənar hal testlərinin və benchmark skriptlərinin yazılması.</p>
+    <p><strong>Used Sections:</strong> <span class="mono">src/sorting.py</span>, <span class="mono">src/search.py</span>, <span class="mono">src/fetch_dataset.py</span>, <span class="mono">index.html</span>, <span class="mono">web/style.css</span>, <span class="mono">web/app.js</span>, <span class="mono">tests/test_edge_cases.py</span>, <span class="mono">benchmarks/benchmark.py</span>, <span class="mono">report/</span> (bütün sorğuların tam siyahısı: <span class="mono">docs/ai_declaration.md</span>).</p>
+  </div>
+
+  <h2>6. İstinadlar</h2>
+  <ol>
+    <li>Mark Allen Weiss, <em>Data Structures and Algorithm Analysis in C++</em> (4th Edition), Pearson.</li>
+    <li>Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, Clifford Stein, <em>Introduction to Algorithms</em> (4th Edition), MIT Press.</li>
+    <li>Michael T. Goodrich, Roberto Tamassia, Michael H. Goldwasser, <em>Data Structures and Algorithms in Python</em>, Wiley.</li>
+    <li>DummyJSON Public Products API — <span class="mono">https://dummyjson.com/products</span></li>
+    <li>VisuAlgo Sorting Visualizations — <span class="mono">https://visualgo.net/en/sorting</span></li>
+  </ol>
+</body>
+</html>
