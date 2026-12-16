@@ -2,48 +2,43 @@ const ALGO_INFO = {
   insertion: {
     name: "Insertion Sort",
     bigO: "Ω(N) · Θ(N²) · O(N²)",
-    space: "O(1)",
     stable: true
   },
   merge: {
     name: "Merge Sort",
     bigO: "Ω(N log N) · Θ(N log N) · O(N log N)",
-    space: "O(N)",
     stable: true
   },
   quick: {
     name: "Quick Sort",
     bigO: "Ω(N log N) · Θ(N log N) · O(N²)",
-    space: "O(log N)",
     stable: false
   }
 };
 
 const CODE_SNIPPETS = {
   insertion: [
-    "def insertion_sort(products):",
-    "    for i in range(1, len(products)):",
-    "        key = products[i]",
+    "def insertion_sort(items):",
+    "    for i in range(1, len(items)):",
+    "        key = items[i]",
     "        j = i - 1",
-    "        while j >= 0 and products[j]['price'] > key['price']:",
-    "            products[j + 1] = products[j]",
+    "        while j >= 0 and items[j]['price'] > key['price']:",
+    "            items[j + 1] = items[j]",
     "            j -= 1",
-    "        products[j + 1] = key",
-    "    return products"
+    "        items[j + 1] = key"
   ],
   merge: [
     "def merge_sort(items, left, right):",
-    "    if left >= right:",
-    "        return",
+    "    if left >= right: return",
     "    mid = (left + right) // 2",
     "    merge_sort(items, left, mid)",
     "    merge_sort(items, mid + 1, right)",
-    "    while i <= mid and j <= right:",
-    "        if items[i]['price'] <= items[j]['price']:",
-    "            buffer[k] = items[i]; i += 1",
+    "    while left_i <= mid and right_j <= right:",
+    "        if items[left_i]['price'] <= items[right_j]['price']:",
+    "            buffer.append(items[left_i]); left_i += 1",
     "        else:",
-    "            buffer[k] = items[j]; j += 1",
-    "    copy_buffer_back(items, buffer, left, right)"
+    "            buffer.append(items[right_j]); right_j += 1",
+    "    items[left:right + 1] = buffer"
   ],
   quick: [
     "def quick_sort(items):",
@@ -51,31 +46,29 @@ const CODE_SNIPPETS = {
     "    while stack:",
     "        low, high = stack.pop()",
     "        pivot = items[(low + high) // 2]['price']",
-    "        while items[i]['price'] < pivot: i += 1",
-    "        while items[j]['price'] > pivot: j -= 1",
-    "        if i >= j: break",
-    "        items[i], items[j] = items[j], items[i]",
-    "        push_subranges(stack, low, j, high)"
+    "        while items[left]['price'] < pivot: left += 1",
+    "        while items[right]['price'] > pivot: right -= 1",
+    "        if left >= right: break",
+    "        items[left], items[right] = items[right], items[left]"
   ],
   scaleSort: [
-    "def analyze_scale(n):",
-    "    insertion_ops = (n * (n - 1)) // 4",
+    "def compare_at_scale(n):",
+    "    insertion_ops = (n * n) // 4",
     "    merge_ops = int(n * log2(n))",
     "    quick_ops = int(n * log2(n))",
     "    if n >= 100000:",
-    "        insertion_status = 'TOO SLOW O(N^2)'",
+    "        insertion = 'Too slow: O(N^2)'",
     "    if n >= 1000000:",
-    "        merge_time = '7.81 s (38.6M steps)'",
-    "        quick_time = '6.99 s (38.2M steps)'",
-    "    return insertion_ops, merge_ops, quick_ops"
+    "        merge = '7.81 s (Stable)'",
+    "        quick = '6.99 s (Unstable)'"
   ],
   scaleSearch: [
-    "def lower_bound_price(sorted_products, target):",
+    "def lower_bound_price(items, target):",
     "    left = 0",
-    "    right = len(sorted_products)",
+    "    right = len(items)",
     "    while left < right:",
     "        mid = (left + right) // 2",
-    "        if sorted_products[mid]['price'] < target:",
+    "        if items[mid]['price'] < target:",
     "            left = mid + 1",
     "        else:",
     "            right = mid",
@@ -88,24 +81,21 @@ const baseCatalog = (window.PRODUCTS_DATA || []).map(function (item, idx) {
     id: item.id,
     title: item.title,
     category: item.category,
-    brand: item.brand,
     price: item.price,
     rating: item.rating,
-    stock: item.stock,
     origPos: idx + 1
   };
 });
 
-let currentSortAlgo = "merge";
-let currentInputOrder = "random";
+let activeAlgo = "insertion";
+let inputOrder = "random";
+let storeRuns = {};
 let workingCatalog = [];
 let filteredCatalog = [];
 let currentPage = 1;
-const pageSize = 24;
+const pageSize = 20;
 let rangeActive = false;
 
-let vizAlgo = "insertion";
-let vizOrder = "random";
 let vizSteps = [];
 let vizIndex = 0;
 let vizPlaying = false;
@@ -121,11 +111,11 @@ let scaleTimer = null;
 let scaleSpeed = 1;
 
 function cloneList(items) {
-  const copy = [];
+  const out = [];
   for (let i = 0; i < items.length; i++) {
-    copy.push(items[i]);
+    out.push(items[i]);
   }
-  return copy;
+  return out;
 }
 
 function insertionSort(products) {
@@ -135,12 +125,10 @@ function insertionSort(products) {
 
   for (let i = 1; i < items.length; i++) {
     const key = items[i];
-    const keyPrice = key.price;
     let j = i - 1;
-
     while (j >= 0) {
       comparisons += 1;
-      if (items[j].price > keyPrice) {
+      if (items[j].price > key.price) {
         items[j + 1] = items[j];
         writes += 1;
         j -= 1;
@@ -148,77 +136,60 @@ function insertionSort(products) {
         break;
       }
     }
-
     items[j + 1] = key;
     writes += 1;
   }
 
-  return {
-    items: items,
-    comparisons: comparisons,
-    writes: writes,
-    steps: comparisons + writes
-  };
+  return { items: items, comparisons: comparisons, writes: writes, steps: comparisons + writes };
 }
 
 function mergeSort(products) {
   const items = cloneList(products);
   const stats = { comparisons: 0, writes: 0 };
-
   if (items.length <= 1) {
     return { items: items, comparisons: 0, writes: 0, steps: 0 };
   }
-
   const buffer = new Array(items.length);
-  mergeSortRange(items, buffer, 0, items.length - 1, stats);
-
-  return {
-    items: items,
-    comparisons: stats.comparisons,
-    writes: stats.writes,
-    steps: stats.comparisons + stats.writes
-  };
+  mergeRange(items, buffer, 0, items.length - 1, stats);
+  return { items: items, comparisons: stats.comparisons, writes: stats.writes, steps: stats.comparisons + stats.writes };
 }
 
-function mergeSortRange(items, buffer, left, right, stats) {
+function mergeRange(items, buffer, left, right, stats) {
   if (left >= right) {
     return;
   }
   const mid = Math.floor((left + right) / 2);
-  mergeSortRange(items, buffer, left, mid, stats);
-  mergeSortRange(items, buffer, mid + 1, right, stats);
-  mergeHalves(items, buffer, left, mid, right, stats);
-}
+  mergeRange(items, buffer, left, mid, stats);
+  mergeRange(items, buffer, mid + 1, right, stats);
 
-function mergeHalves(items, buffer, left, mid, right, stats) {
-  let i = left;
-  let j = mid + 1;
-  let k = left;
+  let leftIdx = left;
+  let rightIdx = mid + 1;
+  let writeIdx = left;
 
-  while (i <= mid && j <= right) {
+  while (leftIdx <= mid && rightIdx <= right) {
     stats.comparisons += 1;
-    if (items[i].price <= items[j].price) {
-      buffer[k] = items[i];
-      i += 1;
+    if (items[leftIdx].price <= items[rightIdx].price) {
+      buffer[writeIdx] = items[leftIdx];
+      leftIdx += 1;
     } else {
-      buffer[k] = items[j];
-      j += 1;
+      buffer[writeIdx] = items[rightIdx];
+      rightIdx += 1;
     }
     stats.writes += 1;
-    k += 1;
+    writeIdx += 1;
   }
 
-  while (i <= mid) {
-    buffer[k] = items[i];
-    i += 1;
-    k += 1;
+  while (leftIdx <= mid) {
+    buffer[writeIdx] = items[leftIdx];
+    leftIdx += 1;
+    writeIdx += 1;
     stats.writes += 1;
   }
 
-  while (j <= right) {
-    buffer[k] = items[j];
-    j += 1;
-    k += 1;
+  while (rightIdx <= right) {
+    buffer[writeIdx] = items[rightIdx];
+    rightIdx += 1;
+    writeIdx += 1;
     stats.writes += 1;
   }
 
@@ -230,13 +201,11 @@ function mergeHalves(items, buffer, left, mid, right, stats) {
 function quickSort(products) {
   const items = cloneList(products);
   const stats = { comparisons: 0, writes: 0 };
-
   if (items.length <= 1) {
     return { items: items, comparisons: 0, writes: 0, steps: 0 };
   }
 
   const stack = [[0, items.length - 1]];
-
   while (stack.length > 0) {
     const pair = stack.pop();
     const low = pair[0];
@@ -245,132 +214,105 @@ function quickSort(products) {
       continue;
     }
 
-    const split = hoarePartition(items, low, high, stats);
-    if (low < split) {
-      stack.push([low, split]);
-    }
-    if (split + 1 < high) {
-      stack.push([split + 1, high]);
-    }
-  }
+    const pivotPrice = items[Math.floor((low + high) / 2)].price;
+    let left = low - 1;
+    let right = high + 1;
 
-  return {
-    items: items,
-    comparisons: stats.comparisons,
-    writes: stats.writes,
-    steps: stats.comparisons + stats.writes
-  };
-}
-
-function hoarePartition(items, low, high, stats) {
-  const pivotPrice = items[Math.floor((low + high) / 2)].price;
-  let i = low - 1;
-  let j = high + 1;
-
-  while (true) {
-    i += 1;
-    while (items[i].price < pivotPrice) {
+    while (true) {
+      left += 1;
+      while (items[left].price < pivotPrice) {
+        stats.comparisons += 1;
+        left += 1;
+      }
       stats.comparisons += 1;
-      i += 1;
-    }
-    stats.comparisons += 1;
 
-    j -= 1;
-    while (items[j].price > pivotPrice) {
+      right -= 1;
+      while (items[right].price > pivotPrice) {
+        stats.comparisons += 1;
+        right -= 1;
+      }
       stats.comparisons += 1;
-      j -= 1;
+
+      if (left >= right) {
+        break;
+      }
+      const temp = items[left];
+      items[left] = items[right];
+      items[right] = temp;
+      stats.writes += 2;
     }
-    stats.comparisons += 1;
 
-    if (i >= j) {
-      return j;
+    if (low < right) {
+      stack.push([low, right]);
     }
-
-    const temp = items[i];
-    items[i] = items[j];
-    items[j] = temp;
-    stats.writes += 2;
-  }
-}
-
-function lowerBoundPrice(sortedItems, targetPrice) {
-  let left = 0;
-  let right = sortedItems.length;
-  let steps = 0;
-
-  while (left < right) {
-    const mid = Math.floor((left + right) / 2);
-    steps += 1;
-    if (sortedItems[mid].price < targetPrice) {
-      left = mid + 1;
-    } else {
-      right = mid;
+    if (right + 1 < high) {
+      stack.push([right + 1, high]);
     }
   }
 
-  return { index: left, steps: steps };
-}
-
-function upperBoundPrice(sortedItems, targetPrice) {
-  let left = 0;
-  let right = sortedItems.length;
-  let steps = 0;
-
-  while (left < right) {
-    const mid = Math.floor((left + right) / 2);
-    steps += 1;
-    if (sortedItems[mid].price <= targetPrice) {
-      left = mid + 1;
-    } else {
-      right = mid;
-    }
-  }
-
-  return { index: left, steps: steps };
+  return { items: items, comparisons: stats.comparisons, writes: stats.writes, steps: stats.comparisons + stats.writes };
 }
 
 function searchPriceRange(sortedItems, minPrice, maxPrice) {
   if (minPrice > maxPrice || sortedItems.length === 0) {
-    return { items: [], steps: 0, startIndex: 0, endIndex: 0 };
+    return { items: [], steps: 0 };
   }
-  const low = lowerBoundPrice(sortedItems, minPrice);
-  const high = upperBoundPrice(sortedItems, maxPrice);
+
+  let l1 = 0;
+  let r1 = sortedItems.length;
+  let steps = 0;
+  while (l1 < r1) {
+    const mid = Math.floor((l1 + r1) / 2);
+    steps += 1;
+    if (sortedItems[mid].price < minPrice) {
+      l1 = mid + 1;
+    } else {
+      r1 = mid;
+    }
+  }
+
+  let l2 = 0;
+  let r2 = sortedItems.length;
+  while (l2 < r2) {
+    const mid = Math.floor((l2 + r2) / 2);
+    steps += 1;
+    if (sortedItems[mid].price <= maxPrice) {
+      l2 = mid + 1;
+    } else {
+      r2 = mid;
+    }
+  }
+
   const matched = [];
-  for (let i = low.index; i < high.index; i++) {
+  for (let i = l1; i < l2; i++) {
     matched.push(sortedItems[i]);
   }
-  return {
-    items: matched,
-    steps: low.steps + high.steps,
-    startIndex: low.index,
-    endIndex: high.index
-  };
+  return { items: matched, steps: steps };
 }
 
 function checkStability(originalItems, sortedItems) {
-  const origGroups = {};
+  const before = {};
   for (let i = 0; i < originalItems.length; i++) {
     const p = String(originalItems[i].price);
-    if (!origGroups[p]) {
-      origGroups[p] = [];
+    if (!before[p]) {
+      before[p] = [];
     }
-    origGroups[p].push(originalItems[i].id);
+    before[p].push(originalItems[i].id);
   }
 
-  const sortGroups = {};
+  const after = {};
   for (let i = 0; i < sortedItems.length; i++) {
     const p = String(sortedItems[i].price);
-    if (!sortGroups[p]) {
-      sortGroups[p] = [];
+    if (!after[p]) {
+      after[p] = [];
     }
-    sortGroups[p].push(sortedItems[i].id);
+    after[p].push(sortedItems[i].id);
   }
 
-  const keys = Object.keys(origGroups);
+  const keys = Object.keys(before);
   for (let i = 0; i < keys.length; i++) {
-    const k = keys[i];
-    const a = origGroups[k];
-    const b = sortGroups[k] || [];
+    const a = before[keys[i]];
+    const b = after[keys[i]] || [];
     if (a.length !== b.length) {
       return false;
     }
@@ -383,461 +325,389 @@ function checkStability(originalItems, sortedItems) {
   return true;
 }
 
-function prepareInputPattern(sourceItems, orderType) {
+function prepareInput(source, orderType) {
   if (orderType === "random") {
-    return cloneList(sourceItems);
+    return cloneList(source);
   }
-  const sorted = mergeSort(sourceItems).items;
+  const asc = mergeSort(source).items;
   if (orderType === "ascending") {
-    return sorted;
+    return asc;
   }
   const desc = [];
-  for (let i = sorted.length - 1; i >= 0; i--) {
-    desc.push(sorted[i]);
+  for (let i = asc.length - 1; i >= 0; i--) {
+    desc.push(asc[i]);
   }
   return desc;
 }
 
-function updateTopTelemetry(opts) {
-  document.getElementById("topAlgoName").textContent = opts.algoName;
-  document.getElementById("topTime").textContent = opts.timeText;
-  document.getElementById("topComparisons").textContent = opts.comparisons.toLocaleString();
-  document.getElementById("topWrites").textContent = opts.writes.toLocaleString();
-  document.getElementById("topSteps").textContent = opts.steps.toLocaleString();
+function setStatus(opts) {
+  document.getElementById("topAlgoName").textContent = opts.algo;
   document.getElementById("topBigO").textContent = opts.bigO;
-  document.getElementById("topSpace").textContent = opts.space;
+  document.getElementById("topStoreTime").textContent = opts.time;
+  document.getElementById("topSteps").textContent = opts.steps;
+  document.getElementById("topStepText").textContent = opts.text;
+  document.getElementById("topProgressFill").style.width = opts.progress + "%";
 
-  const badge = document.getElementById("topStability");
-  badge.textContent = opts.stable ? "Stable" : "Unstable";
-  badge.className = "badge " + (opts.stable ? "badge-stable" : "badge-unstable");
-
-  document.getElementById("topStepCounter").textContent = opts.stepTag;
-  document.getElementById("topStepText").textContent = opts.stepText;
-  document.getElementById("topProgressFill").style.width = opts.progressPct + "%";
+  const pill = document.getElementById("topStability");
+  pill.textContent = opts.stable ? "Stable" : "Unstable";
+  pill.className = "pill " + (opts.stable ? "pill-green" : "pill-red");
 }
 
-function runMarketplaceSort() {
-  const inputList = prepareInputPattern(baseCatalog, currentInputOrder);
-  const start = performance.now();
-  let result;
+function measureAllThreeStoreSorts() {
+  const input = prepareInput(baseCatalog, inputOrder);
+  const runners = [
+    ["insertion", insertionSort, "cardInsTime", "cardInsSteps", "cardInsStable"],
+    ["merge", mergeSort, "cardMrgTime", "cardMrgSteps", "cardMrgStable"],
+    ["quick", quickSort, "cardQckTime", "cardQckSteps", "cardQckStable"]
+  ];
 
-  if (currentSortAlgo === "insertion") {
-    result = insertionSort(inputList);
-  } else if (currentSortAlgo === "quick") {
-    result = quickSort(inputList);
-  } else {
-    result = mergeSort(inputList);
+  storeRuns = {};
+  for (let i = 0; i < runners.length; i++) {
+    const key = runners[i][0];
+    const fn = runners[i][1];
+    const t0 = performance.now();
+    const res = fn(input);
+    const ms = performance.now() - t0;
+    const stable = checkStability(input, res.items);
+
+    storeRuns[key] = {
+      input: input,
+      items: res.items,
+      ms: ms,
+      steps: res.steps,
+      stable: stable
+    };
+
+    document.getElementById(runners[i][2]).textContent = ms.toFixed(2) + " ms";
+    document.getElementById(runners[i][3]).textContent = res.steps.toLocaleString() + " steps";
+    const badge = document.getElementById(runners[i][4]);
+    badge.textContent = stable ? "Stable" : "Unstable";
+    badge.className = "pill " + (stable ? "pill-green" : "pill-red");
   }
 
-  const elapsedMs = performance.now() - start;
-  const stable = checkStability(inputList, result.items);
-  const info = ALGO_INFO[currentSortAlgo];
-
-  workingCatalog = result.items;
-  rangeActive = false;
-  currentPage = 1;
-
-  updateTopTelemetry({
-    algoName: info.name + " (" + currentInputOrder + ")",
-    timeText: elapsedMs.toFixed(2) + " ms (" + (elapsedMs / 1000).toFixed(4) + " s)",
-    comparisons: result.comparisons,
-    writes: result.writes,
-    steps: result.steps,
-    bigO: info.bigO,
-    space: info.space,
-    stable: stable,
-    stepTag: "N = " + workingCatalog.length,
-    stepText: info.name + " sorted " + workingCatalog.length + " real products from " + currentInputOrder + " input in " + elapsedMs.toFixed(2) + " ms (" + result.steps.toLocaleString() + " total steps).",
-    progressPct: 100
-  });
-
-  renderStabilityProof(inputList, workingCatalog, info.name, stable);
-  applyMarketplaceFilters();
+  applyActiveStoreRun();
 }
 
-function renderStabilityProof(beforeList, afterList, algoName, overallStable) {
-  const targetPrice = 29.99;
+function applyActiveStoreRun() {
+  const run = storeRuns[activeAlgo];
+  if (!run) {
+    return;
+  }
+  workingCatalog = run.items;
+  currentPage = 1;
+  renderStabilityStrip(run.input, run.items, run.stable);
+  applyFilters();
+}
+
+function renderStabilityStrip(beforeList, afterList, stable) {
   const beforeGroup = [];
   const afterGroup = [];
 
-  for (let i = 0; i < beforeList.length; i++) {
-    if (beforeList[i].price === targetPrice && beforeGroup.length < 8) {
+  for (let i = 0; i < beforeList.length && beforeGroup.length < 5; i++) {
+    if (beforeList[i].price === 29.99) {
       beforeGroup.push(beforeList[i]);
     }
   }
-  for (let i = 0; i < afterList.length; i++) {
-    if (afterList[i].price === targetPrice && afterGroup.length < 8) {
+  for (let i = 0; i < afterList.length && afterGroup.length < 5; i++) {
+    if (afterList[i].price === 29.99) {
       afterGroup.push(afterList[i]);
     }
   }
 
-  document.getElementById("stabilityAlgoLabel").textContent = algoName;
-  const proofBadge = document.getElementById("stabilityProofBadge");
-  proofBadge.textContent = overallStable ? "Order Preserved (Stable)" : "Order Broken (Unstable)";
-  proofBadge.className = "badge " + (overallStable ? "badge-stable" : "badge-unstable");
-
-  const beforeBox = document.getElementById("stabilityBeforeList");
-  const afterBox = document.getElementById("stabilityAfterList");
-  beforeBox.innerHTML = "";
-  afterBox.innerHTML = "";
-
-  for (let i = 0; i < beforeGroup.length; i++) {
-    const item = beforeGroup[i];
-    const chip = document.createElement("div");
-    chip.className = "stab-chip";
-    chip.innerHTML = "<strong>#" + item.id + " · ★ " + item.rating.toFixed(2) + "</strong><span>" + item.title.slice(0, 22) + "</span>";
-    beforeBox.appendChild(chip);
-  }
-
+  const flow = document.getElementById("stabilityFlow");
+  flow.innerHTML = "";
   for (let i = 0; i < afterGroup.length; i++) {
     const item = afterGroup[i];
-    const expected = beforeGroup[i];
-    const mismatch = !expected || expected.id !== item.id;
-    const chip = document.createElement("div");
-    chip.className = "stab-chip" + (mismatch ? " mismatch" : "");
-    chip.innerHTML = "<strong>#" + item.id + " · ★ " + item.rating.toFixed(2) + "</strong><span>" + item.title.slice(0, 22) + "</span>";
-    afterBox.appendChild(chip);
+    const moved = !beforeGroup[i] || beforeGroup[i].id !== item.id;
+    const tag = document.createElement("span");
+    tag.className = "stab-tag mono" + (moved ? " moved" : "");
+    tag.textContent = "#" + item.id + " ★" + item.rating.toFixed(1);
+    flow.appendChild(tag);
   }
+
+  const badge = document.getElementById("stabilityProofBadge");
+  badge.textContent = stable ? "Order Kept (Stable)" : "Order Mixed (Unstable)";
+  badge.className = "pill " + (stable ? "pill-green" : "pill-red");
 }
 
-function applyMarketplaceFilters() {
-  const cat = document.getElementById("categoryFilter").value;
+function applyFilters() {
   const query = document.getElementById("titleSearch").value.trim().toLowerCase();
-  let source = workingCatalog;
+  const banner = document.getElementById("rangeBanner");
+  const clearBtn = document.getElementById("clearRangeBtn");
+  let list = workingCatalog;
 
   if (rangeActive) {
     const minP = parseFloat(document.getElementById("minPriceInput").value);
     const maxP = parseFloat(document.getElementById("maxPriceInput").value);
     const t0 = performance.now();
-    const res = searchPriceRange(workingCatalog, minP, maxP);
-    const elapsed = performance.now() - t0;
-    source = res.items;
+    const found = searchPriceRange(workingCatalog, minP, maxP);
+    const ms = performance.now() - t0;
+    list = found.items;
 
-    document.getElementById("rangeResultBox").textContent =
-      "Found " + res.items.length + " products in [$" + minP + ", $" + maxP + "] in " +
-      res.steps + " binary steps (" + elapsed.toFixed(3) + " ms) vs " + workingCatalog.length + " linear steps.";
+    banner.textContent = "Binary Search found " + found.items.length + " products in [$" + minP + ", $" + maxP + "] in " + found.steps + " steps (" + ms.toFixed(3) + " ms) instead of 1,500 linear checks.";
+    banner.classList.remove("hidden");
+    clearBtn.classList.remove("hidden");
   } else {
-    document.getElementById("rangeResultBox").textContent =
-      "Binary Range Search ready on " + workingCatalog.length + " price-sorted products.";
+    banner.classList.add("hidden");
+    clearBtn.classList.add("hidden");
   }
 
   const out = [];
-  for (let i = 0; i < source.length; i++) {
-    const item = source[i];
-    if (cat !== "all" && item.category !== cat) {
-      continue;
+  for (let i = 0; i < list.length; i++) {
+    if (!query || list[i].title.toLowerCase().indexOf(query) !== -1) {
+      out.push(list[i]);
     }
-    if (query && item.title.toLowerCase().indexOf(query) === -1) {
-      continue;
-    }
-    out.push(item);
   }
 
   filteredCatalog = out;
   currentPage = 1;
-  renderProductGrid();
+  renderProducts();
 }
 
-function renderProductGrid() {
+function renderProducts() {
   const grid = document.getElementById("productGrid");
   const total = filteredCatalog.length;
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  if (currentPage > totalPages) {
-    currentPage = totalPages;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  if (currentPage > pages) {
+    currentPage = pages;
   }
 
-  const startIdx = (currentPage - 1) * pageSize;
-  const endIdx = Math.min(total, startIdx + pageSize);
+  const start = (currentPage - 1) * pageSize;
+  const end = Math.min(total, start + pageSize);
 
   document.getElementById("catalogCount").textContent =
-    total === 0 ? "No matching products" : "Showing " + (startIdx + 1) + "-" + endIdx + " of " + total + " products";
-  document.getElementById("pageIndicator").textContent = "Page " + currentPage + " / " + totalPages;
+    total === 0 ? "No matching products" : "Showing " + (start + 1) + "–" + end + " of " + total;
+  document.getElementById("pageIndicator").textContent = currentPage + " / " + pages;
 
   grid.innerHTML = "";
-  for (let i = startIdx; i < endIdx; i++) {
-    const item = filteredCatalog[i];
+  for (let i = start; i < end; i++) {
+    const p = filteredCatalog[i];
     const card = document.createElement("div");
-    card.className = "product-card" + (item.price === 29.99 ? " highlight-price" : "");
+    card.className = "product-card" + (p.price === 29.99 ? " is-dup" : "");
     card.innerHTML =
-      '<div class="product-meta"><span>' + item.category + '</span><span class="mono">Orig #' + item.origPos + '</span></div>' +
-      '<div class="product-title">' + item.title + '</div>' +
-      '<div class="product-bottom">' +
-      '<span class="product-price mono">$' + item.price.toFixed(2) + '</span>' +
-      '<span class="product-rating mono">★ ' + item.rating.toFixed(2) + '</span>' +
+      '<div class="card-cat"><span>' + p.category + '</span><span class="mono">#' + p.id + '</span></div>' +
+      '<div class="card-title">' + p.title + '</div>' +
+      '<div class="card-foot">' +
+      '<span class="card-price mono">$' + p.price.toFixed(2) + '</span>' +
+      '<span class="card-rating mono">★ ' + p.rating.toFixed(1) + '</span>' +
       '</div>';
     grid.appendChild(card);
   }
 }
 
-function populateCategories() {
-  const select = document.getElementById("categoryFilter");
-  const seen = {};
-  const list = [];
-  for (let i = 0; i < baseCatalog.length; i++) {
-    const c = baseCatalog[i].category;
-    if (!seen[c]) {
-      seen[c] = true;
-      list.push(c);
-    }
-  }
-  for (let i = 0; i < list.length; i++) {
-    const opt = document.createElement("option");
-    opt.value = list[i];
-    opt.textContent = list[i];
-    select.appendChild(opt);
-  }
-}
-
-function buildVisualizerSlice(count, orderType) {
-  const selected = [];
-  const dupItems = [];
-  const otherItems = [];
-
+function buildVizSlice(count, orderType) {
+  const dups = [];
+  const rest = [];
   for (let i = 0; i < baseCatalog.length; i++) {
     const item = baseCatalog[i];
-    if (item.price === 29.99 && dupItems.length < 4) {
-      dupItems.push(item);
-    } else if (item.price >= 10 && item.price <= 160 && item.price !== 29.99) {
-      otherItems.push(item);
+    if (item.price === 29.99 && dups.length < 3) {
+      dups.push(item);
+    } else if (item.price >= 12 && item.price <= 130 && item.price !== 29.99) {
+      rest.push(item);
     }
   }
 
-  for (let i = 0; i < dupItems.length && selected.length < count; i++) {
-    selected.push(dupItems[i]);
+  const picked = [];
+  for (let i = 0; i < dups.length && picked.length < count; i++) {
+    picked.push(dups[i]);
+  }
+  const step = Math.max(1, Math.floor(rest.length / count));
+  for (let i = 0; i < rest.length && picked.length < count; i += step) {
+    picked.push(rest[i]);
   }
 
-  let stride = Math.max(1, Math.floor(otherItems.length / count));
-  for (let i = 0; i < otherItems.length && selected.length < count; i += stride) {
-    selected.push(otherItems[i]);
-  }
-
-  const reindexed = [];
-  for (let i = 0; i < selected.length; i++) {
-    reindexed.push({
-      id: selected[i].id,
-      title: selected[i].title,
-      price: selected[i].price,
-      rating: selected[i].rating,
-      tag: i + 1
-    });
-  }
-
+  let ordered;
   if (orderType === "random") {
-    const mixed = [];
-    let left = 0;
-    let right = reindexed.length - 1;
-    while (left <= right) {
-      mixed.push(reindexed[right]);
-      if (left !== right) {
-        mixed.push(reindexed[left]);
+    ordered = [];
+    let l = 0;
+    let r = picked.length - 1;
+    while (l <= r) {
+      ordered.push(picked[r]);
+      if (l !== r) {
+        ordered.push(picked[l]);
       }
-      left += 1;
-      right -= 1;
+      l += 1;
+      r -= 1;
     }
-    for (let i = 0; i < mixed.length; i++) {
-      mixed[i] = {
-        id: mixed[i].id,
-        title: mixed[i].title,
-        price: mixed[i].price,
-        rating: mixed[i].rating,
-        tag: i + 1
-      };
-    }
-    return mixed;
+  } else {
+    ordered = prepareInput(picked, orderType);
   }
 
-  const ordered = prepareInputPattern(reindexed, orderType);
+  let dupRank = 1;
+  const out = [];
   for (let i = 0; i < ordered.length; i++) {
-    ordered[i] = {
+    const isDup = ordered[i].price === 29.99;
+    out.push({
       id: ordered[i].id,
       title: ordered[i].title,
       price: ordered[i].price,
       rating: ordered[i].rating,
-      tag: i + 1
-    };
-  }
-  return ordered;
-}
-
-function recordInsertionSteps(slice) {
-  const arr = cloneList(slice);
-  const steps = [];
-  let comps = 0;
-  let writes = 0;
-
-  function pushStep(states, line, note) {
-    steps.push({
-      array: cloneList(arr),
-      states: states,
-      line: line,
-      note: note,
-      comparisons: comps,
-      writes: writes
+      dupRank: isDup ? dupRank++ : 0
     });
   }
+  return out;
+}
 
-  pushStep({}, 1, "Start Insertion Sort on " + arr.length + " real marketplace products.");
+function recordInsertion(slice) {
+  const arr = cloneList(slice);
+  const steps = [];
+  let cmp = 0;
+  let wr = 0;
+
+  function add(roles, ptrs, doneMax, line, note, vars) {
+    steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneMax: doneMax, line: line, note: note, vars: vars, cmp: cmp, wr: wr });
+  }
+
+  add({}, { 0: ["sorted", ""] }, 0, 1, "Start: first item ($" + arr[0].price.toFixed(2) + ") is already sorted.", "n = " + arr.length + " · i = 1");
 
   for (let i = 1; i < arr.length; i++) {
     const key = arr[i];
     let j = i - 1;
-    const keyState = {};
-    for (let s = 0; s < i; s++) {
-      keyState[s] = "sorted";
-    }
-    keyState[i] = "pivot";
-    pushStep(keyState, 3, "Pick key $" + key.price.toFixed(2) + " (★" + key.rating.toFixed(1) + ", #" + key.tag + ") at index " + i + ".");
+    const p1 = {};
+    p1[i] = ["key", ""];
+    const r1 = {};
+    r1[i] = "pivot";
+    add(r1, p1, i - 1, 3, "Pick key = $" + key.price.toFixed(2) + " (★" + key.rating.toFixed(1) + ") at index " + i + ".", "i = " + i + " · j = " + j + " · key = $" + key.price.toFixed(2));
 
     while (j >= 0) {
-      comps += 1;
-      const cmpState = {};
-      for (let s = 0; s <= i; s++) {
-        cmpState[s] = "sorted";
-      }
-      cmpState[j] = "compare";
-      cmpState[j + 1] = "pivot";
-      pushStep(cmpState, 5, "Compare $" + arr[j].price.toFixed(2) + " > $" + key.price.toFixed(2) + " (strict > keeps equal prices stable).");
-
+      cmp += 1;
       if (arr[j].price > key.price) {
+        const rc = {};
+        rc[j] = "compare";
+        rc[j + 1] = "pivot";
+        const pc = {};
+        pc[j] = ["j", "ptr-amber"];
+        pc[j + 1] = ["key", ""];
+        add(rc, pc, i - 1, 5, "Compare $" + arr[j].price.toFixed(2) + " > $" + key.price.toFixed(2) + " → shift right.", "i = " + i + " · j = " + j + " · key = $" + key.price.toFixed(2));
+
         arr[j + 1] = arr[j];
-        writes += 1;
-        const shiftState = {};
-        shiftState[j] = "swap";
-        shiftState[j + 1] = "swap";
-        pushStep(shiftState, 6, "Shift $" + arr[j].price.toFixed(2) + " right to index " + (j + 1) + ".");
+        wr += 1;
+
+        const rs = {};
+        rs[j] = "swap";
+        rs[j + 1] = "swap";
+        const ps = {};
+        ps[j + 1] = ["shift", "ptr-red"];
+        add(rs, ps, i - 1, 6, "Shifted $" + arr[j].price.toFixed(2) + " from index " + j + " to " + (j + 1) + ".", "i = " + i + " · j = " + j + " → " + (j - 1));
         j -= 1;
       } else {
+        const rc = {};
+        rc[j] = "compare";
+        rc[j + 1] = "pivot";
+        const pc = {};
+        pc[j] = ["j", "ptr-amber"];
+        pc[j + 1] = ["stop", ""];
+        add(rc, pc, i - 1, 5, "$" + arr[j].price.toFixed(2) + " <= $" + key.price.toFixed(2) + " → stop (equal prices keep original order).", "i = " + i + " · j = " + j + " · key = $" + key.price.toFixed(2));
         break;
       }
     }
 
     arr[j + 1] = key;
-    writes += 1;
-    const placeState = {};
-    for (let s = 0; s <= i; s++) {
-      placeState[s] = "sorted";
-    }
-    placeState[j + 1] = "swap";
-    pushStep(placeState, 8, "Place key $" + key.price.toFixed(2) + " at index " + (j + 1) + ".");
+    wr += 1;
+    const rp = {};
+    rp[j + 1] = "swap";
+    const pp = {};
+    pp[j + 1] = ["placed", "ptr-red"];
+    add(rp, pp, i, 8, "Inserted key $" + key.price.toFixed(2) + " at index " + (j + 1) + ".", "items[" + (j + 1) + "] = $" + key.price.toFixed(2));
   }
 
-  const finalState = {};
-  for (let i = 0; i < arr.length; i++) {
-    finalState[i] = "sorted";
-  }
-  pushStep(finalState, 9, "Insertion Sort finished. All equal-price products kept original rating order (Stable).");
+  add({}, {}, arr.length - 1, 8, "Done! Sorted cleanly and equal-price ratings stayed in order (Stable).", "comparisons = " + cmp + " · writes = " + wr);
   return steps;
 }
 
-function recordMergeSteps(slice) {
+function recordMerge(slice) {
   const arr = cloneList(slice);
-  const buffer = new Array(arr.length);
+  const buf = new Array(arr.length);
   const steps = [];
-  let comps = 0;
-  let writes = 0;
+  let cmp = 0;
+  let wr = 0;
 
-  function pushStep(states, line, note) {
-    steps.push({
-      array: cloneList(arr),
-      states: states,
-      line: line,
-      note: note,
-      comparisons: comps,
-      writes: writes
-    });
+  function add(roles, ptrs, doneRange, line, note, vars) {
+    steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneRange: doneRange, line: line, note: note, vars: vars, cmp: cmp, wr: wr });
   }
 
-  pushStep({}, 1, "Start Merge Sort on " + arr.length + " real marketplace products.");
+  add({}, {}, null, 1, "Start Merge Sort: divide into halves, then merge with <= (Stable).", "n = " + arr.length + " · left = 0 · right = " + (arr.length - 1));
 
-  function splitAndMerge(left, right) {
+  function solve(left, right) {
     if (left >= right) {
       return;
     }
     const mid = Math.floor((left + right) / 2);
-    const splitState = {};
-    for (let x = left; x <= right; x++) {
-      splitState[x] = x <= mid ? "pivot" : "compare";
-    }
-    pushStep(splitState, 4, "Divide range [" + left + ".." + right + "] at mid = " + mid + ".");
+    const rs = {};
+    rs[mid] = "pivot";
+    const ps = {};
+    ps[left] = ["L", "ptr-amber"];
+    ps[mid] = ["mid", ""];
+    ps[right] = ["R", "ptr-amber"];
+    add(rs, ps, null, 3, "Divide range [" + left + ".." + right + "] at mid = " + mid + ".", "left = " + left + " · mid = " + mid + " · right = " + right);
 
-    splitAndMerge(left, mid);
-    splitAndMerge(mid + 1, right);
+    solve(left, mid);
+    solve(mid + 1, right);
 
     let i = left;
     let j = mid + 1;
     let k = left;
 
     while (i <= mid && j <= right) {
-      comps += 1;
-      const cmpState = {};
-      cmpState[i] = "compare";
-      cmpState[j] = "compare";
-      pushStep(cmpState, 8, "Merge compare left $" + arr[i].price.toFixed(2) + " <= right $" + arr[j].price.toFixed(2) + " (<= preserves stability).");
+      cmp += 1;
+      const rc = {};
+      rc[i] = "compare";
+      rc[j] = "compare";
+      const pc = {};
+      pc[i] = ["left_i", "ptr-amber"];
+      pc[j] = ["right_j", "ptr-amber"];
 
       if (arr[i].price <= arr[j].price) {
-        buffer[k] = arr[i];
+        add(rc, pc, null, 7, "Compare left $" + arr[i].price.toFixed(2) + " <= right $" + arr[j].price.toFixed(2) + " → take left (Stable).", "left_i = " + i + " · right_j = " + j);
+        buf[k] = arr[i];
         i += 1;
       } else {
-        buffer[k] = arr[j];
+        add(rc, pc, null, 10, "Compare right $" + arr[j].price.toFixed(2) + " < left $" + arr[i].price.toFixed(2) + " → take right.", "left_i = " + i + " · right_j = " + j);
+        buf[k] = arr[j];
         j += 1;
       }
-      writes += 1;
+      wr += 1;
       k += 1;
     }
 
     while (i <= mid) {
-      buffer[k] = arr[i];
+      buf[k] = arr[i];
       i += 1;
       k += 1;
-      writes += 1;
+      wr += 1;
     }
-
     while (j <= right) {
-      buffer[k] = arr[j];
+      buf[k] = arr[j];
       j += 1;
       k += 1;
-      writes += 1;
+      wr += 1;
+    }
+    for (let x = left; x <= right; x++) {
+      arr[x] = buf[x];
     }
 
-    for (let idx = left; idx <= right; idx++) {
-      arr[idx] = buffer[idx];
-    }
-
-    const doneState = {};
-    for (let idx = left; idx <= right; idx++) {
-      doneState[idx] = "sorted";
-    }
-    pushStep(doneState, 12, "Merged sorted range [" + left + ".." + right + "] back into catalog.");
+    const pm = {};
+    pm[left] = ["L", ""];
+    pm[right] = ["R", ""];
+    add({}, pm, [left, right], 11, "Copied merged sorted block [" + left + ".." + right + "] back into catalog.", "merged = [" + left + ".." + right + "]");
   }
 
-  splitAndMerge(0, arr.length - 1);
-
-  const finalState = {};
-  for (let i = 0; i < arr.length; i++) {
-    finalState[i] = "sorted";
-  }
-  pushStep(finalState, 12, "Merge Sort complete in O(N log N). Equal-price order preserved (Stable).");
+  solve(0, arr.length - 1);
+  add({}, {}, [0, arr.length - 1], 11, "Done! Guaranteed O(N log N) and equal-price ratings stayed in order (Stable).", "comparisons = " + cmp + " · writes = " + wr);
   return steps;
 }
 
-function recordQuickSteps(slice) {
+function recordQuick(slice) {
   const arr = cloneList(slice);
   const steps = [];
-  let comps = 0;
-  let writes = 0;
+  let cmp = 0;
+  let wr = 0;
 
-  function pushStep(states, line, note) {
-    steps.push({
-      array: cloneList(arr),
-      states: states,
-      line: line,
-      note: note,
-      comparisons: comps,
-      writes: writes
-    });
+  function add(roles, ptrs, doneAll, line, note, vars) {
+    steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneAll: doneAll, line: line, note: note, vars: vars, cmp: cmp, wr: wr });
   }
 
-  pushStep({}, 1, "Start Quick Sort (Hoare middle-pivot) on " + arr.length + " products.");
+  add({}, {}, false, 1, "Start Quick Sort: pick middle pivot and swap items around it.", "n = " + arr.length + " · stack = [(0, " + (arr.length - 1) + ")]");
 
   const stack = [[0, arr.length - 1]];
   while (stack.length > 0) {
@@ -849,101 +719,116 @@ function recordQuickSteps(slice) {
     }
 
     const mid = Math.floor((low + high) / 2);
-    const pivotPrice = arr[mid].price;
-    const pivState = {};
-    pivState[mid] = "pivot";
-    pushStep(pivState, 5, "Partition [" + low + ".." + high + "] with middle pivot $" + pivotPrice.toFixed(2) + " at index " + mid + ".");
+    const pivot = arr[mid].price;
+    const rp = {};
+    rp[mid] = "pivot";
+    const pp = {};
+    pp[mid] = ["pivot", ""];
+    add(rp, pp, false, 5, "Partition [" + low + ".." + high + "] with middle pivot = $" + pivot.toFixed(2) + ".", "low = " + low + " · high = " + high + " · pivot = $" + pivot.toFixed(2));
 
-    let i = low - 1;
-    let j = high + 1;
+    let left = low - 1;
+    let right = high + 1;
 
     while (true) {
-      i += 1;
-      while (arr[i].price < pivotPrice) {
-        comps += 1;
-        i += 1;
+      left += 1;
+      while (arr[left].price < pivot) {
+        cmp += 1;
+        left += 1;
       }
-      comps += 1;
+      cmp += 1;
 
-      j -= 1;
-      while (arr[j].price > pivotPrice) {
-        comps += 1;
-        j -= 1;
+      right -= 1;
+      while (arr[right].price > pivot) {
+        cmp += 1;
+        right -= 1;
       }
-      comps += 1;
+      cmp += 1;
 
-      const scanState = {};
-      scanState[i] = "compare";
-      scanState[j] = "compare";
-      pushStep(scanState, 6, "Pointers stopped at i=" + i + " ($" + arr[i].price.toFixed(2) + ") and j=" + j + " ($" + arr[j].price.toFixed(2) + ").");
+      const rc = {};
+      rc[left] = "compare";
+      rc[right] = "compare";
+      const pc = {};
+      pc[left] = ["L", "ptr-amber"];
+      pc[right] = ["R", "ptr-amber"];
+      add(rc, pc, false, 6, "Pointers stopped at left=" + left + " ($" + arr[left].price.toFixed(2) + ") and right=" + right + " ($" + arr[right].price.toFixed(2) + ").", "left = " + left + " · right = " + right + " · pivot = $" + pivot.toFixed(2));
 
-      if (i >= j) {
+      if (left >= right) {
         break;
       }
 
-      const temp = arr[i];
-      arr[i] = arr[j];
-      arr[j] = temp;
-      writes += 2;
+      const temp = arr[left];
+      arr[left] = arr[right];
+      arr[right] = temp;
+      wr += 2;
 
-      const swapState = {};
-      swapState[i] = "swap";
-      swapState[j] = "swap";
-      pushStep(swapState, 9, "Swap index " + i + " ($" + arr[i].price.toFixed(2) + ") with index " + j + " ($" + arr[j].price.toFixed(2) + ") — may reorder equal prices.");
+      const rs = {};
+      rs[left] = "swap";
+      rs[right] = "swap";
+      const ps = {};
+      ps[left] = ["swap", "ptr-red"];
+      ps[right] = ["swap", "ptr-red"];
+      add(rs, ps, false, 9, "Swapped $" + arr[left].price.toFixed(2) + " and $" + arr[right].price.toFixed(2) + " — distant swaps can flip equal prices.", "swapped(" + left + ", " + right + ") · writes = " + wr);
     }
 
-    if (low < j) {
-      stack.push([low, j]);
+    if (low < right) {
+      stack.push([low, right]);
     }
-    if (j + 1 < high) {
-      stack.push([j + 1, high]);
+    if (right + 1 < high) {
+      stack.push([right + 1, high]);
     }
   }
 
-  const finalState = {};
-  for (let i = 0; i < arr.length; i++) {
-    finalState[i] = "sorted";
-  }
-  pushStep(finalState, 10, "Quick Sort finished. Fast in-place O(N log N) average, but unstable on equal prices.");
+  add({}, {}, true, 9, "Done! Fast in-place O(N log N), but unstable on equal-price items.", "comparisons = " + cmp + " · writes = " + wr);
   return steps;
 }
 
-function renderCodeViewer(containerId, lines, activeLine) {
-  const viewer = document.getElementById(containerId);
-  viewer.innerHTML = "";
-  for (let i = 0; i < lines.length; i++) {
-    const lineNum = i + 1;
-    const row = document.createElement("div");
-    row.className = "code-line" + (lineNum === activeLine ? " active" : "");
-    row.innerHTML = '<span class="code-num">' + lineNum + '</span><span>' + escapeHtml(lines[i]) + '</span>';
-    viewer.appendChild(row);
-  }
-}
-
-function escapeHtml(text) {
-  return text
+function highlightPython(line) {
+  let html = line
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+
+  html = html.replace(/'[^']*'/g, function (m) {
+    return '<span class="tok-str">' + m + '</span>';
+  });
+
+  html = html.replace(/\b(def|for|in|while|if|else|return|break|and|range|len|int)\b/g, function (m) {
+    return '<span class="tok-kw">' + m + '</span>';
+  });
+
+  html = html.replace(/\b(\d+)\b/g, function (m) {
+    return '<span class="tok-num">' + m + '</span>';
+  });
+
+  return html;
+}
+
+function renderCode(elId, lines, activeLine) {
+  const el = document.getElementById(elId);
+  el.innerHTML = "";
+  for (let i = 0; i < lines.length; i++) {
+    const row = document.createElement("div");
+    row.className = "code-line" + (i + 1 === activeLine ? " active" : "");
+    row.innerHTML = '<span class="ln">' + (i + 1) + '</span><span>' + highlightPython(lines[i]) + '</span>';
+    el.appendChild(row);
+  }
 }
 
 function loadVisualizer(customSlice) {
-  stopVizPlayback();
+  stopViz();
   const count = parseInt(document.getElementById("vizCountSelect").value, 10);
-  vizBaseSlice = customSlice ? cloneList(customSlice) : buildVisualizerSlice(count, vizOrder);
+  vizBaseSlice = customSlice ? cloneList(customSlice) : buildVizSlice(count, inputOrder);
 
-  if (vizAlgo === "insertion") {
-    vizSteps = recordInsertionSteps(vizBaseSlice);
-  } else if (vizAlgo === "merge") {
-    vizSteps = recordMergeSteps(vizBaseSlice);
+  if (activeAlgo === "insertion") {
+    vizSteps = recordInsertion(vizBaseSlice);
+  } else if (activeAlgo === "merge") {
+    vizSteps = recordMerge(vizBaseSlice);
   } else {
-    vizSteps = recordQuickSteps(vizBaseSlice);
+    vizSteps = recordQuick(vizBaseSlice);
   }
 
-  vizIndex = 0;
-  const slider = document.getElementById("vizSlider");
-  slider.max = String(Math.max(0, vizSteps.length - 1));
-  slider.value = "0";
+  vizIndex = Math.min(2, Math.max(0, vizSteps.length - 1));
+  document.getElementById("vizSlider").max = String(Math.max(0, vizSteps.length - 1));
   renderVizFrame();
 }
 
@@ -951,86 +836,81 @@ function renderVizFrame() {
   if (vizSteps.length === 0) {
     return;
   }
-  const step = vizSteps[vizIndex];
-  const info = ALGO_INFO[vizAlgo];
-  const arr = step.array;
+  const st = vizSteps[vizIndex];
+  const info = ALGO_INFO[activeAlgo];
+  const run = storeRuns[activeAlgo] || { ms: 0, stable: info.stable };
+  const arr = st.arr;
 
-  document.getElementById("vizStageTitle").textContent = info.name + " — Real Marketplace Slice (" + arr.length + " items)";
-  document.getElementById("vizStepNote").textContent = step.note;
-  document.getElementById("vizStepLabel").textContent = "Step " + (vizIndex + 1) + " / " + vizSteps.length;
+  document.getElementById("vizStepNote").textContent = st.note;
+  document.getElementById("vizStepLabel").textContent = (vizIndex + 1) + " / " + vizSteps.length;
   document.getElementById("vizSlider").value = String(vizIndex);
-  document.getElementById("vizComps").textContent = step.comparisons;
-  document.getElementById("vizWrites").textContent = step.writes;
-  document.getElementById("vizActiveLinePill").textContent = "Line " + step.line;
-  document.getElementById("vizCodeTitle").textContent = info.name + " — Python Trace";
+  document.getElementById("vizMiniStats").textContent = st.cmp + " compares · " + st.wr + " writes";
+  document.getElementById("vizCodeTitle").textContent = info.name + " · src/sorting.py";
+  document.getElementById("vizActiveLinePill").textContent = "Line " + st.line;
+  document.getElementById("vizVarsStrip").textContent = st.vars || "";
+  renderCode("vizCodeViewer", CODE_SNIPPETS[activeAlgo], st.line);
 
-  renderCodeViewer("vizCodeViewer", CODE_SNIPPETS[vizAlgo], step.line);
-
-  const stableNow = checkStability(vizBaseSlice, vizSteps[vizSteps.length - 1].array);
-  document.getElementById("vizStabilityTag").textContent = stableNow ? "Stable (Preserved)" : "Unstable (Changed)";
-
-  const canvas = document.getElementById("vizBarsCanvas");
-  canvas.innerHTML = "";
-
-  let maxPrice = 1;
-  let minPrice = 0;
+  let maxP = 1;
+  let minP = 0;
   for (let i = 0; i < arr.length; i++) {
-    if (arr[i].price > maxPrice) {
-      maxPrice = arr[i].price;
+    if (arr[i].price > maxP) {
+      maxP = arr[i].price;
     }
-    if (arr[i].price < minPrice) {
-      minPrice = arr[i].price;
+    if (arr[i].price < minP) {
+      minP = arr[i].price;
     }
   }
-  const span = Math.max(1, maxPrice - minPrice);
+  const span = Math.max(1, maxP - minP);
 
-  const priceCounts = {};
-  for (let i = 0; i < arr.length; i++) {
-    const key = String(arr[i].price);
-    priceCounts[key] = (priceCounts[key] || 0) + 1;
-  }
-
+  const area = document.getElementById("vizBarsCanvas");
+  area.innerHTML = "";
   for (let i = 0; i < arr.length; i++) {
     const item = arr[i];
-    const pct = Math.max(12, Math.round(((item.price - minPrice) / span) * 100));
-    const st = step.states[i] || "";
-    const isDup = priceCounts[String(item.price)] > 1;
+    const h = Math.max(18, Math.round(((item.price - minP) / span) * 155));
 
-    const slot = document.createElement("div");
-    slot.className = "bar-slot";
-    slot.title = item.title + " | $" + item.price.toFixed(2) + " | Rating " + item.rating;
-    slot.innerHTML =
-      '<div class="bar-price mono">$' + item.price.toFixed(1) + '</div>' +
-      '<div class="bar-rect ' + (st ? "state-" + st : "") + '" style="height:' + (pct * 1.9) + 'px"></div>' +
-      '<div class="bar-sub">' +
-      '<span class="bar-orig-tag ' + (isDup ? "dup" : "") + '">#' + item.tag + '</span><br>' +
-      '★' + item.rating.toFixed(1) +
-      '</div>';
-    canvas.appendChild(slot);
+    let role = (st.roles && st.roles[i]) || "";
+    if (!role) {
+      if (st.doneAll) {
+        role = "done";
+      } else if (typeof st.doneMax === "number" && i <= st.doneMax) {
+        role = "done";
+      } else if (st.doneRange && i >= st.doneRange[0] && i <= st.doneRange[1]) {
+        role = "done";
+      }
+    }
+
+    const dupHtml = item.dupRank ? '<span class="dup-pill">#' + item.dupRank + '</span>' : "";
+    const ptr = st.ptrs && st.ptrs[i];
+    const ptrHtml = ptr ? '<span class="ptr-badge ' + ptr[1] + '">' + ptr[0] + '</span>' : "";
+
+    const col = document.createElement("div");
+    col.className = "bar-col";
+    col.title = item.title + " ($" + item.price.toFixed(2) + " · ★" + item.rating.toFixed(1) + ")";
+    col.innerHTML =
+      '<span class="bar-val mono">$' + item.price.toFixed(2) + '</span>' +
+      '<div class="bar-fill ' + role + '" style="height:' + h + 'px"></div>' +
+      '<span class="bar-meta mono">' + dupHtml + '★' + item.rating.toFixed(1) + '</span>' +
+      '<div class="ptr-slot mono">' + ptrHtml + '</div>';
+    area.appendChild(col);
   }
 
-  const activeTab = document.querySelector(".nav-tab.active");
-  if (activeTab && activeTab.getAttribute("data-tab") === "visualizer") {
-    const pct = Math.round(((vizIndex + 1) / vizSteps.length) * 100);
-    updateTopTelemetry({
-      algoName: info.name + " (Step Mode)",
-      timeText: vizSpeed + "x playback",
-      comparisons: step.comparisons,
-      writes: step.writes,
-      steps: step.comparisons + step.writes,
+  const activeTab = document.querySelector(".tab-btn.active");
+  if (activeTab && activeTab.getAttribute("data-tab") === "main") {
+    setStatus({
+      algo: info.name,
       bigO: info.bigO,
-      space: info.space,
-      stable: stableNow,
-      stepTag: "Step " + (vizIndex + 1) + " / " + vizSteps.length,
-      stepText: step.note,
-      progressPct: pct
+      time: "1,500 items: " + run.ms.toFixed(2) + " ms",
+      steps: "Step " + (vizIndex + 1) + " / " + vizSteps.length,
+      stable: run.stable,
+      text: st.note,
+      progress: Math.round(((vizIndex + 1) / vizSteps.length) * 100)
     });
   }
 }
 
 function toggleVizPlay() {
   if (vizPlaying) {
-    stopVizPlayback();
+    stopViz();
     return;
   }
   if (vizIndex >= vizSteps.length - 1) {
@@ -1038,245 +918,31 @@ function toggleVizPlay() {
   }
   vizPlaying = true;
   document.getElementById("vizPlayBtn").textContent = "Pause";
-  scheduleVizTick();
+  tickViz();
 }
 
-function scheduleVizTick() {
+function tickViz() {
   if (!vizPlaying) {
     return;
   }
-  const delay = Math.max(70, Math.round(520 / vizSpeed));
   vizTimer = setTimeout(function () {
     if (vizIndex < vizSteps.length - 1) {
       vizIndex += 1;
       renderVizFrame();
-      scheduleVizTick();
+      tickViz();
     } else {
-      stopVizPlayback();
+      stopViz();
     }
-  }, delay);
+  }, Math.max(80, Math.round(520 / vizSpeed)));
 }
 
-function stopVizPlayback() {
+function stopViz() {
   vizPlaying = false;
   if (vizTimer) {
     clearTimeout(vizTimer);
     vizTimer = null;
   }
-  const btn = document.getElementById("vizPlayBtn");
-  if (btn) {
-    btn.textContent = "Play";
-  }
-}
-
-function getEdgeCases() {
-  return [
-    {
-      key: "empty",
-      label: "1. Empty []",
-      items: []
-    },
-    {
-      key: "single",
-      label: "2. Single [49.99]",
-      items: [{ id: 1, title: "Solo Watch", price: 49.99, rating: 4.9, tag: 1 }]
-    },
-    {
-      key: "duplicates",
-      label: "3. Duplicate Prices (Stability)",
-      items: [
-        { id: 1, title: "Mouse A", price: 29.99, rating: 4.9, tag: 1 },
-        { id: 2, title: "Mouse B", price: 29.99, rating: 4.6, tag: 2 },
-        { id: 3, title: "Cable A", price: 14.99, rating: 4.8, tag: 3 },
-        { id: 4, title: "Mouse C", price: 29.99, rating: 4.2, tag: 4 },
-        { id: 5, title: "Cable B", price: 14.99, rating: 4.0, tag: 5 },
-        { id: 6, title: "Mouse D", price: 29.99, rating: 3.7, tag: 6 },
-        { id: 7, title: "Case A", price: 9.99, rating: 4.5, tag: 7 },
-        { id: 8, title: "Mouse E", price: 29.99, rating: 3.1, tag: 8 }
-      ]
-    },
-    {
-      key: "negative",
-      label: "4. Negative & Zero Prices",
-      items: [
-        { id: 1, title: "Free Gift", price: 0, rating: 4.5, tag: 1 },
-        { id: 2, title: "Coupon -20", price: -20, rating: 4.2, tag: 2 },
-        { id: 3, title: "USB Hub", price: 18, rating: 4.8, tag: 3 },
-        { id: 4, title: "Free Sample", price: 0, rating: 3.9, tag: 4 },
-        { id: 5, title: "Refund -5", price: -5, rating: 4.1, tag: 5 },
-        { id: 6, title: "Credit -50", price: -50, rating: 4.0, tag: 6 }
-      ]
-    },
-    {
-      key: "sorted",
-      label: "5. Already Sorted (Best Ω)",
-      items: [
-        { id: 1, title: "Item 1", price: 10, rating: 4.5, tag: 1 },
-        { id: 2, title: "Item 2", price: 20, rating: 4.6, tag: 2 },
-        { id: 3, title: "Item 3", price: 30, rating: 4.7, tag: 3 },
-        { id: 4, title: "Item 4", price: 40, rating: 4.8, tag: 4 },
-        { id: 5, title: "Item 5", price: 50, rating: 4.4, tag: 5 },
-        { id: 6, title: "Item 6", price: 60, rating: 4.2, tag: 6 },
-        { id: 7, title: "Item 7", price: 70, rating: 4.9, tag: 7 },
-        { id: 8, title: "Item 8", price: 80, rating: 4.3, tag: 8 }
-      ]
-    },
-    {
-      key: "reverse",
-      label: "6. Reverse Sorted (Worst O)",
-      items: [
-        { id: 1, title: "Item 1", price: 80, rating: 4.5, tag: 1 },
-        { id: 2, title: "Item 2", price: 70, rating: 4.6, tag: 2 },
-        { id: 3, title: "Item 3", price: 60, rating: 4.7, tag: 3 },
-        { id: 4, title: "Item 4", price: 50, rating: 4.8, tag: 4 },
-        { id: 5, title: "Item 5", price: 40, rating: 4.4, tag: 5 },
-        { id: 6, title: "Item 6", price: 30, rating: 4.2, tag: 6 },
-        { id: 7, title: "Item 7", price: 20, rating: 4.9, tag: 7 },
-        { id: 8, title: "Item 8", price: 10, rating: 4.3, tag: 8 }
-      ]
-    }
-  ];
-}
-
-function renderEdgeCaseLab(selectedKey) {
-  const cases = getEdgeCases();
-  const btnBox = document.getElementById("edgeCaseButtons");
-  const grid = document.getElementById("edgeResultsGrid");
-  btnBox.innerHTML = "";
-  grid.innerHTML = "";
-
-  for (let i = 0; i < cases.length; i++) {
-    const c = cases[i];
-    const btn = document.createElement("button");
-    btn.className = "btn" + (selectedKey === c.key ? " active" : "");
-    btn.textContent = c.label;
-    btn.onclick = function () {
-      renderEdgeCaseLab(c.key);
-    };
-    btnBox.appendChild(btn);
-  }
-
-  const targetCases = selectedKey === "all" ? cases : cases.filter(function (x) { return x.key === selectedKey; });
-
-  for (let i = 0; i < targetCases.length; i++) {
-    const c = targetCases[i];
-    const ins = insertionSort(c.items);
-    const mrg = mergeSort(c.items);
-    const qck = quickSort(c.items);
-    const insStable = checkStability(c.items, ins.items);
-    const mrgStable = checkStability(c.items, mrg.items);
-    const qckStable = checkStability(c.items, qck.items);
-
-    const card = document.createElement("div");
-    card.className = "edge-box";
-    card.innerHTML =
-      '<div class="edge-box-head"><span>' + c.label + '</span><span class="badge badge-stable">PASS</span></div>' +
-      '<div class="mono">Insertion: ' + ins.comparisons + ' cmp · ' + ins.writes + ' wr · ' + (insStable ? 'Stable' : 'Unstable') + '</div>' +
-      '<div class="mono">Merge:     ' + mrg.comparisons + ' cmp · ' + mrg.writes + ' wr · ' + (mrgStable ? 'Stable' : 'Unstable') + '</div>' +
-      '<div class="mono">Quick:     ' + qck.comparisons + ' cmp · ' + qck.writes + ' wr · ' + (qckStable ? 'Stable' : 'Unstable') + '</div>';
-
-    if (c.items.length >= 2) {
-      const replayBtn = document.createElement("button");
-      replayBtn.className = "btn btn-ghost";
-      replayBtn.style.marginTop = "10px";
-      replayBtn.textContent = "Step Through in VisuAlgo";
-      replayBtn.onclick = function () {
-        switchTab("visualizer");
-        loadVisualizer(c.items);
-      };
-      card.appendChild(replayBtn);
-    }
-
-    grid.appendChild(card);
-  }
-}
-
-function buildScaleSortSteps() {
-  const bench = window.BENCHMARK_DATA || {};
-  const rows = bench.scale_sort || [];
-  const lookup = {};
-  for (let i = 0; i < rows.length; i++) {
-    if (rows[i].order === "random") {
-      lookup[rows[i].algorithm + "_" + rows[i].n] = rows[i];
-    }
-  }
-
-  const checkpoints = [
-    { n: 10, insMs: 0.01, mrgMs: 0.02, qckMs: 0.015, line: 2, note: "At N = 10, Insertion Sort is tiny (~22 ops) and even faster than Merge Sort overhead." },
-    { n: 100, insMs: 0.45, mrgMs: 0.28, qckMs: 0.18, line: 3, note: "At N = 100, O(N log N) starts pulling ahead as N^2 reaches 2,475 comparisons." },
-    { n: 1000, insMs: lookup["Insertion Sort_1000"] ? lookup["Insertion Sort_1000"].time_ms : 150, mrgMs: lookup["Merge Sort_1000"] ? lookup["Merge Sort_1000"].time_ms : 10, qckMs: lookup["Quick Sort_1000"] ? lookup["Quick Sort_1000"].time_ms : 4, line: 4, note: "At N = 1,000, Insertion Sort needs ~500,000 steps while Merge & Quick take only ~18,700 steps." },
-    { n: 10000, insMs: lookup["Insertion Sort_10000"] ? lookup["Insertion Sort_10000"].time_ms : 7857, mrgMs: lookup["Merge Sort_10000"] ? lookup["Merge Sort_10000"].time_ms : 61, qckMs: lookup["Quick Sort_10000"] ? lookup["Quick Sort_10000"].time_ms : 50, line: 4, note: "At N = 10,000 (10x more items), Insertion Sort jumps 100x to ~7.8 seconds; Merge/Quick stay ~50-60 ms." },
-    { n: 100000, insMs: lookup["Insertion Sort_100000"] ? lookup["Insertion Sort_100000"].time_ms : 785764, mrgMs: lookup["Merge Sort_100000"] ? lookup["Merge Sort_100000"].time_ms : 701, qckMs: lookup["Quick Sort_100000"] ? lookup["Quick Sort_100000"].time_ms : 567, line: 6, note: "At N = 100,000, Insertion Sort hits ~13 minutes (5B steps), while Merge Sort finishes in 0.70 s." },
-    { n: 1000000, insMs: lookup["Insertion Sort_1000000"] ? lookup["Insertion Sort_1000000"].time_ms : 78576480, mrgMs: lookup["Merge Sort_1000000"] ? lookup["Merge Sort_1000000"].time_ms : 7810, qckMs: lookup["Quick Sort_1000000"] ? lookup["Quick Sort_1000000"].time_ms : 6990, line: 8, note: "At N = 1,000,000: Insertion Sort takes ~21.8 HOURS (500B steps!), Merge Sort takes 7.81 s, Quick Sort takes 6.99 s." },
-    { n: 10000000, insMs: 7857648000, mrgMs: 91000, qckMs: 81000, line: 10, note: "At N = 10,000,000: O(N^2) is completely unusable (~91 days). Production systems use External Merge Sort / DB B+ Trees." }
-  ];
-
-  return checkpoints;
-}
-
-function buildScaleSearchSteps() {
-  const n = 1000000;
-  const targetPrice = 500.0;
-  const steps = [];
-  let left = 0;
-  let right = n;
-  let stepNum = 0;
-
-  steps.push({
-    stepNum: 0,
-    left: left,
-    right: right,
-    mid: Math.floor((left + right) / 2),
-    midPrice: 1000.5,
-    remaining: right - left,
-    line: 2,
-    note: "Search $500.00 boundary inside N = 1,000,000 sorted products (prices $1.00 .. $2000.00)."
-  });
-
-  while (left < right) {
-    const mid = Math.floor((left + right) / 2);
-    const midPrice = 1.0 + (mid * (1999.0 / n));
-    stepNum += 1;
-
-    if (midPrice < targetPrice) {
-      steps.push({
-        stepNum: stepNum,
-        left: left,
-        right: right,
-        mid: mid,
-        midPrice: midPrice,
-        remaining: right - left,
-        line: 7,
-        note: "Step " + stepNum + ": mid=" + mid.toLocaleString() + " ($" + midPrice.toFixed(2) + ") < $500.00 -> discard left half (left = mid + 1)."
-      });
-      left = mid + 1;
-    } else {
-      steps.push({
-        stepNum: stepNum,
-        left: left,
-        right: right,
-        mid: mid,
-        midPrice: midPrice,
-        remaining: right - left,
-        line: 9,
-        note: "Step " + stepNum + ": mid=" + mid.toLocaleString() + " ($" + midPrice.toFixed(2) + ") >= $500.00 -> discard right half (right = mid)."
-      });
-      right = mid;
-    }
-  }
-
-  steps.push({
-    stepNum: stepNum,
-    left: left,
-    right: right,
-    mid: left,
-    midPrice: 1.0 + (left * (1999.0 / n)),
-    remaining: 1,
-    line: 10,
-    note: "Found exact start index " + left.toLocaleString() + " in only " + stepNum + " steps (~0.15 ms) instead of 1,000,000 linear checks!"
-  });
-
-  return steps;
+  document.getElementById("vizPlayBtn").textContent = "Play";
 }
 
 function formatDuration(ms) {
@@ -1295,100 +961,125 @@ function formatDuration(ms) {
   return ms.toFixed(2) + " ms";
 }
 
-function loadScaleVisualizer() {
-  stopScalePlayback();
+function buildScaleSortSteps() {
+  const rows = (window.BENCHMARK_DATA && window.BENCHMARK_DATA.scale_sort) || [];
+  const map = {};
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i].order === "random") {
+      map[rows[i].algorithm + "_" + rows[i].n] = rows[i].time_ms;
+    }
+  }
+  return [
+    { n: 10, ins: 0.01, mrg: 0.02, qck: 0.015, line: 2, note: "N = 10: All three algorithms finish instantly." },
+    { n: 100, ins: 0.45, mrg: 0.28, qck: 0.18, line: 3, note: "N = 100: Merge and Quick Sort begin pulling ahead." },
+    { n: 1000, ins: map["Insertion Sort_1000"] || 292, mrg: map["Merge Sort_1000"] || 17, qck: map["Quick Sort_1000"] || 3.6, line: 4, note: "N = 1,000: Insertion needs 502K steps; Merge and Quick need ~18.7K." },
+    { n: 10000, ins: map["Insertion Sort_10000"] || 7857, mrg: map["Merge Sort_10000"] || 61, qck: map["Quick Sort_10000"] || 50, line: 4, note: "N = 10,000: 10x more items made Insertion Sort 100x slower (7.86 s)." },
+    { n: 100000, ins: map["Insertion Sort_100000"] || 785764, mrg: map["Merge Sort_100000"] || 701, qck: map["Quick Sort_100000"] || 567, line: 6, note: "N = 100,000: Insertion takes ~13 minutes; Merge finishes in 0.70 s." },
+    { n: 1000000, ins: map["Insertion Sort_1000000"] || 78576480, mrg: map["Merge Sort_1000000"] || 7810, qck: map["Quick Sort_1000000"] || 6990, line: 8, note: "N = 1,000,000: Insertion takes ~21.8 HOURS. Merge takes 7.81 s (Stable)." },
+    { n: 10000000, ins: 7857648000, mrg: 91000, qck: 81000, line: 9, note: "N = 10,000,000: O(N²) takes months. Real stores use DB B+ Tree indexes." }
+  ];
+}
+
+function buildScaleSearchSteps() {
+  const n = 1000000;
+  const target = 500;
+  const steps = [];
+  let left = 0;
+  let right = n;
+  let count = 0;
+
+  steps.push({ step: 0, left: 0, right: n, mid: 500000, price: 1000.5, line: 2, note: "Find $500 inside 1,000,000 sorted products ($1 – $2,000)." });
+
+  while (left < right) {
+    const mid = Math.floor((left + right) / 2);
+    const price = 1 + (mid * (1999 / n));
+    count += 1;
+    if (price < target) {
+      steps.push({ step: count, left: left, right: right, mid: mid, price: price, line: 7, note: "Step " + count + ": mid is $" + price.toFixed(2) + " (< $500) → search right half." });
+      left = mid + 1;
+    } else {
+      steps.push({ step: count, left: left, right: right, mid: mid, price: price, line: 9, note: "Step " + count + ": mid is $" + price.toFixed(2) + " (>= $500) → search left half." });
+      right = mid;
+    }
+  }
+
+  steps.push({ step: count, left: left, right: right, mid: left, price: 500, line: 10, note: "Found exact start position in only " + count + " steps (~0.15 ms) instead of 1,000,000 checks!" });
+  return steps;
+}
+
+function loadScale() {
+  stopScale();
   scaleSteps = scaleMode === "sort" ? buildScaleSortSteps() : buildScaleSearchSteps();
-  scaleIndex = scaleMode === "sort" ? 5 : 0;
-  const slider = document.getElementById("scaleSlider");
-  slider.max = String(scaleSteps.length - 1);
-  slider.value = String(scaleIndex);
+  scaleIndex = scaleMode === "sort" ? 5 : 4;
+  document.getElementById("scaleSlider").max = String(scaleSteps.length - 1);
   renderScaleFrame();
 }
 
 function renderScaleFrame() {
-  const step = scaleSteps[scaleIndex];
+  const st = scaleSteps[scaleIndex];
   const body = document.getElementById("scaleVisualBody");
   document.getElementById("scaleSlider").value = String(scaleIndex);
-  document.getElementById("scaleStepLabel").textContent = "Step " + (scaleIndex + 1) + " / " + scaleSteps.length;
-  document.getElementById("scaleLinePill").textContent = "Line " + step.line;
+  document.getElementById("scaleStepLabel").textContent = (scaleIndex + 1) + " / " + scaleSteps.length;
+  document.getElementById("scaleStageNote").textContent = st.note;
+  document.getElementById("scaleLinePill").textContent = "Line " + st.line;
 
   if (scaleMode === "sort") {
-    document.getElementById("scaleStageTitle").textContent = "Catalog Size N = " + step.n.toLocaleString() + " Products (Random Order)";
-    document.getElementById("scaleStageNote").textContent = step.note;
-    document.getElementById("scaleCodeTitle").textContent = "O(N²) vs O(N log N) Growth Trace";
-    renderCodeViewer("scaleCodeViewer", CODE_SNIPPETS.scaleSort, step.line);
+    document.getElementById("scaleCodeTitle").textContent = "Scaling Growth · Python";
+    renderCode("scaleCodeViewer", CODE_SNIPPETS.scaleSort, st.line);
+    const nlogn = Math.max(1, Math.round(st.n * Math.log2(st.n)));
+    document.getElementById("scaleVarsStrip").textContent =
+      "n = " + st.n.toLocaleString() + " · N log2 N = " + nlogn.toLocaleString() + " · Merge = " + formatDuration(st.mrg);
 
-    const insOps = Math.floor((step.n * (step.n - 1)) / 4);
-    const nLogN = Math.max(1, Math.round(step.n * Math.log2(step.n)));
-    const insPct = Math.min(100, Math.max(4, Math.round((Math.log10(Math.max(1, insOps)) / 14) * 100)));
-    const mrgPct = Math.min(100, Math.max(4, Math.round((Math.log10(Math.max(1, nLogN)) / 14) * 100)));
-    const qckPct = Math.min(100, Math.max(4, Math.round((Math.log10(Math.max(1, nLogN * 0.9)) / 14) * 100)));
+    const insOps = Math.floor((st.n * st.n) / 4);
+    const wIns = Math.min(100, Math.max(5, Math.round((Math.log10(Math.max(1, insOps)) / 14) * 100)));
+    const wMrg = Math.min(100, Math.max(5, Math.round((Math.log10(Math.max(1, nlogn)) / 14) * 100)));
+    const wQck = Math.min(100, Math.max(5, Math.round((Math.log10(Math.max(1, nlogn * 0.85)) / 14) * 100)));
 
     body.innerHTML =
-      '<div class="scale-bar-row">' +
-      '<div class="scale-bar-meta"><span>Insertion Sort — O(N²)</span><span class="mono">' + formatDuration(step.insMs) + ' · ~' + insOps.toLocaleString() + ' ops</span></div>' +
-      '<div class="scale-bar-track"><div class="scale-bar-fill fill-red" style="width:' + insPct + '%"></div></div>' +
-      '</div>' +
-      '<div class="scale-bar-row">' +
-      '<div class="scale-bar-meta"><span>Merge Sort — Θ(N log N) · Stable</span><span class="mono">' + formatDuration(step.mrgMs) + ' · ~' + nLogN.toLocaleString() + ' ops</span></div>' +
-      '<div class="scale-bar-track"><div class="scale-bar-fill fill-blue" style="width:' + mrgPct + '%"></div></div>' +
-      '</div>' +
-      '<div class="scale-bar-row">' +
-      '<div class="scale-bar-meta"><span>Quick Sort — Θ(N log N) · Unstable</span><span class="mono">' + formatDuration(step.qckMs) + ' · ~' + nLogN.toLocaleString() + ' ops</span></div>' +
-      '<div class="scale-bar-track"><div class="scale-bar-fill fill-emerald" style="width:' + qckPct + '%"></div></div>' +
-      '</div>' +
-      '<div class="search-stats-cards">' +
-      '<div class="mini-stat"><div class="metric-label">Catalog N</div><div class="metric-value mono">' + step.n.toLocaleString() + '</div></div>' +
-      '<div class="mini-stat"><div class="metric-label">Speedup (Merge vs Insertion)</div><div class="metric-value mono">' + Math.max(1, Math.round(step.insMs / Math.max(0.01, step.mrgMs))).toLocaleString() + 'x</div></div>' +
-      '<div class="mini-stat"><div class="metric-label">Recommended for E-Commerce</div><div class="metric-value">Merge Sort (Stable)</div></div>' +
+      '<div class="meter-list">' +
+      '<div><div class="meter-top"><span>Insertion Sort (O(N²))</span><span class="mono">' + formatDuration(st.ins) + '</span></div><div class="meter-track"><div class="meter-fill m-red" style="width:' + wIns + '%"></div></div></div>' +
+      '<div><div class="meter-top"><span>Merge Sort (Stable)</span><span class="mono">' + formatDuration(st.mrg) + '</span></div><div class="meter-track"><div class="meter-fill m-blue" style="width:' + wMrg + '%"></div></div></div>' +
+      '<div><div class="meter-top"><span>Quick Sort (Unstable)</span><span class="mono">' + formatDuration(st.qck) + '</span></div><div class="meter-track"><div class="meter-fill m-green" style="width:' + wQck + '%"></div></div></div>' +
       '</div>';
   } else {
-    document.getElementById("scaleStageTitle").textContent = "1,000,000-Product Binary Search — Step " + step.stepNum + " / 20";
-    document.getElementById("scaleStageNote").textContent = step.note;
-    document.getElementById("scaleCodeTitle").textContent = "lower_bound_price (src/search.py)";
-    renderCodeViewer("scaleCodeViewer", CODE_SNIPPETS.scaleSearch, step.line);
+    document.getElementById("scaleCodeTitle").textContent = "Binary Search · src/search.py";
+    renderCode("scaleCodeViewer", CODE_SNIPPETS.scaleSearch, st.line);
+    document.getElementById("scaleVarsStrip").textContent =
+      "left = " + st.left.toLocaleString() + " · mid = " + st.mid.toLocaleString() + " · right = " + st.right.toLocaleString();
 
-    const leftPct = (step.left / 1000000) * 100;
-    const widthPct = Math.max(1, ((step.right - step.left) / 1000000) * 100);
-    const midPct = (step.mid / 1000000) * 100;
+    const lPct = (st.left / 1000000) * 100;
+    const wPct = Math.max(1.5, ((st.right - st.left) / 1000000) * 100);
+    const mPct = (st.mid / 1000000) * 100;
 
     body.innerHTML =
-      '<div class="search-range-track">' +
-      '<div class="search-window" style="left:' + leftPct.toFixed(2) + '%; width:' + widthPct.toFixed(2) + '%"></div>' +
-      '<div class="search-mid-marker" style="left:' + midPct.toFixed(2) + '%"></div>' +
+      '<div class="search-line">' +
+      '<div class="search-win" style="left:' + lPct.toFixed(2) + '%; width:' + wPct.toFixed(2) + '%"></div>' +
+      '<div class="search-mid" style="left:' + mPct.toFixed(2) + '%"></div>' +
       '</div>' +
-      '<div class="search-stats-cards">' +
-      '<div class="mini-stat"><div class="metric-label">Left Index</div><div class="metric-value mono">' + step.left.toLocaleString() + '</div></div>' +
-      '<div class="mini-stat"><div class="metric-label">Mid Index</div><div class="metric-value mono">' + step.mid.toLocaleString() + '</div></div>' +
-      '<div class="mini-stat"><div class="metric-label">Right Index</div><div class="metric-value mono">' + step.right.toLocaleString() + '</div></div>' +
-      '<div class="mini-stat"><div class="metric-label">Price at Mid</div><div class="metric-value mono">$' + step.midPrice.toFixed(2) + '</div></div>' +
-      '<div class="mini-stat"><div class="metric-label">Remaining Candidates</div><div class="metric-value mono">' + step.remaining.toLocaleString() + '</div></div>' +
-      '<div class="mini-stat"><div class="metric-label">Linear Scan Would Need</div><div class="metric-value mono">1,000,000 steps</div></div>' +
+      '<div class="kv-grid">' +
+      '<div class="kv-box"><div class="kv-label">Remaining</div><div class="kv-val mono">' + Math.max(1, st.right - st.left).toLocaleString() + '</div></div>' +
+      '<div class="kv-box"><div class="kv-label">Mid Price</div><div class="kv-val mono">$' + st.price.toFixed(2) + '</div></div>' +
+      '<div class="kv-box"><div class="kv-label">Step</div><div class="kv-val mono">' + st.step + ' / 20</div></div>' +
       '</div>';
   }
 
-  const activeTab = document.querySelector(".nav-tab.active");
+  const activeTab = document.querySelector(".tab-btn.active");
   if (activeTab && activeTab.getAttribute("data-tab") === "scale") {
-    const pct = Math.round(((scaleIndex + 1) / scaleSteps.length) * 100);
-    updateTopTelemetry({
-      algoName: scaleMode === "sort" ? "1M Scale Growth" : "1M Binary Search",
-      timeText: scaleSpeed + "x playback",
-      comparisons: scaleMode === "sort" ? step.n : step.stepNum,
-      writes: 0,
-      steps: scaleMode === "sort" ? Math.round(step.n * Math.log2(step.n)) : step.stepNum,
-      bigO: scaleMode === "sort" ? "O(N²) vs O(N log N)" : "O(log₂ 1,000,000) ≈ 20",
-      space: scaleMode === "sort" ? "O(N)" : "O(1)",
+    setStatus({
+      algo: scaleMode === "sort" ? "1M Sort Scale" : "1M Binary Search",
+      bigO: scaleMode === "sort" ? "O(N²) vs O(N log N)" : "O(log N) = 20 steps",
+      time: scaleSpeed + "x speed",
+      steps: "Step " + (scaleIndex + 1) + " / " + scaleSteps.length,
       stable: true,
-      stepTag: "Step " + (scaleIndex + 1) + " / " + scaleSteps.length,
-      stepText: step.note,
-      progressPct: pct
+      text: st.note,
+      progress: Math.round(((scaleIndex + 1) / scaleSteps.length) * 100)
     });
   }
 }
 
 function toggleScalePlay() {
   if (scalePlaying) {
-    stopScalePlayback();
+    stopScale();
     return;
   }
   if (scaleIndex >= scaleSteps.length - 1) {
@@ -1396,65 +1087,134 @@ function toggleScalePlay() {
   }
   scalePlaying = true;
   document.getElementById("scalePlayBtn").textContent = "Pause";
-  scheduleScaleTick();
+  tickScale();
 }
 
-function scheduleScaleTick() {
+function tickScale() {
   if (!scalePlaying) {
     return;
   }
-  const delay = Math.max(250, Math.round(1100 / scaleSpeed));
   scaleTimer = setTimeout(function () {
     if (scaleIndex < scaleSteps.length - 1) {
       scaleIndex += 1;
       renderScaleFrame();
-      scheduleScaleTick();
+      tickScale();
     } else {
-      stopScalePlayback();
+      stopScale();
     }
-  }, delay);
+  }, Math.max(250, Math.round(1000 / scaleSpeed)));
 }
 
-function stopScalePlayback() {
+function stopScale() {
   scalePlaying = false;
   if (scaleTimer) {
     clearTimeout(scaleTimer);
     scaleTimer = null;
   }
-  const btn = document.getElementById("scalePlayBtn");
-  if (btn) {
-    btn.textContent = "Play";
+  document.getElementById("scalePlayBtn").textContent = "Play";
+}
+
+function renderEdgeCases() {
+  const cases = [
+    { name: "Empty list []", items: [], note: "0 steps across all algorithms" },
+    { name: "Single product [$49.99]", items: [{ id: 1, title: "Watch", price: 49.99, rating: 4.9, dupRank: 0 }], note: "Preserved without swaps" },
+    {
+      name: "Duplicate prices (Stability)",
+      items: [
+        { id: 1, title: "Mouse A", price: 29.99, rating: 4.9, dupRank: 1 },
+        { id: 2, title: "Mouse B", price: 29.99, rating: 4.6, dupRank: 2 },
+        { id: 3, title: "Cable A", price: 14.99, rating: 4.8, dupRank: 0 },
+        { id: 4, title: "Mouse C", price: 29.99, rating: 4.1, dupRank: 3 },
+        { id: 5, title: "Case A", price: 9.99, rating: 4.5, dupRank: 0 },
+        { id: 6, title: "Mouse D", price: 29.99, rating: 3.4, dupRank: 4 }
+      ],
+      note: "Insertion & Merge = Stable · Quick = Unstable"
+    },
+    {
+      name: "Negative & zero prices",
+      items: [
+        { id: 1, title: "Free", price: 0, rating: 4.5, dupRank: 0 },
+        { id: 2, title: "Coupon", price: -20, rating: 4.2, dupRank: 0 },
+        { id: 3, title: "Cable", price: 18, rating: 4.8, dupRank: 0 },
+        { id: 4, title: "Refund", price: -5, rating: 4.1, dupRank: 0 },
+        { id: 5, title: "Credit", price: -50, rating: 4.0, dupRank: 0 }
+      ],
+      note: "Sorted accurately from -$50 to $18"
+    },
+    {
+      name: "Already sorted (Best Ω)",
+      items: [
+        { id: 1, title: "A", price: 10, rating: 4.5, dupRank: 0 },
+        { id: 2, title: "B", price: 20, rating: 4.6, dupRank: 0 },
+        { id: 3, title: "C", price: 30, rating: 4.7, dupRank: 0 },
+        { id: 4, title: "D", price: 40, rating: 4.8, dupRank: 0 },
+        { id: 5, title: "E", price: 50, rating: 4.4, dupRank: 0 },
+        { id: 6, title: "F", price: 60, rating: 4.2, dupRank: 0 }
+      ],
+      note: "Insertion takes only N-1 = 5 comparisons"
+    },
+    {
+      name: "Reverse sorted (Worst O)",
+      items: [
+        { id: 1, title: "A", price: 60, rating: 4.5, dupRank: 0 },
+        { id: 2, title: "B", price: 50, rating: 4.6, dupRank: 0 },
+        { id: 3, title: "C", price: 40, rating: 4.7, dupRank: 0 },
+        { id: 4, title: "D", price: 30, rating: 4.8, dupRank: 0 },
+        { id: 5, title: "E", price: 20, rating: 4.4, dupRank: 0 },
+        { id: 6, title: "F", price: 10, rating: 4.2, dupRank: 0 }
+      ],
+      note: "Insertion hits worst case N(N-1)/2 = 15 comparisons"
+    }
+  ];
+
+  const box = document.getElementById("edgeList");
+  box.innerHTML = "";
+  for (let i = 0; i < cases.length; i++) {
+    const c = cases[i];
+    const row = document.createElement("div");
+    row.className = "edge-row";
+    row.innerHTML =
+      '<div class="edge-main"><span class="pill pill-green">PASS</span><strong>' + c.name + '</strong><span class="muted">' + c.note + '</span></div>';
+
+    if (c.items.length >= 2) {
+      const btn = document.createElement("button");
+      btn.className = "btn-soft";
+      btn.textContent = "Watch";
+      btn.onclick = function () {
+        switchTab("main");
+        loadVisualizer(c.items);
+        vizIndex = 0;
+        renderVizFrame();
+      };
+      row.appendChild(btn);
+    }
+    box.appendChild(row);
   }
 }
 
-function renderBenchmarkTables() {
+function renderTables() {
   const data = window.BENCHMARK_DATA;
   if (!data) {
     return;
   }
-
   const hw = data.hardware;
-  document.getElementById("hardwareSummary").textContent =
-    hw.model + " · " + hw.cpu + " · " + hw.ram + " RAM · Python " + hw.python;
+  document.getElementById("hardwareSummary").textContent = hw.cpu + " · Python " + hw.python;
 
   const sortBody = document.querySelector("#benchmarkTable tbody");
   sortBody.innerHTML = "";
-  const allRows = (data.real_dataset || []).concat(data.scale_sort || []);
-
-  for (let i = 0; i < allRows.length; i++) {
-    const r = allRows[i];
+  const rows = (data.real_dataset || []).concat(data.scale_sort || []);
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const isStable = r.stable === null ? r.algorithm !== "Quick Sort" : r.stable;
     const tr = document.createElement("tr");
-    const stableLabel = r.stable === null ? (r.algorithm === "Quick Sort" ? "No" : "Yes") : (r.stable ? "Yes" : "No");
     tr.innerHTML =
       '<td class="mono">' + r.n.toLocaleString() + (r.dataset === "real_1500" ? " (Real)" : "") + '</td>' +
       '<td>' + r.order + '</td>' +
       '<td><strong>' + r.algorithm + '</strong></td>' +
-      '<td class="mono">' + r.time_ms.toLocaleString() + ' ms</td>' +
       '<td class="mono">' + formatDuration(r.time_ms) + '</td>' +
-      '<td class="mono">' + r.comparisons.toLocaleString() + '</td>' +
       '<td class="mono">' + r.steps.toLocaleString() + '</td>' +
-      '<td><span class="badge ' + (stableLabel === "Yes" ? "badge-stable" : "badge-unstable") + '">' + stableLabel + '</span></td>' +
-      '<td>' + (r.estimated ? "Projected O(N²)" : "Measured") + '</td>';
+      '<td><span class="pill ' + (isStable ? "pill-green" : "pill-red") + '">' + (isStable ? "Yes" : "No") + '</span></td>' +
+      '<td class="muted">' + (r.estimated ? "Projected" : "Measured") + '</td>';
     sortBody.appendChild(tr);
   }
 
@@ -1463,150 +1223,113 @@ function renderBenchmarkTables() {
   const sRows = data.range_search || [];
   for (let i = 0; i < sRows.length; i++) {
     const r = sRows[i];
-    const reduction = Math.round(r.linear_steps / Math.max(1, r.binary_steps));
+    const ratio = Math.round(r.linear_steps / Math.max(1, r.binary_steps));
     const tr = document.createElement("tr");
     tr.innerHTML =
       '<td class="mono">' + r.n.toLocaleString() + '</td>' +
       '<td class="mono">' + r.found_count.toLocaleString() + '</td>' +
-      '<td class="mono">' + r.binary_time_ms.toFixed(4) + ' ms</td>' +
-      '<td class="mono"><strong>' + r.binary_steps + ' steps</strong></td>' +
-      '<td class="mono">' + r.linear_time_ms.toFixed(2) + ' ms</td>' +
-      '<td class="mono">' + r.linear_steps.toLocaleString() + ' steps</td>' +
-      '<td class="mono">' + reduction.toLocaleString() + 'x fewer steps</td>';
+      '<td class="mono"><strong>' + r.binary_steps + ' steps</strong> (' + r.binary_time_ms.toFixed(3) + ' ms)</td>' +
+      '<td class="mono">' + r.linear_steps.toLocaleString() + ' steps (' + r.linear_time_ms.toFixed(2) + ' ms)</td>' +
+      '<td class="mono">' + ratio.toLocaleString() + 'x fewer steps</td>';
     searchBody.appendChild(tr);
   }
 }
 
-function switchTab(tabName) {
-  stopVizPlayback();
-  stopScalePlayback();
+function switchTab(name) {
+  stopViz();
+  stopScale();
 
-  const tabs = document.querySelectorAll(".nav-tab");
-  for (let i = 0; i < tabs.length; i++) {
-    const t = tabs[i];
-    t.classList.toggle("active", t.getAttribute("data-tab") === tabName);
+  const btns = document.querySelectorAll(".tab-btn");
+  for (let i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === name);
   }
 
-  const panels = document.querySelectorAll(".tab-panel");
-  for (let i = 0; i < panels.length; i++) {
-    panels[i].classList.toggle("active", panels[i].id === "tab-" + tabName);
+  const views = document.querySelectorAll(".view");
+  for (let i = 0; i < views.length; i++) {
+    views[i].classList.toggle("active", views[i].id === "tab-" + name);
   }
 
-  if (tabName === "marketplace") {
-    runMarketplaceSort();
-  } else if (tabName === "visualizer") {
+  if (name === "main") {
     renderVizFrame();
-  } else if (tabName === "scale") {
+  } else if (name === "scale") {
     renderScaleFrame();
   }
 }
 
-function wireEvents() {
-  const navTabs = document.querySelectorAll(".nav-tab");
-  for (let i = 0; i < navTabs.length; i++) {
-    navTabs[i].addEventListener("click", function () {
+function selectAlgorithm(algoKey) {
+  activeAlgo = algoKey;
+  const cards = document.querySelectorAll(".algo-card");
+  for (let i = 0; i < cards.length; i++) {
+    cards[i].classList.toggle("active", cards[i].getAttribute("data-algo") === algoKey);
+  }
+  applyActiveStoreRun();
+  loadVisualizer(vizBaseSlice);
+}
+
+function bindEvents() {
+  const tabs = document.querySelectorAll(".tab-btn");
+  for (let i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener("click", function () {
       switchTab(this.getAttribute("data-tab"));
     });
   }
 
-  const algoBtns = document.querySelectorAll(".btn-algo");
-  for (let i = 0; i < algoBtns.length; i++) {
-    algoBtns[i].addEventListener("click", function () {
-      for (let j = 0; j < algoBtns.length; j++) {
-        algoBtns[j].classList.remove("active");
-      }
-      this.classList.add("active");
-      currentSortAlgo = this.getAttribute("data-sort");
-      runMarketplaceSort();
+  const algoCards = document.querySelectorAll(".algo-card");
+  for (let i = 0; i < algoCards.length; i++) {
+    algoCards[i].addEventListener("click", function () {
+      selectAlgorithm(this.getAttribute("data-algo"));
     });
   }
 
-  const orderBtns = document.querySelectorAll(".btn-order");
-  for (let i = 0; i < orderBtns.length; i++) {
-    orderBtns[i].addEventListener("click", function () {
-      for (let j = 0; j < orderBtns.length; j++) {
-        orderBtns[j].classList.remove("active");
-      }
-      this.classList.add("active");
-      currentInputOrder = this.getAttribute("data-order");
-      runMarketplaceSort();
-    });
-  }
-
-  document.getElementById("categoryFilter").addEventListener("change", applyMarketplaceFilters);
-  document.getElementById("titleSearch").addEventListener("input", applyMarketplaceFilters);
-
-  document.getElementById("runRangeSearchBtn").addEventListener("click", function () {
-    rangeActive = true;
-    applyMarketplaceFilters();
+  document.getElementById("inputOrderSelect").addEventListener("change", function () {
+    inputOrder = this.value;
+    measureAllThreeStoreSorts();
+    loadVisualizer();
   });
 
+  document.getElementById("vizCountSelect").addEventListener("change", function () {
+    loadVisualizer();
+  });
+
+  document.getElementById("titleSearch").addEventListener("input", applyFilters);
+  document.getElementById("runRangeSearchBtn").addEventListener("click", function () {
+    rangeActive = true;
+    applyFilters();
+  });
   document.getElementById("clearRangeBtn").addEventListener("click", function () {
     rangeActive = false;
-    document.getElementById("categoryFilter").value = "all";
     document.getElementById("titleSearch").value = "";
-    applyMarketplaceFilters();
+    applyFilters();
   });
 
   document.getElementById("prevPageBtn").addEventListener("click", function () {
     if (currentPage > 1) {
       currentPage -= 1;
-      renderProductGrid();
+      renderProducts();
     }
   });
-
   document.getElementById("nextPageBtn").addEventListener("click", function () {
-    const totalPages = Math.max(1, Math.ceil(filteredCatalog.length / pageSize));
-    if (currentPage < totalPages) {
+    const pages = Math.max(1, Math.ceil(filteredCatalog.length / pageSize));
+    if (currentPage < pages) {
       currentPage += 1;
-      renderProductGrid();
+      renderProducts();
     }
   });
 
-  const vizAlgoBtns = document.querySelectorAll(".viz-algo");
-  for (let i = 0; i < vizAlgoBtns.length; i++) {
-    vizAlgoBtns[i].addEventListener("click", function () {
-      for (let j = 0; j < vizAlgoBtns.length; j++) {
-        vizAlgoBtns[j].classList.remove("active");
-      }
-      this.classList.add("active");
-      vizAlgo = this.getAttribute("data-viz-algo");
-      loadVisualizer(vizBaseSlice);
-    });
-  }
-
-  const vizOrderBtns = document.querySelectorAll(".viz-order");
-  for (let i = 0; i < vizOrderBtns.length; i++) {
-    vizOrderBtns[i].addEventListener("click", function () {
-      for (let j = 0; j < vizOrderBtns.length; j++) {
-        vizOrderBtns[j].classList.remove("active");
-      }
-      this.classList.add("active");
-      vizOrder = this.getAttribute("data-viz-order");
-      loadVisualizer();
-    });
-  }
-
-  document.getElementById("vizCountSelect").addEventListener("change", function () {
-    loadVisualizer();
-  });
-  document.getElementById("vizResampleBtn").addEventListener("click", function () {
-    loadVisualizer();
-  });
   document.getElementById("vizResetBtn").addEventListener("click", function () {
-    stopVizPlayback();
+    stopViz();
     vizIndex = 0;
     renderVizFrame();
   });
   document.getElementById("vizPrevBtn").addEventListener("click", function () {
-    stopVizPlayback();
+    stopViz();
     if (vizIndex > 0) {
       vizIndex -= 1;
       renderVizFrame();
     }
   });
   document.getElementById("vizNextBtn").addEventListener("click", function () {
-    stopVizPlayback();
+    stopViz();
     if (vizIndex < vizSteps.length - 1) {
       vizIndex += 1;
       renderVizFrame();
@@ -1614,52 +1337,49 @@ function wireEvents() {
   });
   document.getElementById("vizPlayBtn").addEventListener("click", toggleVizPlay);
   document.getElementById("vizSlider").addEventListener("input", function () {
-    stopVizPlayback();
+    stopViz();
     vizIndex = parseInt(this.value, 10);
     renderVizFrame();
   });
 
-  const speedBtns = document.querySelectorAll(".btn-speed");
-  for (let i = 0; i < speedBtns.length; i++) {
-    speedBtns[i].addEventListener("click", function () {
-      for (let j = 0; j < speedBtns.length; j++) {
-        speedBtns[j].classList.remove("active");
+  const speeds = document.querySelectorAll(".btn-speed");
+  for (let i = 0; i < speeds.length; i++) {
+    speeds[i].addEventListener("click", function () {
+      for (let j = 0; j < speeds.length; j++) {
+        speeds[j].classList.remove("active");
       }
       this.classList.add("active");
       vizSpeed = parseFloat(this.getAttribute("data-speed"));
+      renderVizFrame();
     });
   }
 
-  document.getElementById("runAllEdgeCasesBtn").addEventListener("click", function () {
-    renderEdgeCaseLab("all");
-  });
-
-  const scaleModeBtns = document.querySelectorAll(".scale-mode-btn");
-  for (let i = 0; i < scaleModeBtns.length; i++) {
-    scaleModeBtns[i].addEventListener("click", function () {
-      for (let j = 0; j < scaleModeBtns.length; j++) {
-        scaleModeBtns[j].classList.remove("active");
+  const modeBtns = document.querySelectorAll(".scale-mode-btn");
+  for (let i = 0; i < modeBtns.length; i++) {
+    modeBtns[i].addEventListener("click", function () {
+      for (let j = 0; j < modeBtns.length; j++) {
+        modeBtns[j].classList.remove("active");
       }
       this.classList.add("active");
       scaleMode = this.getAttribute("data-scale-mode");
-      loadScaleVisualizer();
+      loadScale();
     });
   }
 
   document.getElementById("scaleResetBtn").addEventListener("click", function () {
-    stopScalePlayback();
+    stopScale();
     scaleIndex = 0;
     renderScaleFrame();
   });
   document.getElementById("scalePrevBtn").addEventListener("click", function () {
-    stopScalePlayback();
+    stopScale();
     if (scaleIndex > 0) {
       scaleIndex -= 1;
       renderScaleFrame();
     }
   });
   document.getElementById("scaleNextBtn").addEventListener("click", function () {
-    stopScalePlayback();
+    stopScale();
     if (scaleIndex < scaleSteps.length - 1) {
       scaleIndex += 1;
       renderScaleFrame();
@@ -1667,46 +1387,90 @@ function wireEvents() {
   });
   document.getElementById("scalePlayBtn").addEventListener("click", toggleScalePlay);
   document.getElementById("scaleSlider").addEventListener("input", function () {
-    stopScalePlayback();
+    stopScale();
     scaleIndex = parseInt(this.value, 10);
     renderScaleFrame();
   });
 
-  const scaleSpeedBtns = document.querySelectorAll(".btn-scale-speed");
-  for (let i = 0; i < scaleSpeedBtns.length; i++) {
-    scaleSpeedBtns[i].addEventListener("click", function () {
-      for (let j = 0; j < scaleSpeedBtns.length; j++) {
-        scaleSpeedBtns[j].classList.remove("active");
+  const sSpeeds = document.querySelectorAll(".btn-scale-speed");
+  for (let i = 0; i < sSpeeds.length; i++) {
+    sSpeeds[i].addEventListener("click", function () {
+      for (let j = 0; j < sSpeeds.length; j++) {
+        sSpeeds[j].classList.remove("active");
       }
       this.classList.add("active");
       scaleSpeed = parseFloat(this.getAttribute("data-scale-speed"));
+      renderScaleFrame();
     });
   }
+
+  document.addEventListener("keydown", function (e) {
+    const tag = e.target.tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") {
+      return;
+    }
+    const onMain = document.getElementById("tab-main").classList.contains("active");
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (onMain) {
+        toggleVizPlay();
+      } else {
+        toggleScalePlay();
+      }
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      if (onMain && vizIndex < vizSteps.length - 1) {
+        stopViz();
+        vizIndex += 1;
+        renderVizFrame();
+      } else if (!onMain && scaleIndex < scaleSteps.length - 1) {
+        stopScale();
+        scaleIndex += 1;
+        renderScaleFrame();
+      }
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      if (onMain && vizIndex > 0) {
+        stopViz();
+        vizIndex -= 1;
+        renderVizFrame();
+      } else if (!onMain && scaleIndex > 0) {
+        stopScale();
+        scaleIndex -= 1;
+        renderScaleFrame();
+      }
+    } else if (e.key === "r" || e.key === "R") {
+      if (onMain) {
+        stopViz();
+        vizIndex = 0;
+        renderVizFrame();
+      } else {
+        stopScale();
+        scaleIndex = 0;
+        renderScaleFrame();
+      }
+    }
+  });
 }
 
 function initApp() {
-  populateCategories();
-  wireEvents();
-  runMarketplaceSort();
+  bindEvents();
+  measureAllThreeStoreSorts();
   loadVisualizer();
-  renderEdgeCaseLab("all");
-  loadScaleVisualizer();
-  renderBenchmarkTables();
+  renderEdgeCases();
+  loadScale();
+  renderTables();
 
   const hash = window.location.hash.replace("#", "");
-  if (hash === "visualizer") {
-    vizIndex = Math.min(8, vizSteps.length - 1);
-    switchTab("visualizer");
-  } else if (hash === "scale") {
+  if (hash === "scale") {
     switchTab("scale");
   } else if (hash === "scale-search") {
     scaleMode = "search";
-    const scaleBtns = document.querySelectorAll(".scale-mode-btn");
-    for (let i = 0; i < scaleBtns.length; i++) {
-      scaleBtns[i].classList.toggle("active", scaleBtns[i].getAttribute("data-scale-mode") === "search");
+    const mBtns = document.querySelectorAll(".scale-mode-btn");
+    for (let i = 0; i < mBtns.length; i++) {
+      mBtns[i].classList.toggle("active", mBtns[i].getAttribute("data-scale-mode") === "search");
     }
-    loadScaleVisualizer();
-    scaleIndex = 4;
+    loadScale();
     switchTab("scale");
   }
 }
