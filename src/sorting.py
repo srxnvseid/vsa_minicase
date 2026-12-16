@@ -1,10 +1,9 @@
 def insertion_sort(products):
     items = list(products)
-    n = len(items)
     comparisons = 0
     writes = 0
 
-    for i in range(1, n):
+    for i in range(1, len(items)):
         key = items[i]
         key_price = key["price"]
         j = i - 1
@@ -21,21 +20,12 @@ def insertion_sort(products):
         items[j + 1] = key
         writes += 1
 
-    stats = {
-        "comparisons": comparisons,
-        "writes": writes,
-        "steps": comparisons + writes
-    }
-    return items, stats
+    return items, build_stats(comparisons, writes)
 
 
 def merge_sort(products):
     items = list(products)
-    stats = {
-        "comparisons": 0,
-        "writes": 0,
-        "steps": 0
-    }
+    stats = {"comparisons": 0, "writes": 0, "steps": 0}
 
     if len(items) <= 1:
         return items, stats
@@ -57,31 +47,31 @@ def merge_sort_range(items, buffer, left, right, stats):
 
 
 def merge_halves(items, buffer, left, mid, right, stats):
-    i = left
-    j = mid + 1
-    k = left
+    left_idx = left
+    right_idx = mid + 1
+    write_idx = left
 
-    while i <= mid and j <= right:
+    while left_idx <= mid and right_idx <= right:
         stats["comparisons"] += 1
-        if items[i]["price"] <= items[j]["price"]:
-            buffer[k] = items[i]
-            i += 1
+        if items[left_idx]["price"] <= items[right_idx]["price"]:
+            buffer[write_idx] = items[left_idx]
+            left_idx += 1
         else:
-            buffer[k] = items[j]
-            j += 1
+            buffer[write_idx] = items[right_idx]
+            right_idx += 1
         stats["writes"] += 1
-        k += 1
+        write_idx += 1
 
-    while i <= mid:
-        buffer[k] = items[i]
-        i += 1
-        k += 1
+    while left_idx <= mid:
+        buffer[write_idx] = items[left_idx]
+        left_idx += 1
+        write_idx += 1
         stats["writes"] += 1
 
-    while j <= right:
-        buffer[k] = items[j]
-        j += 1
-        k += 1
+    while right_idx <= right:
+        buffer[write_idx] = items[right_idx]
+        right_idx += 1
+        write_idx += 1
         stats["writes"] += 1
 
     for idx in range(left, right + 1):
@@ -90,11 +80,7 @@ def merge_halves(items, buffer, left, mid, right, stats):
 
 def quick_sort(products, pivot_mode="middle"):
     items = list(products)
-    stats = {
-        "comparisons": 0,
-        "writes": 0,
-        "steps": 0
-    }
+    stats = {"comparisons": 0, "writes": 0, "steps": 0}
 
     if len(items) <= 1:
         return items, stats
@@ -108,70 +94,92 @@ def quick_sort(products, pivot_mode="middle"):
 
         if pivot_mode == "last":
             pivot_pos = lomuto_partition(items, low, high, stats)
-            left_high = pivot_pos - 1
-            right_low = pivot_pos + 1
+            push_subranges(stack, low, pivot_pos - 1, pivot_pos + 1, high)
         else:
             split = hoare_partition(items, low, high, stats)
-            left_high = split
-            right_low = split + 1
-
-        if (left_high - low) > (high - right_low):
-            if low < left_high:
-                stack.append((low, left_high))
-            if right_low < high:
-                stack.append((right_low, high))
-        else:
-            if right_low < high:
-                stack.append((right_low, high))
-            if low < left_high:
-                stack.append((low, left_high))
+            push_subranges(stack, low, split, split + 1, high)
 
     stats["steps"] = stats["comparisons"] + stats["writes"]
     return items, stats
 
 
+def push_subranges(stack, low, left_high, right_low, high):
+    left_len = left_high - low
+    right_len = high - right_low
+
+    if left_len > right_len:
+        if low < left_high:
+            stack.append((low, left_high))
+        if right_low < high:
+            stack.append((right_low, high))
+    else:
+        if right_low < high:
+            stack.append((right_low, high))
+        if low < left_high:
+            stack.append((low, left_high))
+
+
 def hoare_partition(items, low, high, stats):
     pivot_price = items[(low + high) // 2]["price"]
-    i = low - 1
-    j = high + 1
+    left = low - 1
+    right = high + 1
 
     while True:
-        i += 1
-        while items[i]["price"] < pivot_price:
+        left += 1
+        while items[left]["price"] < pivot_price:
             stats["comparisons"] += 1
-            i += 1
+            left += 1
         stats["comparisons"] += 1
 
-        j -= 1
-        while items[j]["price"] > pivot_price:
+        right -= 1
+        while items[right]["price"] > pivot_price:
             stats["comparisons"] += 1
-            j -= 1
+            right -= 1
         stats["comparisons"] += 1
 
-        if i >= j:
-            return j
+        if left >= right:
+            return right
 
-        items[i], items[j] = items[j], items[i]
+        items[left], items[right] = items[right], items[left]
         stats["writes"] += 2
 
 
 def lomuto_partition(items, low, high, stats):
     pivot_price = items[high]["price"]
-    i = low - 1
+    smaller_end = low - 1
 
-    for j in range(low, high):
+    for current in range(low, high):
         stats["comparisons"] += 1
-        if items[j]["price"] <= pivot_price:
-            i += 1
-            if i != j:
-                items[i], items[j] = items[j], items[i]
+        if items[current]["price"] <= pivot_price:
+            smaller_end += 1
+            if smaller_end != current:
+                items[smaller_end], items[current] = items[current], items[smaller_end]
                 stats["writes"] += 2
 
-    if i + 1 != high:
-        items[i + 1], items[high] = items[high], items[i + 1]
+    pivot_index = smaller_end + 1
+    if pivot_index != high:
+        items[pivot_index], items[high] = items[high], items[pivot_index]
         stats["writes"] += 2
 
-    return i + 1
+    return pivot_index
+
+
+def run_sort(algorithm_name, products):
+    if algorithm_name == "insertion":
+        return insertion_sort(products)
+    if algorithm_name == "merge":
+        return merge_sort(products)
+    if algorithm_name == "quick":
+        return quick_sort(products)
+    raise ValueError(f"Unknown algorithm: {algorithm_name}")
+
+
+def build_stats(comparisons, writes):
+    return {
+        "comparisons": comparisons,
+        "writes": writes,
+        "steps": comparisons + writes
+    }
 
 
 def is_sorted_by_price(products):
@@ -181,20 +189,19 @@ def is_sorted_by_price(products):
     return True
 
 
-def check_stability(original_products, sorted_products):
-    original_groups = {}
-    for item in original_products:
+def group_ids_by_price(products):
+    groups = {}
+    for item in products:
         price = item["price"]
-        if price not in original_groups:
-            original_groups[price] = []
-        original_groups[price].append(item["id"])
+        if price not in groups:
+            groups[price] = []
+        groups[price].append(item["id"])
+    return groups
 
-    sorted_groups = {}
-    for item in sorted_products:
-        price = item["price"]
-        if price not in sorted_groups:
-            sorted_groups[price] = []
-        sorted_groups[price].append(item["id"])
+
+def check_stability(original_products, sorted_products):
+    original_groups = group_ids_by_price(original_products)
+    sorted_groups = group_ids_by_price(sorted_products)
 
     for price in original_groups:
         if original_groups[price] != sorted_groups.get(price, []):
