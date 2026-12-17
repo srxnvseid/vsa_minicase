@@ -69,3 +69,23 @@ def linear_search_price_range(products, min_price, max_price):
         "count": len(matched)
     }
     return matched, stats
+
+
+def filter_products(products, min_price=None, max_price=None, category="all", min_rating=0.0, query=""):
+    matched = []
+    search_text = query.strip().lower()
+
+    for item in products:
+        if min_price is not None and item["price"] < min_price:
+            continue
+        if max_price is not None and item["price"] > max_price:
+            continue
+        if category != "all" and item.get("category") != category:
+            continue
+        if item.get("rating", 0.0) < min_rating:
+            continue
+        if search_text and search_text not in item.get("title", "").lower():
+            continue
+        matched.append(item)
+
+    return matched
