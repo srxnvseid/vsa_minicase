@@ -16,39 +16,73 @@ const ALGO_INFO = {
   }
 };
 
-const CODE_SNIPPETS = {
+const REAL_PYTHON_CODE = {
   insertion: [
-    "def insertion_sort(items):",
+    "def insertion_sort(products):",
+    "    items = list(products)",
+    "    comparisons = 0",
+    "    writes = 0",
     "    for i in range(1, len(items)):",
     "        key = items[i]",
+    "        key_price = key['price']",
     "        j = i - 1",
-    "        while j >= 0 and items[j]['price'] > key['price']:",
-    "            items[j + 1] = items[j]",
-    "            j -= 1",
-    "        items[j + 1] = key"
+    "        while j >= 0:",
+    "            comparisons += 1",
+    "            if items[j]['price'] > key_price:",
+    "                items[j + 1] = items[j]",
+    "                writes += 1",
+    "                j -= 1",
+    "            else:",
+    "                break",
+    "        items[j + 1] = key",
+    "        writes += 1",
+    "    return items, build_stats(comparisons, writes)"
   ],
   merge: [
-    "def merge_sort(items, left, right):",
-    "    if left >= right: return",
+    "def merge_sort_range(items, buffer, left, right, stats):",
+    "    if left >= right:",
+    "        return",
     "    mid = (left + right) // 2",
-    "    merge_sort(items, left, mid)",
-    "    merge_sort(items, mid + 1, right)",
-    "    while left_i <= mid and right_j <= right:",
-    "        if items[left_i]['price'] <= items[right_j]['price']:",
-    "            buffer.append(items[left_i]); left_i += 1",
+    "    merge_sort_range(items, buffer, left, mid, stats)",
+    "    merge_sort_range(items, buffer, mid + 1, right, stats)",
+    "    merge_halves(items, buffer, left, mid, right, stats)",
+    "",
+    "def merge_halves(items, buffer, left, mid, right, stats):",
+    "    left_idx, right_idx, write_idx = left, mid + 1, left",
+    "    while left_idx <= mid and right_idx <= right:",
+    "        stats['comparisons'] += 1",
+    "        if items[left_idx]['price'] <= items[right_idx]['price']:",
+    "            buffer[write_idx] = items[left_idx]",
+    "            left_idx += 1",
     "        else:",
-    "            buffer.append(items[right_j]); right_j += 1",
-    "    items[left:right + 1] = buffer"
+    "            buffer[write_idx] = items[right_idx]",
+    "            right_idx += 1",
+    "        write_idx += 1",
+    "    for idx in range(left, right + 1):",
+    "        items[idx] = buffer[idx]"
   ],
   quick: [
-    "def quick_sort(items):",
+    "def quick_sort(products):",
+    "    items = list(products)",
     "    stack = [(0, len(items) - 1)]",
     "    while stack:",
     "        low, high = stack.pop()",
-    "        pivot = items[(low + high) // 2]['price']",
-    "        while items[left]['price'] < pivot: left += 1",
-    "        while items[right]['price'] > pivot: right -= 1",
-    "        if left >= right: break",
+    "        if low >= high:",
+    "            continue",
+    "        split = hoare_partition(items, low, high, stats)",
+    "        push_subranges(stack, low, split, split + 1, high)",
+    "    return items, stats",
+    "",
+    "def hoare_partition(items, low, high, stats):",
+    "    pivot_price = items[(low + high) // 2]['price']",
+    "    left, right = low - 1, high + 1",
+    "    while True:",
+    "        left += 1",
+    "        while items[left]['price'] < pivot_price: left += 1",
+    "        right -= 1",
+    "        while items[right]['price'] > pivot_price: right -= 1",
+    "        if left >= right:",
+    "            return right",
     "        items[left], items[right] = items[right], items[left]"
   ],
   scaleSort: [
@@ -63,12 +97,12 @@ const CODE_SNIPPETS = {
     "        quick = '6.99 s (Unstable)'"
   ],
   scaleSearch: [
-    "def lower_bound_price(items, target):",
+    "def lower_bound_price(sorted_products, target_price):",
     "    left = 0",
-    "    right = len(items)",
+    "    right = len(sorted_products)",
     "    while left < right:",
     "        mid = (left + right) // 2",
-    "        if items[mid]['price'] < target:",
+    "        if sorted_products[mid]['price'] < target_price:",
     "            left = mid + 1",
     "        else:",
     "            right = mid",
@@ -89,12 +123,12 @@ const baseCatalog = (window.PRODUCTS_DATA || []).map(function (item, idx) {
 
 let activeAlgo = "insertion";
 let inputOrder = "random";
+let vizViewMode = "listings";
 let storeRuns = {};
+let activeFilteredInput = [];
 let workingCatalog = [];
-let filteredCatalog = [];
 let currentPage = 1;
 const pageSize = 20;
-let rangeActive = false;
 
 let vizSteps = [];
 let vizIndex = 0;
@@ -102,6 +136,7 @@ let vizPlaying = false;
 let vizTimer = null;
 let vizSpeed = 1;
 let vizBaseSlice = [];
+let customSliceActive = false;
 
 let scaleMode = "sort";
 let scaleSteps = [];
@@ -340,10 +375,65 @@ function prepareInput(source, orderType) {
   return desc;
 }
 
+function filterCatalogProducts() {
+  const minRaw = document.getElementById("minPriceInput").value.trim();
+  const maxRaw = document.getElementById("maxPriceInput").value.trim();
+  const minP = minRaw === "" ? null : parseFloat(minRaw);
+  const maxP = maxRaw === "" ? null : parseFloat(maxRaw);
+  const cat = document.getElementById("categoryFilter").value;
+  const minRating = parseFloat(document.getElementById("ratingFilter").value) || 0;
+  const query = document.getElementById("titleSearch").value.trim().toLowerCase();
+
+  const out = [];
+  for (let i = 0; i < baseCatalog.length; i++) {
+    const item = baseCatalog[i];
+    if (minP !== null && !isNaN(minP) && item.price < minP) {
+      continue;
+    }
+    if (maxP !== null && !isNaN(maxP) && item.price > maxP) {
+      continue;
+    }
+    if (cat !== "all" && item.category !== cat) {
+      continue;
+    }
+    if (item.rating < minRating) {
+      continue;
+    }
+    if (query && item.title.toLowerCase().indexOf(query) === -1) {
+      continue;
+    }
+    out.push(item);
+  }
+
+  const scopePill = document.getElementById("filterScopePill");
+  const metaText = document.getElementById("binaryRangeMeta");
+  const hasRange = (minP !== null && !isNaN(minP)) || (maxP !== null && !isNaN(maxP));
+
+  scopePill.textContent = "Active Scope: " + out.length.toLocaleString() + " / " + baseCatalog.length.toLocaleString() + " products";
+
+  if (hasRange) {
+    const lowBound = minP !== null && !isNaN(minP) ? minP : 0;
+    const highBound = maxP !== null && !isNaN(maxP) ? maxP : 999999;
+    const sortedFull = mergeSort(baseCatalog).items;
+    const t0 = performance.now();
+    const binRes = searchPriceRange(sortedFull, lowBound, highBound);
+    const binMs = performance.now() - t0;
+    metaText.textContent =
+      "Price range [$" + lowBound + ", $" + (highBound === 999999 ? "max" : highBound) +
+      "] verified by Binary Search in " + binRes.steps + " steps (" + binMs.toFixed(3) +
+      " ms) vs " + baseCatalog.length + " linear checks — now sorting " + out.length + " matched items.";
+  } else {
+    metaText.textContent = "Insertion Sort, Merge Sort, and Quick Sort all run live on these " + out.length.toLocaleString() + " filtered items.";
+  }
+
+  return out;
+}
+
 function setStatus(opts) {
   document.getElementById("topAlgoName").textContent = opts.algo;
   document.getElementById("topBigO").textContent = opts.bigO;
   document.getElementById("topStoreTime").textContent = opts.time;
+  document.getElementById("topComps").textContent = opts.comps;
   document.getElementById("topSteps").textContent = opts.steps;
   document.getElementById("topStepText").textContent = opts.text;
   document.getElementById("topProgressFill").style.width = opts.progress + "%";
@@ -353,12 +443,15 @@ function setStatus(opts) {
   pill.className = "pill " + (opts.stable ? "pill-green" : "pill-red");
 }
 
-function measureAllThreeStoreSorts() {
-  const input = prepareInput(baseCatalog, inputOrder);
+function runPipeline() {
+  customSliceActive = false;
+  const filtered = filterCatalogProducts();
+  activeFilteredInput = prepareInput(filtered, inputOrder);
+
   const runners = [
-    ["insertion", insertionSort, "cardInsTime", "cardInsSteps", "cardInsStable"],
-    ["merge", mergeSort, "cardMrgTime", "cardMrgSteps", "cardMrgStable"],
-    ["quick", quickSort, "cardQckTime", "cardQckSteps", "cardQckStable"]
+    ["insertion", insertionSort, "cardInsTime", "cardInsComps", "cardInsSteps", "cardInsStable"],
+    ["merge", mergeSort, "cardMrgTime", "cardMrgComps", "cardMrgSteps", "cardMrgStable"],
+    ["quick", quickSort, "cardQckTime", "cardQckComps", "cardQckSteps", "cardQckStable"]
   ];
 
   storeRuns = {};
@@ -366,26 +459,30 @@ function measureAllThreeStoreSorts() {
     const key = runners[i][0];
     const fn = runners[i][1];
     const t0 = performance.now();
-    const res = fn(input);
+    const res = fn(activeFilteredInput);
     const ms = performance.now() - t0;
-    const stable = checkStability(input, res.items);
+    const stable = checkStability(activeFilteredInput, res.items);
 
     storeRuns[key] = {
-      input: input,
+      input: activeFilteredInput,
       items: res.items,
       ms: ms,
+      comparisons: res.comparisons,
+      writes: res.writes,
       steps: res.steps,
       stable: stable
     };
 
     document.getElementById(runners[i][2]).textContent = ms.toFixed(2) + " ms";
-    document.getElementById(runners[i][3]).textContent = res.steps.toLocaleString() + " steps";
-    const badge = document.getElementById(runners[i][4]);
+    document.getElementById(runners[i][3]).textContent = res.comparisons.toLocaleString() + " comparisons";
+    document.getElementById(runners[i][4]).textContent = res.writes.toLocaleString() + " writes · " + res.steps.toLocaleString() + " steps";
+    const badge = document.getElementById(runners[i][5]);
     badge.textContent = stable ? "Stable" : "Unstable";
     badge.className = "pill " + (stable ? "pill-green" : "pill-red");
   }
 
   applyActiveStoreRun();
+  loadVisualizer();
 }
 
 function applyActiveStoreRun() {
@@ -396,26 +493,71 @@ function applyActiveStoreRun() {
   workingCatalog = run.items;
   currentPage = 1;
   renderStabilityStrip(run.input, run.items, run.stable);
-  applyFilters();
+  renderProducts();
+}
+
+function findBestEqualPrice(items) {
+  const counts = {};
+  let bestPrice = null;
+  let bestCount = 1;
+
+  for (let i = 0; i < items.length; i++) {
+    const p = items[i].price;
+    counts[p] = (counts[p] || 0) + 1;
+    if (p === 29.99 && counts[p] >= 2) {
+      bestPrice = 29.99;
+      bestCount = counts[p];
+    }
+  }
+
+  if (bestPrice !== null) {
+    return bestPrice;
+  }
+
+  const keys = Object.keys(counts);
+  for (let i = 0; i < keys.length; i++) {
+    const p = parseFloat(keys[i]);
+    if (counts[keys[i]] > bestCount) {
+      bestCount = counts[keys[i]];
+      bestPrice = p;
+    }
+  }
+  return bestPrice;
 }
 
 function renderStabilityStrip(beforeList, afterList, stable) {
+  const flow = document.getElementById("stabilityFlow");
+  const titleEl = document.getElementById("stabilityGroupTitle");
+  const badge = document.getElementById("stabilityProofBadge");
+  flow.innerHTML = "";
+
+  const targetPrice = findBestEqualPrice(beforeList);
+  if (targetPrice === null) {
+    titleEl.textContent = "Stability Proof:";
+    const msg = document.createElement("span");
+    msg.className = "muted";
+    msg.textContent = "No duplicate prices in current filter subset.";
+    flow.appendChild(msg);
+    badge.textContent = "N/A";
+    badge.className = "pill pill-green";
+    return;
+  }
+
+  titleEl.textContent = "Stability Proof ($" + targetPrice.toFixed(2) + " products):";
   const beforeGroup = [];
   const afterGroup = [];
 
   for (let i = 0; i < beforeList.length && beforeGroup.length < 5; i++) {
-    if (beforeList[i].price === 29.99) {
+    if (beforeList[i].price === targetPrice) {
       beforeGroup.push(beforeList[i]);
     }
   }
   for (let i = 0; i < afterList.length && afterGroup.length < 5; i++) {
-    if (afterList[i].price === 29.99) {
+    if (afterList[i].price === targetPrice) {
       afterGroup.push(afterList[i]);
     }
   }
 
-  const flow = document.getElementById("stabilityFlow");
-  flow.innerHTML = "";
   for (let i = 0; i < afterGroup.length; i++) {
     const item = afterGroup[i];
     const moved = !beforeGroup[i] || beforeGroup[i].id !== item.id;
@@ -425,48 +567,13 @@ function renderStabilityStrip(beforeList, afterList, stable) {
     flow.appendChild(tag);
   }
 
-  const badge = document.getElementById("stabilityProofBadge");
   badge.textContent = stable ? "Order Kept (Stable)" : "Order Mixed (Unstable)";
   badge.className = "pill " + (stable ? "pill-green" : "pill-red");
 }
 
-function applyFilters() {
-  const query = document.getElementById("titleSearch").value.trim().toLowerCase();
-  const banner = document.getElementById("rangeBanner");
-  const clearBtn = document.getElementById("clearRangeBtn");
-  let list = workingCatalog;
-
-  if (rangeActive) {
-    const minP = parseFloat(document.getElementById("minPriceInput").value);
-    const maxP = parseFloat(document.getElementById("maxPriceInput").value);
-    const t0 = performance.now();
-    const found = searchPriceRange(workingCatalog, minP, maxP);
-    const ms = performance.now() - t0;
-    list = found.items;
-
-    banner.textContent = "Binary Search found " + found.items.length + " products in [$" + minP + ", $" + maxP + "] in " + found.steps + " steps (" + ms.toFixed(3) + " ms) instead of 1,500 linear checks.";
-    banner.classList.remove("hidden");
-    clearBtn.classList.remove("hidden");
-  } else {
-    banner.classList.add("hidden");
-    clearBtn.classList.add("hidden");
-  }
-
-  const out = [];
-  for (let i = 0; i < list.length; i++) {
-    if (!query || list[i].title.toLowerCase().indexOf(query) !== -1) {
-      out.push(list[i]);
-    }
-  }
-
-  filteredCatalog = out;
-  currentPage = 1;
-  renderProducts();
-}
-
 function renderProducts() {
   const grid = document.getElementById("productGrid");
-  const total = filteredCatalog.length;
+  const total = workingCatalog.length;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (currentPage > pages) {
     currentPage = pages;
@@ -480,10 +587,16 @@ function renderProducts() {
   document.getElementById("pageIndicator").textContent = currentPage + " / " + pages;
 
   grid.innerHTML = "";
+  if (total === 0) {
+    grid.innerHTML = '<div class="empty-state">No products match your active filters. Click Reset to view all 1,500 products.</div>';
+    return;
+  }
+
+  const dupPrice = findBestEqualPrice(workingCatalog);
   for (let i = start; i < end; i++) {
-    const p = filteredCatalog[i];
+    const p = workingCatalog[i];
     const card = document.createElement("div");
-    card.className = "product-card" + (p.price === 29.99 ? " is-dup" : "");
+    card.className = "product-card" + (dupPrice !== null && p.price === dupPrice ? " is-dup" : "");
     card.innerHTML =
       '<div class="card-cat"><span>' + p.category + '</span><span class="mono">#' + p.id + '</span></div>' +
       '<div class="card-title">' + p.title + '</div>' +
@@ -495,14 +608,20 @@ function renderProducts() {
   }
 }
 
-function buildVizSlice(count, orderType) {
+function buildVizSlice(sourceItems, count) {
+  if (sourceItems.length === 0) {
+    return [];
+  }
+
+  const targetDup = findBestEqualPrice(sourceItems);
   const dups = [];
   const rest = [];
-  for (let i = 0; i < baseCatalog.length; i++) {
-    const item = baseCatalog[i];
-    if (item.price === 29.99 && dups.length < 3) {
+
+  for (let i = 0; i < sourceItems.length; i++) {
+    const item = sourceItems[i];
+    if (targetDup !== null && item.price === targetDup && dups.length < 3) {
       dups.push(item);
-    } else if (item.price >= 12 && item.price <= 130 && item.price !== 29.99) {
+    } else {
       rest.push(item);
     }
   }
@@ -511,13 +630,17 @@ function buildVizSlice(count, orderType) {
   for (let i = 0; i < dups.length && picked.length < count; i++) {
     picked.push(dups[i]);
   }
-  const step = Math.max(1, Math.floor(rest.length / count));
-  for (let i = 0; i < rest.length && picked.length < count; i += step) {
-    picked.push(rest[i]);
+
+  const needed = count - picked.length;
+  if (needed > 0 && rest.length > 0) {
+    const stride = Math.max(1, Math.floor(rest.length / needed));
+    for (let i = 0; i < rest.length && picked.length < count; i += stride) {
+      picked.push(rest[i]);
+    }
   }
 
   let ordered;
-  if (orderType === "random") {
+  if (inputOrder === "random") {
     ordered = [];
     let l = 0;
     let r = picked.length - 1;
@@ -530,19 +653,32 @@ function buildVizSlice(count, orderType) {
       r -= 1;
     }
   } else {
-    ordered = prepareInput(picked, orderType);
+    ordered = prepareInput(picked, inputOrder);
   }
 
-  let dupRank = 1;
+  const counts = {};
+  for (let i = 0; i < ordered.length; i++) {
+    const key = String(ordered[i].price);
+    counts[key] = (counts[key] || 0) + 1;
+  }
+
+  const rankCounters = {};
   const out = [];
   for (let i = 0; i < ordered.length; i++) {
-    const isDup = ordered[i].price === 29.99;
+    const item = ordered[i];
+    const key = String(item.price);
+    let dupRank = 0;
+    if (counts[key] > 1) {
+      rankCounters[key] = (rankCounters[key] || 0) + 1;
+      dupRank = rankCounters[key];
+    }
     out.push({
-      id: ordered[i].id,
-      title: ordered[i].title,
-      price: ordered[i].price,
-      rating: ordered[i].rating,
-      dupRank: isDup ? dupRank++ : 0
+      id: item.id,
+      title: item.title,
+      category: item.category || "product",
+      price: item.price,
+      rating: item.rating,
+      dupRank: dupRank
     });
   }
   return out;
@@ -554,11 +690,15 @@ function recordInsertion(slice) {
   let cmp = 0;
   let wr = 0;
 
-  function add(roles, ptrs, doneMax, line, note, vars) {
-    steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneMax: doneMax, line: line, note: note, vars: vars, cmp: cmp, wr: wr });
+  if (arr.length === 0) {
+    return [{ arr: [], roles: {}, ptrs: {}, doneMax: -1, line: 1, expr: "EMPTY", exprClass: "", note: "No items match current filters.", vars: "len(items) = 0", cmp: 0, wr: 0 }];
   }
 
-  add({}, { 0: ["sorted", ""] }, 0, 1, "Start: first item ($" + arr[0].price.toFixed(2) + ") is already sorted.", "n = " + arr.length + " · i = 1");
+  function add(roles, ptrs, doneMax, line, expr, exprClass, note, vars) {
+    steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneMax: doneMax, line: line, expr: expr, exprClass: exprClass, note: note, vars: vars, cmp: cmp, wr: wr });
+  }
+
+  add({}, { 0: ["sorted", ""] }, 0, 5, "START", "expr-pivot", "First listing ($" + arr[0].price.toFixed(2) + ") starts as sorted prefix.", "n = " + arr.length + " · comparisons = 0 · writes = 0");
 
   for (let i = 1; i < arr.length; i++) {
     const key = arr[i];
@@ -567,7 +707,7 @@ function recordInsertion(slice) {
     p1[i] = ["key", ""];
     const r1 = {};
     r1[i] = "pivot";
-    add(r1, p1, i - 1, 3, "Pick key = $" + key.price.toFixed(2) + " (★" + key.rating.toFixed(1) + ") at index " + i + ".", "i = " + i + " · j = " + j + " · key = $" + key.price.toFixed(2));
+    add(r1, p1, i - 1, 6, "KEY $" + key.price.toFixed(2), "expr-pivot", "Pick #" + key.id + " ($" + key.price.toFixed(2) + ") as key at index " + i + ".", "i = " + i + " · j = " + j + " · key_price = $" + key.price.toFixed(2));
 
     while (j >= 0) {
       cmp += 1;
@@ -578,7 +718,7 @@ function recordInsertion(slice) {
         const pc = {};
         pc[j] = ["j", "ptr-amber"];
         pc[j + 1] = ["key", ""];
-        add(rc, pc, i - 1, 5, "Compare $" + arr[j].price.toFixed(2) + " > $" + key.price.toFixed(2) + " → shift right.", "i = " + i + " · j = " + j + " · key = $" + key.price.toFixed(2));
+        add(rc, pc, i - 1, 11, "$" + arr[j].price.toFixed(2) + " > $" + key.price.toFixed(2) + " → TRUE", "", "Comparison #" + cmp + ": shift #" + arr[j].id + " right.", "i = " + i + " · j = " + j + " · comparisons = " + cmp);
 
         arr[j + 1] = arr[j];
         wr += 1;
@@ -588,7 +728,7 @@ function recordInsertion(slice) {
         rs[j + 1] = "swap";
         const ps = {};
         ps[j + 1] = ["shift", "ptr-red"];
-        add(rs, ps, i - 1, 6, "Shifted $" + arr[j].price.toFixed(2) + " from index " + j + " to " + (j + 1) + ".", "i = " + i + " · j = " + j + " → " + (j - 1));
+        add(rs, ps, i - 1, 12, "SHIFT [" + j + " → " + (j + 1) + "]", "expr-swap", "Moved #" + arr[j].id + " ($" + arr[j].price.toFixed(2) + ") to slot " + (j + 1) + ".", "j = " + j + " → " + (j - 1) + " · writes = " + wr);
         j -= 1;
       } else {
         const rc = {};
@@ -597,7 +737,7 @@ function recordInsertion(slice) {
         const pc = {};
         pc[j] = ["j", "ptr-amber"];
         pc[j + 1] = ["stop", ""];
-        add(rc, pc, i - 1, 5, "$" + arr[j].price.toFixed(2) + " <= $" + key.price.toFixed(2) + " → stop (equal prices keep original order).", "i = " + i + " · j = " + j + " · key = $" + key.price.toFixed(2));
+        add(rc, pc, i - 1, 16, "$" + arr[j].price.toFixed(2) + " > $" + key.price.toFixed(2) + " → FALSE", "", "Comparison #" + cmp + ": stop (strict > keeps equal prices stable).", "i = " + i + " · j = " + j + " · comparisons = " + cmp);
         break;
       }
     }
@@ -608,10 +748,10 @@ function recordInsertion(slice) {
     rp[j + 1] = "swap";
     const pp = {};
     pp[j + 1] = ["placed", "ptr-red"];
-    add(rp, pp, i, 8, "Inserted key $" + key.price.toFixed(2) + " at index " + (j + 1) + ".", "items[" + (j + 1) + "] = $" + key.price.toFixed(2));
+    add(rp, pp, i, 17, "PLACE [" + (j + 1) + "]", "expr-swap", "Placed #" + key.id + " ($" + key.price.toFixed(2) + ") at index " + (j + 1) + ".", "items[" + (j + 1) + "] = $" + key.price.toFixed(2) + " · writes = " + wr);
   }
 
-  add({}, {}, arr.length - 1, 8, "Done! Sorted cleanly and equal-price ratings stayed in order (Stable).", "comparisons = " + cmp + " · writes = " + wr);
+  add({}, {}, arr.length - 1, 19, "SORTED", "expr-done", "Done in " + cmp + " price comparisons & " + wr + " writes (Stable).", "comparisons = " + cmp + " · writes = " + wr + " · steps = " + (cmp + wr));
   return steps;
 }
 
@@ -622,11 +762,15 @@ function recordMerge(slice) {
   let cmp = 0;
   let wr = 0;
 
-  function add(roles, ptrs, doneRange, line, note, vars) {
-    steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneRange: doneRange, line: line, note: note, vars: vars, cmp: cmp, wr: wr });
+  if (arr.length === 0) {
+    return [{ arr: [], roles: {}, ptrs: {}, doneRange: null, line: 1, expr: "EMPTY", exprClass: "", note: "No items match current filters.", vars: "len(items) = 0", cmp: 0, wr: 0 }];
   }
 
-  add({}, {}, null, 1, "Start Merge Sort: divide into halves, then merge with <= (Stable).", "n = " + arr.length + " · left = 0 · right = " + (arr.length - 1));
+  function add(roles, ptrs, doneRange, line, expr, exprClass, note, vars) {
+    steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneRange: doneRange, line: line, expr: expr, exprClass: exprClass, note: note, vars: vars, cmp: cmp, wr: wr });
+  }
+
+  add({}, {}, null, 1, "START", "expr-pivot", "Divide catalog into halves, then merge with <= (preserves stability).", "left = 0 · right = " + (arr.length - 1));
 
   function solve(left, right) {
     if (left >= right) {
@@ -639,7 +783,7 @@ function recordMerge(slice) {
     ps[left] = ["L", "ptr-amber"];
     ps[mid] = ["mid", ""];
     ps[right] = ["R", "ptr-amber"];
-    add(rs, ps, null, 3, "Divide range [" + left + ".." + right + "] at mid = " + mid + ".", "left = " + left + " · mid = " + mid + " · right = " + right);
+    add(rs, ps, null, 4, "SPLIT [" + left + ".." + right + "]", "expr-pivot", "Split range [" + left + ".." + right + "] at mid = " + mid + ".", "left = " + left + " · mid = " + mid + " · right = " + right);
 
     solve(left, mid);
     solve(mid + 1, right);
@@ -658,11 +802,11 @@ function recordMerge(slice) {
       pc[j] = ["right_j", "ptr-amber"];
 
       if (arr[i].price <= arr[j].price) {
-        add(rc, pc, null, 7, "Compare left $" + arr[i].price.toFixed(2) + " <= right $" + arr[j].price.toFixed(2) + " → take left (Stable).", "left_i = " + i + " · right_j = " + j);
+        add(rc, pc, null, 13, "$" + arr[i].price.toFixed(2) + " <= $" + arr[j].price.toFixed(2) + " → LEFT", "", "Comparison #" + cmp + ": take left #" + arr[i].id + " (<= keeps order stable).", "left_idx = " + i + " · right_idx = " + j + " · comparisons = " + cmp);
         buf[k] = arr[i];
         i += 1;
       } else {
-        add(rc, pc, null, 10, "Compare right $" + arr[j].price.toFixed(2) + " < left $" + arr[i].price.toFixed(2) + " → take right.", "left_i = " + i + " · right_j = " + j);
+        add(rc, pc, null, 17, "$" + arr[i].price.toFixed(2) + " <= $" + arr[j].price.toFixed(2) + " → RIGHT", "", "Comparison #" + cmp + ": take right #" + arr[j].id + " ($" + arr[j].price.toFixed(2) + ").", "left_idx = " + i + " · right_idx = " + j + " · comparisons = " + cmp);
         buf[k] = arr[j];
         j += 1;
       }
@@ -689,11 +833,11 @@ function recordMerge(slice) {
     const pm = {};
     pm[left] = ["L", ""];
     pm[right] = ["R", ""];
-    add({}, pm, [left, right], 11, "Copied merged sorted block [" + left + ".." + right + "] back into catalog.", "merged = [" + left + ".." + right + "]");
+    add({}, pm, [left, right], 21, "MERGED [" + left + ".." + right + "]", "expr-done", "Copied sorted range [" + left + ".." + right + "] back into listings.", "writes = " + wr + " · comparisons = " + cmp);
   }
 
   solve(0, arr.length - 1);
-  add({}, {}, [0, arr.length - 1], 11, "Done! Guaranteed O(N log N) and equal-price ratings stayed in order (Stable).", "comparisons = " + cmp + " · writes = " + wr);
+  add({}, {}, [0, arr.length - 1], 21, "SORTED", "expr-done", "Done in " + cmp + " price comparisons & " + wr + " writes (Stable).", "comparisons = " + cmp + " · writes = " + wr + " · steps = " + (cmp + wr));
   return steps;
 }
 
@@ -703,11 +847,15 @@ function recordQuick(slice) {
   let cmp = 0;
   let wr = 0;
 
-  function add(roles, ptrs, doneAll, line, note, vars) {
-    steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneAll: doneAll, line: line, note: note, vars: vars, cmp: cmp, wr: wr });
+  if (arr.length === 0) {
+    return [{ arr: [], roles: {}, ptrs: {}, doneAll: false, line: 1, expr: "EMPTY", exprClass: "", note: "No items match current filters.", vars: "len(items) = 0", cmp: 0, wr: 0 }];
   }
 
-  add({}, {}, false, 1, "Start Quick Sort: pick middle pivot and swap items around it.", "n = " + arr.length + " · stack = [(0, " + (arr.length - 1) + ")]");
+  function add(roles, ptrs, doneAll, line, expr, exprClass, note, vars) {
+    steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneAll: doneAll, line: line, expr: expr, exprClass: exprClass, note: note, vars: vars, cmp: cmp, wr: wr });
+  }
+
+  add({}, {}, false, 3, "START", "expr-pivot", "Iterative Quick Sort: partition subranges around middle pivot.", "stack = [(0, " + (arr.length - 1) + ")]");
 
   const stack = [[0, arr.length - 1]];
   while (stack.length > 0) {
@@ -724,7 +872,7 @@ function recordQuick(slice) {
     rp[mid] = "pivot";
     const pp = {};
     pp[mid] = ["pivot", ""];
-    add(rp, pp, false, 5, "Partition [" + low + ".." + high + "] with middle pivot = $" + pivot.toFixed(2) + ".", "low = " + low + " · high = " + high + " · pivot = $" + pivot.toFixed(2));
+    add(rp, pp, false, 13, "PIVOT $" + pivot.toFixed(2), "expr-pivot", "Partition [" + low + ".." + high + "] with pivot #" + arr[mid].id + " ($" + pivot.toFixed(2) + ").", "low = " + low + " · high = " + high + " · pivot_price = $" + pivot.toFixed(2));
 
     let left = low - 1;
     let right = high + 1;
@@ -748,9 +896,9 @@ function recordQuick(slice) {
       rc[left] = "compare";
       rc[right] = "compare";
       const pc = {};
-      pc[left] = ["L", "ptr-amber"];
-      pc[right] = ["R", "ptr-amber"];
-      add(rc, pc, false, 6, "Pointers stopped at left=" + left + " ($" + arr[left].price.toFixed(2) + ") and right=" + right + " ($" + arr[right].price.toFixed(2) + ").", "left = " + left + " · right = " + right + " · pivot = $" + pivot.toFixed(2));
+      pc[left] = ["left", "ptr-amber"];
+      pc[right] = ["right", "ptr-amber"];
+      add(rc, pc, false, 17, "$" + arr[left].price.toFixed(2) + " ↔ $" + arr[right].price.toFixed(2), "", "Scan stopped at left=" + left + " & right=" + right + " (comparisons: " + cmp + ").", "left = " + left + " · right = " + right + " · pivot = $" + pivot.toFixed(2));
 
       if (left >= right) {
         break;
@@ -767,7 +915,7 @@ function recordQuick(slice) {
       const ps = {};
       ps[left] = ["swap", "ptr-red"];
       ps[right] = ["swap", "ptr-red"];
-      add(rs, ps, false, 9, "Swapped $" + arr[left].price.toFixed(2) + " and $" + arr[right].price.toFixed(2) + " — distant swaps can flip equal prices.", "swapped(" + left + ", " + right + ") · writes = " + wr);
+      add(rs, ps, false, 22, "SWAP [" + left + " ↔ " + right + "]", "expr-swap", "Swapped #" + arr[left].id + " ($" + arr[left].price.toFixed(2) + ") and #" + arr[right].id + " ($" + arr[right].price.toFixed(2) + ").", "writes = " + wr + " · comparisons = " + cmp);
     }
 
     if (low < right) {
@@ -778,7 +926,7 @@ function recordQuick(slice) {
     }
   }
 
-  add({}, {}, true, 9, "Done! Fast in-place O(N log N), but unstable on equal-price items.", "comparisons = " + cmp + " · writes = " + wr);
+  add({}, {}, true, 10, "SORTED", "expr-done", "Done in " + cmp + " price comparisons & " + wr + " writes (Unstable).", "comparisons = " + cmp + " · writes = " + wr + " · steps = " + (cmp + wr));
   return steps;
 }
 
@@ -792,7 +940,7 @@ function highlightPython(line) {
     return '<span class="tok-str">' + m + '</span>';
   });
 
-  html = html.replace(/\b(def|for|in|while|if|else|return|break|and|range|len|int)\b/g, function (m) {
+  html = html.replace(/\b(def|for|in|while|if|else|return|break|continue|and|range|len|int|list|True)\b/g, function (m) {
     return '<span class="tok-kw">' + m + '</span>';
   });
 
@@ -806,18 +954,32 @@ function highlightPython(line) {
 function renderCode(elId, lines, activeLine) {
   const el = document.getElementById(elId);
   el.innerHTML = "";
+  let activeRow = null;
   for (let i = 0; i < lines.length; i++) {
     const row = document.createElement("div");
-    row.className = "code-line" + (i + 1 === activeLine ? " active" : "");
+    const isAct = i + 1 === activeLine;
+    row.className = "code-line" + (isAct ? " active" : "");
     row.innerHTML = '<span class="ln">' + (i + 1) + '</span><span>' + highlightPython(lines[i]) + '</span>';
     el.appendChild(row);
+    if (isAct) {
+      activeRow = row;
+    }
+  }
+  if (activeRow) {
+    const topPos = activeRow.offsetTop - el.offsetTop - Math.floor(el.clientHeight / 2);
+    el.scrollTop = Math.max(0, topPos);
   }
 }
 
 function loadVisualizer(customSlice) {
   stopViz();
   const count = parseInt(document.getElementById("vizCountSelect").value, 10);
-  vizBaseSlice = customSlice ? cloneList(customSlice) : buildVizSlice(count, inputOrder);
+  if (customSlice) {
+    customSliceActive = true;
+    vizBaseSlice = cloneList(customSlice);
+  } else {
+    vizBaseSlice = buildVizSlice(activeFilteredInput, count);
+  }
 
   if (activeAlgo === "insertion") {
     vizSteps = recordInsertion(vizBaseSlice);
@@ -838,8 +1000,12 @@ function renderVizFrame() {
   }
   const st = vizSteps[vizIndex];
   const info = ALGO_INFO[activeAlgo];
-  const run = storeRuns[activeAlgo] || { ms: 0, stable: info.stable };
+  const run = storeRuns[activeAlgo] || { ms: 0, comparisons: 0, stable: info.stable };
   const arr = st.arr;
+
+  const exprEl = document.getElementById("vizCompareExpr");
+  exprEl.textContent = st.expr || "STEP";
+  exprEl.className = "expr-badge mono " + (st.exprClass || "");
 
   document.getElementById("vizStepNote").textContent = st.note;
   document.getElementById("vizStepLabel").textContent = (vizIndex + 1) + " / " + vizSteps.length;
@@ -848,50 +1014,72 @@ function renderVizFrame() {
   document.getElementById("vizCodeTitle").textContent = info.name + " · src/sorting.py";
   document.getElementById("vizActiveLinePill").textContent = "Line " + st.line;
   document.getElementById("vizVarsStrip").textContent = st.vars || "";
-  renderCode("vizCodeViewer", CODE_SNIPPETS[activeAlgo], st.line);
+  renderCode("vizCodeViewer", REAL_PYTHON_CODE[activeAlgo], st.line);
 
-  let maxP = 1;
-  let minP = 0;
-  for (let i = 0; i < arr.length; i++) {
-    if (arr[i].price > maxP) {
-      maxP = arr[i].price;
-    }
-    if (arr[i].price < minP) {
-      minP = arr[i].price;
-    }
-  }
-  const span = Math.max(1, maxP - minP);
+  const listingsEl = document.getElementById("vizListingsCanvas");
+  const barsEl = document.getElementById("vizBarsCanvas");
+  listingsEl.classList.toggle("hidden", vizViewMode !== "listings");
+  barsEl.classList.toggle("hidden", vizViewMode !== "bars");
 
-  const area = document.getElementById("vizBarsCanvas");
-  area.innerHTML = "";
-  for (let i = 0; i < arr.length; i++) {
-    const item = arr[i];
-    const h = Math.max(18, Math.round(((item.price - minP) / span) * 155));
+  listingsEl.innerHTML = "";
+  barsEl.innerHTML = "";
 
-    let role = (st.roles && st.roles[i]) || "";
-    if (!role) {
-      if (st.doneAll) {
-        role = "done";
-      } else if (typeof st.doneMax === "number" && i <= st.doneMax) {
-        role = "done";
-      } else if (st.doneRange && i >= st.doneRange[0] && i <= st.doneRange[1]) {
-        role = "done";
+  if (arr.length === 0) {
+    listingsEl.innerHTML = '<div class="empty-state">No filtered products to visualize. Adjust or Reset filters above.</div>';
+    barsEl.innerHTML = '<div class="empty-state">No filtered products to visualize.</div>';
+  } else {
+    let maxP = 1;
+    let minP = 0;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i].price > maxP) {
+        maxP = arr[i].price;
+      }
+      if (arr[i].price < minP) {
+        minP = arr[i].price;
       }
     }
+    const span = Math.max(1, maxP - minP);
 
-    const dupHtml = item.dupRank ? '<span class="dup-pill">#' + item.dupRank + '</span>' : "";
-    const ptr = st.ptrs && st.ptrs[i];
-    const ptrHtml = ptr ? '<span class="ptr-badge ' + ptr[1] + '">' + ptr[0] + '</span>' : "";
+    for (let i = 0; i < arr.length; i++) {
+      const item = arr[i];
+      let role = (st.roles && st.roles[i]) || "";
+      if (!role) {
+        if (st.doneAll) {
+          role = "done";
+        } else if (typeof st.doneMax === "number" && i <= st.doneMax) {
+          role = "done";
+        } else if (st.doneRange && i >= st.doneRange[0] && i <= st.doneRange[1]) {
+          role = "done";
+        }
+      }
 
-    const col = document.createElement("div");
-    col.className = "bar-col";
-    col.title = item.title + " ($" + item.price.toFixed(2) + " · ★" + item.rating.toFixed(1) + ")";
-    col.innerHTML =
-      '<span class="bar-val mono">$' + item.price.toFixed(2) + '</span>' +
-      '<div class="bar-fill ' + role + '" style="height:' + h + 'px"></div>' +
-      '<span class="bar-meta mono">' + dupHtml + '★' + item.rating.toFixed(1) + '</span>' +
-      '<div class="ptr-slot mono">' + ptrHtml + '</div>';
-    area.appendChild(col);
+      const dupHtml = item.dupRank ? '<span class="dup-pill">eq #' + item.dupRank + '</span>' : "";
+      const ptr = st.ptrs && st.ptrs[i];
+      const ptrHtml = ptr ? '<span class="ptr-badge ' + ptr[1] + '">' + ptr[0] + '</span>' : "";
+
+      const card = document.createElement("div");
+      card.className = "viz-listing-card " + role;
+      card.innerHTML =
+        '<div class="vlc-top"><span class="vlc-idx mono">[' + i + '] #' + item.id + '</span><span>' + (item.category || "item") + '</span></div>' +
+        '<div class="vlc-title">' + item.title + '</div>' +
+        '<div class="vlc-bottom">' +
+        '<span class="vlc-price mono">$' + item.price.toFixed(2) + '</span>' +
+        '<span class="vlc-rating mono">★' + item.rating.toFixed(1) + '</span>' +
+        '</div>' +
+        '<div class="vlc-foot mono">' + dupHtml + ptrHtml + '</div>';
+      listingsEl.appendChild(card);
+
+      const h = Math.max(18, Math.round(((item.price - minP) / span) * 165));
+      const col = document.createElement("div");
+      col.className = "bar-col";
+      col.title = item.title;
+      col.innerHTML =
+        '<span class="bar-val mono">$' + item.price.toFixed(2) + '</span>' +
+        '<div class="bar-fill ' + role + '" style="height:' + h + 'px"></div>' +
+        '<span class="bar-meta mono">' + dupHtml + '★' + item.rating.toFixed(1) + '</span>' +
+        '<div class="ptr-slot mono">' + ptrHtml + '</div>';
+      barsEl.appendChild(col);
+    }
   }
 
   const activeTab = document.querySelector(".tab-btn.active");
@@ -899,10 +1087,11 @@ function renderVizFrame() {
     setStatus({
       algo: info.name,
       bigO: info.bigO,
-      time: "1,500 items: " + run.ms.toFixed(2) + " ms",
+      time: activeFilteredInput.length + " items: " + run.ms.toFixed(2) + " ms",
+      comps: run.comparisons.toLocaleString() + " comparisons",
       steps: "Step " + (vizIndex + 1) + " / " + vizSteps.length,
       stable: run.stable,
-      text: st.note,
+      text: st.expr + " · " + st.note,
       progress: Math.round(((vizIndex + 1) / vizSteps.length) * 100)
     });
   }
@@ -1025,7 +1214,7 @@ function renderScaleFrame() {
 
   if (scaleMode === "sort") {
     document.getElementById("scaleCodeTitle").textContent = "Scaling Growth · Python";
-    renderCode("scaleCodeViewer", CODE_SNIPPETS.scaleSort, st.line);
+    renderCode("scaleCodeViewer", REAL_PYTHON_CODE.scaleSort, st.line);
     const nlogn = Math.max(1, Math.round(st.n * Math.log2(st.n)));
     document.getElementById("scaleVarsStrip").textContent =
       "n = " + st.n.toLocaleString() + " · N log2 N = " + nlogn.toLocaleString() + " · Merge = " + formatDuration(st.mrg);
@@ -1043,7 +1232,7 @@ function renderScaleFrame() {
       '</div>';
   } else {
     document.getElementById("scaleCodeTitle").textContent = "Binary Search · src/search.py";
-    renderCode("scaleCodeViewer", CODE_SNIPPETS.scaleSearch, st.line);
+    renderCode("scaleCodeViewer", REAL_PYTHON_CODE.scaleSearch, st.line);
     document.getElementById("scaleVarsStrip").textContent =
       "left = " + st.left.toLocaleString() + " · mid = " + st.mid.toLocaleString() + " · right = " + st.right.toLocaleString();
 
@@ -1069,6 +1258,7 @@ function renderScaleFrame() {
       algo: scaleMode === "sort" ? "1M Sort Scale" : "1M Binary Search",
       bigO: scaleMode === "sort" ? "O(N²) vs O(N log N)" : "O(log N) = 20 steps",
       time: scaleSpeed + "x speed",
+      comps: scaleMode === "sort" ? "N = " + st.n.toLocaleString() : st.step + " / 20 comparisons",
       steps: "Step " + (scaleIndex + 1) + " / " + scaleSteps.length,
       stable: true,
       text: st.note,
@@ -1117,51 +1307,51 @@ function stopScale() {
 function renderEdgeCases() {
   const cases = [
     { name: "Empty list []", items: [], note: "0 steps across all algorithms" },
-    { name: "Single product [$49.99]", items: [{ id: 1, title: "Watch", price: 49.99, rating: 4.9, dupRank: 0 }], note: "Preserved without swaps" },
+    { name: "Single product [$49.99]", items: [{ id: 1, title: "Watch", category: "watches", price: 49.99, rating: 4.9, dupRank: 0 }], note: "Preserved without swaps" },
     {
       name: "Duplicate prices (Stability)",
       items: [
-        { id: 1, title: "Mouse A", price: 29.99, rating: 4.9, dupRank: 1 },
-        { id: 2, title: "Mouse B", price: 29.99, rating: 4.6, dupRank: 2 },
-        { id: 3, title: "Cable A", price: 14.99, rating: 4.8, dupRank: 0 },
-        { id: 4, title: "Mouse C", price: 29.99, rating: 4.1, dupRank: 3 },
-        { id: 5, title: "Case A", price: 9.99, rating: 4.5, dupRank: 0 },
-        { id: 6, title: "Mouse D", price: 29.99, rating: 3.4, dupRank: 4 }
+        { id: 1, title: "Mouse A", category: "tech", price: 29.99, rating: 4.9, dupRank: 1 },
+        { id: 2, title: "Mouse B", category: "tech", price: 29.99, rating: 4.6, dupRank: 2 },
+        { id: 3, title: "Cable A", category: "tech", price: 14.99, rating: 4.8, dupRank: 0 },
+        { id: 4, title: "Mouse C", category: "tech", price: 29.99, rating: 4.1, dupRank: 3 },
+        { id: 5, title: "Case A", category: "tech", price: 9.99, rating: 4.5, dupRank: 0 },
+        { id: 6, title: "Mouse D", category: "tech", price: 29.99, rating: 3.4, dupRank: 4 }
       ],
       note: "Insertion & Merge = Stable · Quick = Unstable"
     },
     {
       name: "Negative & zero prices",
       items: [
-        { id: 1, title: "Free", price: 0, rating: 4.5, dupRank: 0 },
-        { id: 2, title: "Coupon", price: -20, rating: 4.2, dupRank: 0 },
-        { id: 3, title: "Cable", price: 18, rating: 4.8, dupRank: 0 },
-        { id: 4, title: "Refund", price: -5, rating: 4.1, dupRank: 0 },
-        { id: 5, title: "Credit", price: -50, rating: 4.0, dupRank: 0 }
+        { id: 1, title: "Free Gift", category: "promo", price: 0, rating: 4.5, dupRank: 0 },
+        { id: 2, title: "Coupon -20", category: "promo", price: -20, rating: 4.2, dupRank: 0 },
+        { id: 3, title: "USB Cable", category: "tech", price: 18, rating: 4.8, dupRank: 0 },
+        { id: 4, title: "Refund -5", category: "promo", price: -5, rating: 4.1, dupRank: 0 },
+        { id: 5, title: "Credit -50", category: "promo", price: -50, rating: 4.0, dupRank: 0 }
       ],
       note: "Sorted accurately from -$50 to $18"
     },
     {
       name: "Already sorted (Best Ω)",
       items: [
-        { id: 1, title: "A", price: 10, rating: 4.5, dupRank: 0 },
-        { id: 2, title: "B", price: 20, rating: 4.6, dupRank: 0 },
-        { id: 3, title: "C", price: 30, rating: 4.7, dupRank: 0 },
-        { id: 4, title: "D", price: 40, rating: 4.8, dupRank: 0 },
-        { id: 5, title: "E", price: 50, rating: 4.4, dupRank: 0 },
-        { id: 6, title: "F", price: 60, rating: 4.2, dupRank: 0 }
+        { id: 1, title: "Item A", category: "test", price: 10, rating: 4.5, dupRank: 0 },
+        { id: 2, title: "Item B", category: "test", price: 20, rating: 4.6, dupRank: 0 },
+        { id: 3, title: "Item C", category: "test", price: 30, rating: 4.7, dupRank: 0 },
+        { id: 4, title: "Item D", category: "test", price: 40, rating: 4.8, dupRank: 0 },
+        { id: 5, title: "Item E", category: "test", price: 50, rating: 4.4, dupRank: 0 },
+        { id: 6, title: "Item F", category: "test", price: 60, rating: 4.2, dupRank: 0 }
       ],
       note: "Insertion takes only N-1 = 5 comparisons"
     },
     {
       name: "Reverse sorted (Worst O)",
       items: [
-        { id: 1, title: "A", price: 60, rating: 4.5, dupRank: 0 },
-        { id: 2, title: "B", price: 50, rating: 4.6, dupRank: 0 },
-        { id: 3, title: "C", price: 40, rating: 4.7, dupRank: 0 },
-        { id: 4, title: "D", price: 30, rating: 4.8, dupRank: 0 },
-        { id: 5, title: "E", price: 20, rating: 4.4, dupRank: 0 },
-        { id: 6, title: "F", price: 10, rating: 4.2, dupRank: 0 }
+        { id: 1, title: "Item A", category: "test", price: 60, rating: 4.5, dupRank: 0 },
+        { id: 2, title: "Item B", category: "test", price: 50, rating: 4.6, dupRank: 0 },
+        { id: 3, title: "Item C", category: "test", price: 40, rating: 4.7, dupRank: 0 },
+        { id: 4, title: "Item D", category: "test", price: 30, rating: 4.8, dupRank: 0 },
+        { id: 5, title: "Item E", category: "test", price: 20, rating: 4.4, dupRank: 0 },
+        { id: 6, title: "Item F", category: "test", price: 10, rating: 4.2, dupRank: 0 }
       ],
       note: "Insertion hits worst case N(N-1)/2 = 15 comparisons"
     }
@@ -1235,6 +1425,25 @@ function renderTables() {
   }
 }
 
+function populateCategories() {
+  const select = document.getElementById("categoryFilter");
+  const seen = {};
+  const cats = [];
+  for (let i = 0; i < baseCatalog.length; i++) {
+    const c = baseCatalog[i].category;
+    if (!seen[c]) {
+      seen[c] = true;
+      cats.push(c);
+    }
+  }
+  for (let i = 0; i < cats.length; i++) {
+    const opt = document.createElement("option");
+    opt.value = cats[i];
+    opt.textContent = cats[i];
+    select.appendChild(opt);
+  }
+}
+
 function switchTab(name) {
   stopViz();
   stopScale();
@@ -1253,6 +1462,17 @@ function switchTab(name) {
     renderVizFrame();
   } else if (name === "scale") {
     renderScaleFrame();
+  } else if (name === "report") {
+    setStatus({
+      algo: "Mini-Case Report",
+      bigO: "Variant B · ShopSort",
+      time: "1,500 real + 2M bench",
+      comps: "8/8 tests passed",
+      steps: "Qarabağ Universiteti",
+      stable: true,
+      text: "Tətbiqin izahı, listing mexanizmi, 3 çeşidləmə alqoritmi və AI bəyanatı.",
+      progress: 100
+    });
   }
 }
 
@@ -1263,7 +1483,18 @@ function selectAlgorithm(algoKey) {
     cards[i].classList.toggle("active", cards[i].getAttribute("data-algo") === algoKey);
   }
   applyActiveStoreRun();
-  loadVisualizer(vizBaseSlice);
+  if (customSliceActive) {
+    loadVisualizer(vizBaseSlice);
+  } else {
+    loadVisualizer();
+  }
+}
+
+function clearPresetActive() {
+  const pBtns = document.querySelectorAll(".preset-btn");
+  for (let i = 0; i < pBtns.length; i++) {
+    pBtns[i].classList.remove("active");
+  }
 }
 
 function bindEvents() {
@@ -1281,25 +1512,61 @@ function bindEvents() {
     });
   }
 
+  const presetBtns = document.querySelectorAll(".preset-btn");
+  for (let i = 0; i < presetBtns.length; i++) {
+    presetBtns[i].addEventListener("click", function () {
+      clearPresetActive();
+      this.classList.add("active");
+      document.getElementById("minPriceInput").value = this.getAttribute("data-min");
+      document.getElementById("maxPriceInput").value = this.getAttribute("data-max");
+      runPipeline();
+    });
+  }
+
+  document.getElementById("minPriceInput").addEventListener("input", function () {
+    clearPresetActive();
+    runPipeline();
+  });
+  document.getElementById("maxPriceInput").addEventListener("input", function () {
+    clearPresetActive();
+    runPipeline();
+  });
+  document.getElementById("categoryFilter").addEventListener("change", runPipeline);
+  document.getElementById("ratingFilter").addEventListener("change", runPipeline);
+  document.getElementById("titleSearch").addEventListener("input", runPipeline);
   document.getElementById("inputOrderSelect").addEventListener("change", function () {
     inputOrder = this.value;
-    measureAllThreeStoreSorts();
-    loadVisualizer();
+    runPipeline();
   });
+
+  document.getElementById("resetFiltersBtn").addEventListener("click", function () {
+    document.getElementById("minPriceInput").value = "";
+    document.getElementById("maxPriceInput").value = "";
+    document.getElementById("categoryFilter").value = "all";
+    document.getElementById("ratingFilter").value = "0";
+    document.getElementById("titleSearch").value = "";
+    document.getElementById("inputOrderSelect").value = "random";
+    inputOrder = "random";
+    clearPresetActive();
+    presetBtns[0].classList.add("active");
+    runPipeline();
+  });
+
+  const viewBtns = document.querySelectorAll(".view-mode-btn");
+  for (let i = 0; i < viewBtns.length; i++) {
+    viewBtns[i].addEventListener("click", function () {
+      for (let j = 0; j < viewBtns.length; j++) {
+        viewBtns[j].classList.remove("active");
+      }
+      this.classList.add("active");
+      vizViewMode = this.getAttribute("data-view-mode");
+      renderVizFrame();
+    });
+  }
 
   document.getElementById("vizCountSelect").addEventListener("change", function () {
+    customSliceActive = false;
     loadVisualizer();
-  });
-
-  document.getElementById("titleSearch").addEventListener("input", applyFilters);
-  document.getElementById("runRangeSearchBtn").addEventListener("click", function () {
-    rangeActive = true;
-    applyFilters();
-  });
-  document.getElementById("clearRangeBtn").addEventListener("click", function () {
-    rangeActive = false;
-    document.getElementById("titleSearch").value = "";
-    applyFilters();
   });
 
   document.getElementById("prevPageBtn").addEventListener("click", function () {
@@ -1309,7 +1576,7 @@ function bindEvents() {
     }
   });
   document.getElementById("nextPageBtn").addEventListener("click", function () {
-    const pages = Math.max(1, Math.ceil(filteredCatalog.length / pageSize));
+    const pages = Math.max(1, Math.ceil(workingCatalog.length / pageSize));
     if (currentPage < pages) {
       currentPage += 1;
       renderProducts();
@@ -1454,15 +1721,34 @@ function bindEvents() {
 }
 
 function initApp() {
+  populateCategories();
   bindEvents();
-  measureAllThreeStoreSorts();
-  loadVisualizer();
+  runPipeline();
   renderEdgeCases();
   loadScale();
   renderTables();
 
   const hash = window.location.hash.replace("#", "");
-  if (hash === "scale") {
+  if (hash === "bars") {
+    vizViewMode = "bars";
+    const vBtns = document.querySelectorAll(".view-mode-btn");
+    for (let i = 0; i < vBtns.length; i++) {
+      vBtns[i].classList.toggle("active", vBtns[i].getAttribute("data-view-mode") === "bars");
+    }
+    renderVizFrame();
+  } else if (hash === "filtered") {
+    document.getElementById("minPriceInput").value = "20";
+    document.getElementById("maxPriceInput").value = "60";
+    clearPresetActive();
+    const pBtns = document.querySelectorAll(".preset-btn");
+    if (pBtns[2]) {
+      pBtns[2].classList.add("active");
+    }
+    runPipeline();
+    selectAlgorithm("merge");
+  } else if (hash === "report") {
+    switchTab("report");
+  } else if (hash === "scale") {
     switchTab("scale");
   } else if (hash === "scale-search") {
     scaleMode = "search";
