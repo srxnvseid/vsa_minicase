@@ -16,6 +16,12 @@ const ALGO_INFO = {
   }
 };
 
+const ORDER_LABELS = {
+  random: "Təsadüfi",
+  ascending: "Artan",
+  descending: "Azalan"
+};
+
 const REAL_PYTHON_CODE = {
   insertion: [
     "def insertion_sort(products):",
@@ -91,10 +97,10 @@ const REAL_PYTHON_CODE = {
     "    merge_ops = int(n * log2(n))",
     "    quick_ops = int(n * log2(n))",
     "    if n >= 100000:",
-    "        insertion = 'Too slow: O(N^2)'",
+    "        insertion = 'Cox yavas: O(N^2)'",
     "    if n >= 1000000:",
-    "        merge = '7.81 s (Stable)'",
-    "        quick = '6.99 s (Unstable)'"
+    "        merge = '7.81 san (Sabit)'",
+    "        quick = '6.99 san (Qeyri-sabit)'"
   ],
   scaleSearch: [
     "def lower_bound_price(sorted_products, target_price):",
@@ -409,7 +415,7 @@ function filterCatalogProducts() {
   const metaText = document.getElementById("binaryRangeMeta");
   const hasRange = (minP !== null && !isNaN(minP)) || (maxP !== null && !isNaN(maxP));
 
-  scopePill.textContent = "Active Scope: " + out.length.toLocaleString() + " / " + baseCatalog.length.toLocaleString() + " products";
+  scopePill.textContent = "Aktiv Dəst: " + out.length.toLocaleString() + " / " + baseCatalog.length.toLocaleString() + " məhsul";
 
   if (hasRange) {
     const lowBound = minP !== null && !isNaN(minP) ? minP : 0;
@@ -419,11 +425,11 @@ function filterCatalogProducts() {
     const binRes = searchPriceRange(sortedFull, lowBound, highBound);
     const binMs = performance.now() - t0;
     metaText.textContent =
-      "Price range [$" + lowBound + ", $" + (highBound === 999999 ? "max" : highBound) +
-      "] verified by Binary Search in " + binRes.steps + " steps (" + binMs.toFixed(3) +
-      " ms) vs " + baseCatalog.length + " linear checks — now sorting " + out.length + " matched items.";
+      "Qiymət aralığı [$" + lowBound + ", $" + (highBound === 999999 ? "maks" : highBound) +
+      "] İkili Axtarışla " + binRes.steps + " addımda (" + binMs.toFixed(3) +
+      " ms) tapıldı (xətti: " + baseCatalog.length + " addım) — " + out.length + " məhsul çeşidlənir.";
   } else {
-    metaText.textContent = "Insertion Sort, Merge Sort, and Quick Sort all run live on these " + out.length.toLocaleString() + " filtered items.";
+    metaText.textContent = "Insertion Sort, Merge Sort və Quick Sort birbaşa bu " + out.length.toLocaleString() + " filtrlənmiş məhsul üzərində işləyir.";
   }
 
   return out;
@@ -439,7 +445,7 @@ function setStatus(opts) {
   document.getElementById("topProgressFill").style.width = opts.progress + "%";
 
   const pill = document.getElementById("topStability");
-  pill.textContent = opts.stable ? "Stable" : "Unstable";
+  pill.textContent = opts.stable ? "Sabit" : "Qeyri-sabit";
   pill.className = "pill " + (opts.stable ? "pill-green" : "pill-red");
 }
 
@@ -474,10 +480,10 @@ function runPipeline() {
     };
 
     document.getElementById(runners[i][2]).textContent = ms.toFixed(2) + " ms";
-    document.getElementById(runners[i][3]).textContent = res.comparisons.toLocaleString() + " comparisons";
-    document.getElementById(runners[i][4]).textContent = res.writes.toLocaleString() + " writes · " + res.steps.toLocaleString() + " steps";
+    document.getElementById(runners[i][3]).textContent = res.comparisons.toLocaleString() + " müqayisə";
+    document.getElementById(runners[i][4]).textContent = res.writes.toLocaleString() + " yazma · " + res.steps.toLocaleString() + " addım";
     const badge = document.getElementById(runners[i][5]);
-    badge.textContent = stable ? "Stable" : "Unstable";
+    badge.textContent = stable ? "Sabit" : "Qeyri-sabit";
     badge.className = "pill " + (stable ? "pill-green" : "pill-red");
   }
 
@@ -533,17 +539,17 @@ function renderStabilityStrip(beforeList, afterList, stable) {
 
   const targetPrice = findBestEqualPrice(beforeList);
   if (targetPrice === null) {
-    titleEl.textContent = "Stability Proof:";
+    titleEl.textContent = "Sabitlik Sübutu:";
     const msg = document.createElement("span");
     msg.className = "muted";
-    msg.textContent = "No duplicate prices in current filter subset.";
+    msg.textContent = "Aktiv filtrlənmiş dəstdə eyni qiymətli məhsul yoxdur.";
     flow.appendChild(msg);
-    badge.textContent = "N/A";
+    badge.textContent = "Yoxdur";
     badge.className = "pill pill-green";
     return;
   }
 
-  titleEl.textContent = "Stability Proof ($" + targetPrice.toFixed(2) + " products):";
+  titleEl.textContent = "Sabitlik Sübutu ($" + targetPrice.toFixed(2) + " məhsulları):";
   const beforeGroup = [];
   const afterGroup = [];
 
@@ -567,7 +573,7 @@ function renderStabilityStrip(beforeList, afterList, stable) {
     flow.appendChild(tag);
   }
 
-  badge.textContent = stable ? "Order Kept (Stable)" : "Order Mixed (Unstable)";
+  badge.textContent = stable ? "Sıra Qorundu (Sabit)" : "Sıra Pozuldu (Qeyri-sabit)";
   badge.className = "pill " + (stable ? "pill-green" : "pill-red");
 }
 
@@ -583,12 +589,12 @@ function renderProducts() {
   const end = Math.min(total, start + pageSize);
 
   document.getElementById("catalogCount").textContent =
-    total === 0 ? "No matching products" : "Showing " + (start + 1) + "–" + end + " of " + total;
+    total === 0 ? "Uyğun məhsul tapılmadı" : (start + 1) + "–" + end + " / " + total + " məhsul";
   document.getElementById("pageIndicator").textContent = currentPage + " / " + pages;
 
   grid.innerHTML = "";
   if (total === 0) {
-    grid.innerHTML = '<div class="empty-state">No products match your active filters. Click Reset to view all 1,500 products.</div>';
+    grid.innerHTML = '<div class="empty-state">Seçilmiş filtrlərə uyğun məhsul tapılmadı. Bütün 1 500 məhsulu görmək üçün «Sıfırla» basın.</div>';
     return;
   }
 
@@ -675,7 +681,7 @@ function buildVizSlice(sourceItems, count) {
     out.push({
       id: item.id,
       title: item.title,
-      category: item.category || "product",
+      category: item.category || "məhsul",
       price: item.price,
       rating: item.rating,
       dupRank: dupRank
@@ -691,23 +697,23 @@ function recordInsertion(slice) {
   let wr = 0;
 
   if (arr.length === 0) {
-    return [{ arr: [], roles: {}, ptrs: {}, doneMax: -1, line: 1, expr: "EMPTY", exprClass: "", note: "No items match current filters.", vars: "len(items) = 0", cmp: 0, wr: 0 }];
+    return [{ arr: [], roles: {}, ptrs: {}, doneMax: -1, line: 1, expr: "BOŞ", exprClass: "", note: "Aktiv filtrlərə uyğun məhsul yoxdur.", vars: "len(items) = 0", cmp: 0, wr: 0 }];
   }
 
   function add(roles, ptrs, doneMax, line, expr, exprClass, note, vars) {
     steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneMax: doneMax, line: line, expr: expr, exprClass: exprClass, note: note, vars: vars, cmp: cmp, wr: wr });
   }
 
-  add({}, { 0: ["sorted", ""] }, 0, 5, "START", "expr-pivot", "First listing ($" + arr[0].price.toFixed(2) + ") starts as sorted prefix.", "n = " + arr.length + " · comparisons = 0 · writes = 0");
+  add({}, { 0: ["sıralı", ""] }, 0, 5, "BAŞLA", "expr-pivot", "İlk məhsul ($" + arr[0].price.toFixed(2) + ") artıq sıralı hissə kimi qəbul edilir.", "n = " + arr.length + " · müqayisə = 0 · yazma = 0");
 
   for (let i = 1; i < arr.length; i++) {
     const key = arr[i];
     let j = i - 1;
     const p1 = {};
-    p1[i] = ["key", ""];
+    p1[i] = ["açar", ""];
     const r1 = {};
     r1[i] = "pivot";
-    add(r1, p1, i - 1, 6, "KEY $" + key.price.toFixed(2), "expr-pivot", "Pick #" + key.id + " ($" + key.price.toFixed(2) + ") as key at index " + i + ".", "i = " + i + " · j = " + j + " · key_price = $" + key.price.toFixed(2));
+    add(r1, p1, i - 1, 6, "AÇAR $" + key.price.toFixed(2), "expr-pivot", "#" + key.id + " ($" + key.price.toFixed(2) + ") məhsulu indeks " + i + "-də açar seçildi.", "i = " + i + " · j = " + j + " · key_price = $" + key.price.toFixed(2));
 
     while (j >= 0) {
       cmp += 1;
@@ -717,8 +723,8 @@ function recordInsertion(slice) {
         rc[j + 1] = "pivot";
         const pc = {};
         pc[j] = ["j", "ptr-amber"];
-        pc[j + 1] = ["key", ""];
-        add(rc, pc, i - 1, 11, "$" + arr[j].price.toFixed(2) + " > $" + key.price.toFixed(2) + " → TRUE", "", "Comparison #" + cmp + ": shift #" + arr[j].id + " right.", "i = " + i + " · j = " + j + " · comparisons = " + cmp);
+        pc[j + 1] = ["açar", ""];
+        add(rc, pc, i - 1, 11, "$" + arr[j].price.toFixed(2) + " > $" + key.price.toFixed(2) + " → DOĞRU", "", "Müqayisə #" + cmp + ": #" + arr[j].id + " sağa sürüşdürülür.", "i = " + i + " · j = " + j + " · müqayisə = " + cmp);
 
         arr[j + 1] = arr[j];
         wr += 1;
@@ -727,8 +733,8 @@ function recordInsertion(slice) {
         rs[j] = "swap";
         rs[j + 1] = "swap";
         const ps = {};
-        ps[j + 1] = ["shift", "ptr-red"];
-        add(rs, ps, i - 1, 12, "SHIFT [" + j + " → " + (j + 1) + "]", "expr-swap", "Moved #" + arr[j].id + " ($" + arr[j].price.toFixed(2) + ") to slot " + (j + 1) + ".", "j = " + j + " → " + (j - 1) + " · writes = " + wr);
+        ps[j + 1] = ["sürüşdü", "ptr-red"];
+        add(rs, ps, i - 1, 12, "SÜRÜŞDÜR [" + j + " → " + (j + 1) + "]", "expr-swap", "#" + arr[j].id + " ($" + arr[j].price.toFixed(2) + ") indeks " + (j + 1) + "-ə keçirildi.", "j = " + j + " → " + (j - 1) + " · yazma = " + wr);
         j -= 1;
       } else {
         const rc = {};
@@ -736,8 +742,8 @@ function recordInsertion(slice) {
         rc[j + 1] = "pivot";
         const pc = {};
         pc[j] = ["j", "ptr-amber"];
-        pc[j + 1] = ["stop", ""];
-        add(rc, pc, i - 1, 16, "$" + arr[j].price.toFixed(2) + " > $" + key.price.toFixed(2) + " → FALSE", "", "Comparison #" + cmp + ": stop (strict > keeps equal prices stable).", "i = " + i + " · j = " + j + " · comparisons = " + cmp);
+        pc[j + 1] = ["dayan", ""];
+        add(rc, pc, i - 1, 16, "$" + arr[j].price.toFixed(2) + " > $" + key.price.toFixed(2) + " → YANLIŞ", "", "Müqayisə #" + cmp + ": dayan (ciddi > bərabər qiymətləri sabit saxlayır).", "i = " + i + " · j = " + j + " · müqayisə = " + cmp);
         break;
       }
     }
@@ -747,11 +753,11 @@ function recordInsertion(slice) {
     const rp = {};
     rp[j + 1] = "swap";
     const pp = {};
-    pp[j + 1] = ["placed", "ptr-red"];
-    add(rp, pp, i, 17, "PLACE [" + (j + 1) + "]", "expr-swap", "Placed #" + key.id + " ($" + key.price.toFixed(2) + ") at index " + (j + 1) + ".", "items[" + (j + 1) + "] = $" + key.price.toFixed(2) + " · writes = " + wr);
+    pp[j + 1] = ["yerləşdi", "ptr-red"];
+    add(rp, pp, i, 17, "YERLƏŞDİR [" + (j + 1) + "]", "expr-swap", "#" + key.id + " ($" + key.price.toFixed(2) + ") indeks " + (j + 1) + "-ə yerləşdirildi.", "items[" + (j + 1) + "] = $" + key.price.toFixed(2) + " · yazma = " + wr);
   }
 
-  add({}, {}, arr.length - 1, 19, "SORTED", "expr-done", "Done in " + cmp + " price comparisons & " + wr + " writes (Stable).", "comparisons = " + cmp + " · writes = " + wr + " · steps = " + (cmp + wr));
+  add({}, {}, arr.length - 1, 19, "SIRALANDI", "expr-done", "Bitdi: " + cmp + " qiymət müqayisəsi və " + wr + " yazma (Sabit).", "müqayisə = " + cmp + " · yazma = " + wr + " · addım = " + (cmp + wr));
   return steps;
 }
 
@@ -763,14 +769,14 @@ function recordMerge(slice) {
   let wr = 0;
 
   if (arr.length === 0) {
-    return [{ arr: [], roles: {}, ptrs: {}, doneRange: null, line: 1, expr: "EMPTY", exprClass: "", note: "No items match current filters.", vars: "len(items) = 0", cmp: 0, wr: 0 }];
+    return [{ arr: [], roles: {}, ptrs: {}, doneRange: null, line: 1, expr: "BOŞ", exprClass: "", note: "Aktiv filtrlərə uyğun məhsul yoxdur.", vars: "len(items) = 0", cmp: 0, wr: 0 }];
   }
 
   function add(roles, ptrs, doneRange, line, expr, exprClass, note, vars) {
     steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneRange: doneRange, line: line, expr: expr, exprClass: exprClass, note: note, vars: vars, cmp: cmp, wr: wr });
   }
 
-  add({}, {}, null, 1, "START", "expr-pivot", "Divide catalog into halves, then merge with <= (preserves stability).", "left = 0 · right = " + (arr.length - 1));
+  add({}, {}, null, 1, "BAŞLA", "expr-pivot", "Kataloqu yarıya bölür, sonra <= şərti ilə sabit birləşdirir.", "left = 0 · right = " + (arr.length - 1));
 
   function solve(left, right) {
     if (left >= right) {
@@ -780,10 +786,10 @@ function recordMerge(slice) {
     const rs = {};
     rs[mid] = "pivot";
     const ps = {};
-    ps[left] = ["L", "ptr-amber"];
-    ps[mid] = ["mid", ""];
-    ps[right] = ["R", "ptr-amber"];
-    add(rs, ps, null, 4, "SPLIT [" + left + ".." + right + "]", "expr-pivot", "Split range [" + left + ".." + right + "] at mid = " + mid + ".", "left = " + left + " · mid = " + mid + " · right = " + right);
+    ps[left] = ["sol", "ptr-amber"];
+    ps[mid] = ["orta", ""];
+    ps[right] = ["sağ", "ptr-amber"];
+    add(rs, ps, null, 4, "BÖL [" + left + ".." + right + "]", "expr-pivot", "[" + left + ".." + right + "] aralığı orta = " + mid + " nöqtəsində bölündü.", "left = " + left + " · mid = " + mid + " · right = " + right);
 
     solve(left, mid);
     solve(mid + 1, right);
@@ -798,15 +804,15 @@ function recordMerge(slice) {
       rc[i] = "compare";
       rc[j] = "compare";
       const pc = {};
-      pc[i] = ["left_i", "ptr-amber"];
-      pc[j] = ["right_j", "ptr-amber"];
+      pc[i] = ["sol_i", "ptr-amber"];
+      pc[j] = ["sağ_j", "ptr-amber"];
 
       if (arr[i].price <= arr[j].price) {
-        add(rc, pc, null, 13, "$" + arr[i].price.toFixed(2) + " <= $" + arr[j].price.toFixed(2) + " → LEFT", "", "Comparison #" + cmp + ": take left #" + arr[i].id + " (<= keeps order stable).", "left_idx = " + i + " · right_idx = " + j + " · comparisons = " + cmp);
+        add(rc, pc, null, 13, "$" + arr[i].price.toFixed(2) + " <= $" + arr[j].price.toFixed(2) + " → SOL", "", "Müqayisə #" + cmp + ": sol #" + arr[i].id + " götürülür (<= sabitliyi qoruyur).", "left_idx = " + i + " · right_idx = " + j + " · müqayisə = " + cmp);
         buf[k] = arr[i];
         i += 1;
       } else {
-        add(rc, pc, null, 17, "$" + arr[i].price.toFixed(2) + " <= $" + arr[j].price.toFixed(2) + " → RIGHT", "", "Comparison #" + cmp + ": take right #" + arr[j].id + " ($" + arr[j].price.toFixed(2) + ").", "left_idx = " + i + " · right_idx = " + j + " · comparisons = " + cmp);
+        add(rc, pc, null, 17, "$" + arr[i].price.toFixed(2) + " <= $" + arr[j].price.toFixed(2) + " → SAĞ", "", "Müqayisə #" + cmp + ": sağ #" + arr[j].id + " ($" + arr[j].price.toFixed(2) + ") götürülür.", "left_idx = " + i + " · right_idx = " + j + " · müqayisə = " + cmp);
         buf[k] = arr[j];
         j += 1;
       }
@@ -831,13 +837,13 @@ function recordMerge(slice) {
     }
 
     const pm = {};
-    pm[left] = ["L", ""];
-    pm[right] = ["R", ""];
-    add({}, pm, [left, right], 21, "MERGED [" + left + ".." + right + "]", "expr-done", "Copied sorted range [" + left + ".." + right + "] back into listings.", "writes = " + wr + " · comparisons = " + cmp);
+    pm[left] = ["sol", ""];
+    pm[right] = ["sağ", ""];
+    add({}, pm, [left, right], 21, "BİRLƏŞDİ [" + left + ".." + right + "]", "expr-done", "Sıralanmış [" + left + ".." + right + "] bloku kataloqa köçürüldü.", "yazma = " + wr + " · müqayisə = " + cmp);
   }
 
   solve(0, arr.length - 1);
-  add({}, {}, [0, arr.length - 1], 21, "SORTED", "expr-done", "Done in " + cmp + " price comparisons & " + wr + " writes (Stable).", "comparisons = " + cmp + " · writes = " + wr + " · steps = " + (cmp + wr));
+  add({}, {}, [0, arr.length - 1], 21, "SIRALANDI", "expr-done", "Bitdi: " + cmp + " qiymət müqayisəsi və " + wr + " yazma (Sabit).", "müqayisə = " + cmp + " · yazma = " + wr + " · addım = " + (cmp + wr));
   return steps;
 }
 
@@ -848,14 +854,14 @@ function recordQuick(slice) {
   let wr = 0;
 
   if (arr.length === 0) {
-    return [{ arr: [], roles: {}, ptrs: {}, doneAll: false, line: 1, expr: "EMPTY", exprClass: "", note: "No items match current filters.", vars: "len(items) = 0", cmp: 0, wr: 0 }];
+    return [{ arr: [], roles: {}, ptrs: {}, doneAll: false, line: 1, expr: "BOŞ", exprClass: "", note: "Aktiv filtrlərə uyğun məhsul yoxdur.", vars: "len(items) = 0", cmp: 0, wr: 0 }];
   }
 
   function add(roles, ptrs, doneAll, line, expr, exprClass, note, vars) {
     steps.push({ arr: cloneList(arr), roles: roles, ptrs: ptrs, doneAll: doneAll, line: line, expr: expr, exprClass: exprClass, note: note, vars: vars, cmp: cmp, wr: wr });
   }
 
-  add({}, {}, false, 3, "START", "expr-pivot", "Iterative Quick Sort: partition subranges around middle pivot.", "stack = [(0, " + (arr.length - 1) + ")]");
+  add({}, {}, false, 3, "BAŞLA", "expr-pivot", "İterativ Quick Sort: alt-aralıqları orta pivot ətrafında bölür.", "stack = [(0, " + (arr.length - 1) + ")]");
 
   const stack = [[0, arr.length - 1]];
   while (stack.length > 0) {
@@ -872,7 +878,7 @@ function recordQuick(slice) {
     rp[mid] = "pivot";
     const pp = {};
     pp[mid] = ["pivot", ""];
-    add(rp, pp, false, 13, "PIVOT $" + pivot.toFixed(2), "expr-pivot", "Partition [" + low + ".." + high + "] with pivot #" + arr[mid].id + " ($" + pivot.toFixed(2) + ").", "low = " + low + " · high = " + high + " · pivot_price = $" + pivot.toFixed(2));
+    add(rp, pp, false, 13, "PİVOT $" + pivot.toFixed(2), "expr-pivot", "[" + low + ".." + high + "] aralığında orta pivot #" + arr[mid].id + " ($" + pivot.toFixed(2) + ").", "low = " + low + " · high = " + high + " · pivot_price = $" + pivot.toFixed(2));
 
     let left = low - 1;
     let right = high + 1;
@@ -896,9 +902,9 @@ function recordQuick(slice) {
       rc[left] = "compare";
       rc[right] = "compare";
       const pc = {};
-      pc[left] = ["left", "ptr-amber"];
-      pc[right] = ["right", "ptr-amber"];
-      add(rc, pc, false, 17, "$" + arr[left].price.toFixed(2) + " ↔ $" + arr[right].price.toFixed(2), "", "Scan stopped at left=" + left + " & right=" + right + " (comparisons: " + cmp + ").", "left = " + left + " · right = " + right + " · pivot = $" + pivot.toFixed(2));
+      pc[left] = ["sol", "ptr-amber"];
+      pc[right] = ["sağ", "ptr-amber"];
+      add(rc, pc, false, 17, "$" + arr[left].price.toFixed(2) + " ↔ $" + arr[right].price.toFixed(2), "", "Göstəricilər sol=" + left + " və sağ=" + right + " mövqeyində dayandı (müqayisə: " + cmp + ").", "left = " + left + " · right = " + right + " · pivot = $" + pivot.toFixed(2));
 
       if (left >= right) {
         break;
@@ -913,9 +919,9 @@ function recordQuick(slice) {
       rs[left] = "swap";
       rs[right] = "swap";
       const ps = {};
-      ps[left] = ["swap", "ptr-red"];
-      ps[right] = ["swap", "ptr-red"];
-      add(rs, ps, false, 22, "SWAP [" + left + " ↔ " + right + "]", "expr-swap", "Swapped #" + arr[left].id + " ($" + arr[left].price.toFixed(2) + ") and #" + arr[right].id + " ($" + arr[right].price.toFixed(2) + ").", "writes = " + wr + " · comparisons = " + cmp);
+      ps[left] = ["dəyişdi", "ptr-red"];
+      ps[right] = ["dəyişdi", "ptr-red"];
+      add(rs, ps, false, 22, "DƏYİŞDİR [" + left + " ↔ " + right + "]", "expr-swap", "#" + arr[left].id + " ($" + arr[left].price.toFixed(2) + ") və #" + arr[right].id + " ($" + arr[right].price.toFixed(2) + ") yerini dəyişdi.", "yazma = " + wr + " · müqayisə = " + cmp);
     }
 
     if (low < right) {
@@ -926,7 +932,7 @@ function recordQuick(slice) {
     }
   }
 
-  add({}, {}, true, 10, "SORTED", "expr-done", "Done in " + cmp + " price comparisons & " + wr + " writes (Unstable).", "comparisons = " + cmp + " · writes = " + wr + " · steps = " + (cmp + wr));
+  add({}, {}, true, 10, "SIRALANDI", "expr-done", "Bitdi: " + cmp + " qiymət müqayisəsi və " + wr + " yazma (Qeyri-sabit).", "müqayisə = " + cmp + " · yazma = " + wr + " · addım = " + (cmp + wr));
   return steps;
 }
 
@@ -1004,15 +1010,15 @@ function renderVizFrame() {
   const arr = st.arr;
 
   const exprEl = document.getElementById("vizCompareExpr");
-  exprEl.textContent = st.expr || "STEP";
+  exprEl.textContent = st.expr || "ADDIM";
   exprEl.className = "expr-badge mono " + (st.exprClass || "");
 
   document.getElementById("vizStepNote").textContent = st.note;
   document.getElementById("vizStepLabel").textContent = (vizIndex + 1) + " / " + vizSteps.length;
   document.getElementById("vizSlider").value = String(vizIndex);
-  document.getElementById("vizMiniStats").textContent = st.cmp + " compares · " + st.wr + " writes";
+  document.getElementById("vizMiniStats").textContent = st.cmp + " müqayisə · " + st.wr + " yazma";
   document.getElementById("vizCodeTitle").textContent = info.name + " · src/sorting.py";
-  document.getElementById("vizActiveLinePill").textContent = "Line " + st.line;
+  document.getElementById("vizActiveLinePill").textContent = "Sətir " + st.line;
   document.getElementById("vizVarsStrip").textContent = st.vars || "";
   renderCode("vizCodeViewer", REAL_PYTHON_CODE[activeAlgo], st.line);
 
@@ -1025,8 +1031,8 @@ function renderVizFrame() {
   barsEl.innerHTML = "";
 
   if (arr.length === 0) {
-    listingsEl.innerHTML = '<div class="empty-state">No filtered products to visualize. Adjust or Reset filters above.</div>';
-    barsEl.innerHTML = '<div class="empty-state">No filtered products to visualize.</div>';
+    listingsEl.innerHTML = '<div class="empty-state">Vizuallaşdırmaq üçün məhsul tapılmadı. Yuxarıdakı filtrləri dəyişin və ya «Sıfırla» basın.</div>';
+    barsEl.innerHTML = '<div class="empty-state">Vizuallaşdırmaq üçün məhsul tapılmadı.</div>';
   } else {
     let maxP = 1;
     let minP = 0;
@@ -1053,14 +1059,14 @@ function renderVizFrame() {
         }
       }
 
-      const dupHtml = item.dupRank ? '<span class="dup-pill">eq #' + item.dupRank + '</span>' : "";
+      const dupHtml = item.dupRank ? '<span class="dup-pill">eyni #' + item.dupRank + '</span>' : "";
       const ptr = st.ptrs && st.ptrs[i];
       const ptrHtml = ptr ? '<span class="ptr-badge ' + ptr[1] + '">' + ptr[0] + '</span>' : "";
 
       const card = document.createElement("div");
       card.className = "viz-listing-card " + role;
       card.innerHTML =
-        '<div class="vlc-top"><span class="vlc-idx mono">[' + i + '] #' + item.id + '</span><span>' + (item.category || "item") + '</span></div>' +
+        '<div class="vlc-top"><span class="vlc-idx mono">[' + i + '] #' + item.id + '</span><span>' + (item.category || "məhsul") + '</span></div>' +
         '<div class="vlc-title">' + item.title + '</div>' +
         '<div class="vlc-bottom">' +
         '<span class="vlc-price mono">$' + item.price.toFixed(2) + '</span>' +
@@ -1087,9 +1093,9 @@ function renderVizFrame() {
     setStatus({
       algo: info.name,
       bigO: info.bigO,
-      time: activeFilteredInput.length + " items: " + run.ms.toFixed(2) + " ms",
-      comps: run.comparisons.toLocaleString() + " comparisons",
-      steps: "Step " + (vizIndex + 1) + " / " + vizSteps.length,
+      time: activeFilteredInput.length + " məhsul: " + run.ms.toFixed(2) + " ms",
+      comps: run.comparisons.toLocaleString() + " müqayisə",
+      steps: "Addım " + (vizIndex + 1) + " / " + vizSteps.length,
       stable: run.stable,
       text: st.expr + " · " + st.note,
       progress: Math.round(((vizIndex + 1) / vizSteps.length) * 100)
@@ -1106,7 +1112,7 @@ function toggleVizPlay() {
     vizIndex = 0;
   }
   vizPlaying = true;
-  document.getElementById("vizPlayBtn").textContent = "Pause";
+  document.getElementById("vizPlayBtn").textContent = "Dayandır";
   tickViz();
 }
 
@@ -1131,21 +1137,21 @@ function stopViz() {
     clearTimeout(vizTimer);
     vizTimer = null;
   }
-  document.getElementById("vizPlayBtn").textContent = "Play";
+  document.getElementById("vizPlayBtn").textContent = "Oynat";
 }
 
 function formatDuration(ms) {
   if (ms >= 86400000) {
-    return (ms / 86400000).toFixed(1) + " days";
+    return (ms / 86400000).toFixed(1) + " gün";
   }
   if (ms >= 3600000) {
-    return (ms / 3600000).toFixed(1) + " hours";
+    return (ms / 3600000).toFixed(1) + " saat";
   }
   if (ms >= 60000) {
-    return (ms / 60000).toFixed(1) + " min";
+    return (ms / 60000).toFixed(1) + " dəq";
   }
   if (ms >= 1000) {
-    return (ms / 1000).toFixed(2) + " s";
+    return (ms / 1000).toFixed(2) + " san";
   }
   return ms.toFixed(2) + " ms";
 }
@@ -1159,13 +1165,13 @@ function buildScaleSortSteps() {
     }
   }
   return [
-    { n: 10, ins: 0.01, mrg: 0.02, qck: 0.015, line: 2, note: "N = 10: All three algorithms finish instantly." },
-    { n: 100, ins: 0.45, mrg: 0.28, qck: 0.18, line: 3, note: "N = 100: Merge and Quick Sort begin pulling ahead." },
-    { n: 1000, ins: map["Insertion Sort_1000"] || 292, mrg: map["Merge Sort_1000"] || 17, qck: map["Quick Sort_1000"] || 3.6, line: 4, note: "N = 1,000: Insertion needs 502K steps; Merge and Quick need ~18.7K." },
-    { n: 10000, ins: map["Insertion Sort_10000"] || 7857, mrg: map["Merge Sort_10000"] || 61, qck: map["Quick Sort_10000"] || 50, line: 4, note: "N = 10,000: 10x more items made Insertion Sort 100x slower (7.86 s)." },
-    { n: 100000, ins: map["Insertion Sort_100000"] || 785764, mrg: map["Merge Sort_100000"] || 701, qck: map["Quick Sort_100000"] || 567, line: 6, note: "N = 100,000: Insertion takes ~13 minutes; Merge finishes in 0.70 s." },
-    { n: 1000000, ins: map["Insertion Sort_1000000"] || 78576480, mrg: map["Merge Sort_1000000"] || 7810, qck: map["Quick Sort_1000000"] || 6990, line: 8, note: "N = 1,000,000: Insertion takes ~21.8 HOURS. Merge takes 7.81 s (Stable)." },
-    { n: 10000000, ins: 7857648000, mrg: 91000, qck: 81000, line: 9, note: "N = 10,000,000: O(N²) takes months. Real stores use DB B+ Tree indexes." }
+    { n: 10, ins: 0.01, mrg: 0.02, qck: 0.015, line: 2, note: "N = 10: Hər üç alqoritm anında tamamlanır." },
+    { n: 100, ins: 0.45, mrg: 0.28, qck: 0.18, line: 3, note: "N = 100: Merge Sort və Quick Sort üstünlük qazanmağa başlayır." },
+    { n: 1000, ins: map["Insertion Sort_1000"] || 292, mrg: map["Merge Sort_1000"] || 17, qck: map["Quick Sort_1000"] || 3.6, line: 4, note: "N = 1 000: Insertion 502 min addım, Merge və Quick ~18.7 min addım edir." },
+    { n: 10000, ins: map["Insertion Sort_10000"] || 7857, mrg: map["Merge Sort_10000"] || 61, qck: map["Quick Sort_10000"] || 50, line: 4, note: "N = 10 000: Ölçü 10 dəfə artdı, Insertion Sort 100 dəfə yavaşladı (7.86 san)." },
+    { n: 100000, ins: map["Insertion Sort_100000"] || 785764, mrg: map["Merge Sort_100000"] || 701, qck: map["Quick Sort_100000"] || 567, line: 6, note: "N = 100 000: Insertion ~13 dəqiqə çəkir, Merge isə cəmi 0.70 san." },
+    { n: 1000000, ins: map["Insertion Sort_1000000"] || 78576480, mrg: map["Merge Sort_1000000"] || 7810, qck: map["Quick Sort_1000000"] || 6990, line: 8, note: "N = 1 000 000: Insertion ~21.8 SAAT çəkir. Merge 7.81 san-ə (Sabit) bitirir." },
+    { n: 10000000, ins: 7857648000, mrg: 91000, qck: 81000, line: 9, note: "N = 10 000 000: O(N²) aylar çəkir. Real mağazalar B+ Tree indeksi işlədir." }
   ];
 }
 
@@ -1177,22 +1183,22 @@ function buildScaleSearchSteps() {
   let right = n;
   let count = 0;
 
-  steps.push({ step: 0, left: 0, right: n, mid: 500000, price: 1000.5, line: 2, note: "Find $500 inside 1,000,000 sorted products ($1 – $2,000)." });
+  steps.push({ step: 0, left: 0, right: n, mid: 500000, price: 1000.5, line: 2, note: "1 000 000 sıralı məhsulda ($1 – $2 000) $500 sərhədini tapırıq." });
 
   while (left < right) {
     const mid = Math.floor((left + right) / 2);
     const price = 1 + (mid * (1999 / n));
     count += 1;
     if (price < target) {
-      steps.push({ step: count, left: left, right: right, mid: mid, price: price, line: 7, note: "Step " + count + ": mid is $" + price.toFixed(2) + " (< $500) → search right half." });
+      steps.push({ step: count, left: left, right: right, mid: mid, price: price, line: 7, note: "Addım " + count + ": orta qiymət $" + price.toFixed(2) + " (< $500) → sağ yarıya keç." });
       left = mid + 1;
     } else {
-      steps.push({ step: count, left: left, right: right, mid: mid, price: price, line: 9, note: "Step " + count + ": mid is $" + price.toFixed(2) + " (>= $500) → search left half." });
+      steps.push({ step: count, left: left, right: right, mid: mid, price: price, line: 9, note: "Addım " + count + ": orta qiymət $" + price.toFixed(2) + " (>= $500) → sol yarıya keç." });
       right = mid;
     }
   }
 
-  steps.push({ step: count, left: left, right: right, mid: left, price: 500, line: 10, note: "Found exact start position in only " + count + " steps (~0.15 ms) instead of 1,000,000 checks!" });
+  steps.push({ step: count, left: left, right: right, mid: left, price: 500, line: 10, note: "1 000 000 yoxlama əvəzinə cəmi " + count + " addımda (~0.15 ms) dəqiq başlanğıc tapıldı!" });
   return steps;
 }
 
@@ -1210,10 +1216,10 @@ function renderScaleFrame() {
   document.getElementById("scaleSlider").value = String(scaleIndex);
   document.getElementById("scaleStepLabel").textContent = (scaleIndex + 1) + " / " + scaleSteps.length;
   document.getElementById("scaleStageNote").textContent = st.note;
-  document.getElementById("scaleLinePill").textContent = "Line " + st.line;
+  document.getElementById("scaleLinePill").textContent = "Sətir " + st.line;
 
   if (scaleMode === "sort") {
-    document.getElementById("scaleCodeTitle").textContent = "Scaling Growth · Python";
+    document.getElementById("scaleCodeTitle").textContent = "Miqyas Artımı · Python";
     renderCode("scaleCodeViewer", REAL_PYTHON_CODE.scaleSort, st.line);
     const nlogn = Math.max(1, Math.round(st.n * Math.log2(st.n)));
     document.getElementById("scaleVarsStrip").textContent =
@@ -1227,11 +1233,11 @@ function renderScaleFrame() {
     body.innerHTML =
       '<div class="meter-list">' +
       '<div><div class="meter-top"><span>Insertion Sort (O(N²))</span><span class="mono">' + formatDuration(st.ins) + '</span></div><div class="meter-track"><div class="meter-fill m-red" style="width:' + wIns + '%"></div></div></div>' +
-      '<div><div class="meter-top"><span>Merge Sort (Stable)</span><span class="mono">' + formatDuration(st.mrg) + '</span></div><div class="meter-track"><div class="meter-fill m-blue" style="width:' + wMrg + '%"></div></div></div>' +
-      '<div><div class="meter-top"><span>Quick Sort (Unstable)</span><span class="mono">' + formatDuration(st.qck) + '</span></div><div class="meter-track"><div class="meter-fill m-green" style="width:' + wQck + '%"></div></div></div>' +
+      '<div><div class="meter-top"><span>Merge Sort (Sabit)</span><span class="mono">' + formatDuration(st.mrg) + '</span></div><div class="meter-track"><div class="meter-fill m-blue" style="width:' + wMrg + '%"></div></div></div>' +
+      '<div><div class="meter-top"><span>Quick Sort (Qeyri-sabit)</span><span class="mono">' + formatDuration(st.qck) + '</span></div><div class="meter-track"><div class="meter-fill m-green" style="width:' + wQck + '%"></div></div></div>' +
       '</div>';
   } else {
-    document.getElementById("scaleCodeTitle").textContent = "Binary Search · src/search.py";
+    document.getElementById("scaleCodeTitle").textContent = "İkili Axtarış · src/search.py";
     renderCode("scaleCodeViewer", REAL_PYTHON_CODE.scaleSearch, st.line);
     document.getElementById("scaleVarsStrip").textContent =
       "left = " + st.left.toLocaleString() + " · mid = " + st.mid.toLocaleString() + " · right = " + st.right.toLocaleString();
@@ -1246,20 +1252,20 @@ function renderScaleFrame() {
       '<div class="search-mid" style="left:' + mPct.toFixed(2) + '%"></div>' +
       '</div>' +
       '<div class="kv-grid">' +
-      '<div class="kv-box"><div class="kv-label">Remaining</div><div class="kv-val mono">' + Math.max(1, st.right - st.left).toLocaleString() + '</div></div>' +
-      '<div class="kv-box"><div class="kv-label">Mid Price</div><div class="kv-val mono">$' + st.price.toFixed(2) + '</div></div>' +
-      '<div class="kv-box"><div class="kv-label">Step</div><div class="kv-val mono">' + st.step + ' / 20</div></div>' +
+      '<div class="kv-box"><div class="kv-label">Qalan namizəd</div><div class="kv-val mono">' + Math.max(1, st.right - st.left).toLocaleString() + '</div></div>' +
+      '<div class="kv-box"><div class="kv-label">Orta qiymət</div><div class="kv-val mono">$' + st.price.toFixed(2) + '</div></div>' +
+      '<div class="kv-box"><div class="kv-label">Addım</div><div class="kv-val mono">' + st.step + ' / 20</div></div>' +
       '</div>';
   }
 
   const activeTab = document.querySelector(".tab-btn.active");
   if (activeTab && activeTab.getAttribute("data-tab") === "scale") {
     setStatus({
-      algo: scaleMode === "sort" ? "1M Sort Scale" : "1M Binary Search",
-      bigO: scaleMode === "sort" ? "O(N²) vs O(N log N)" : "O(log N) = 20 steps",
-      time: scaleSpeed + "x speed",
-      comps: scaleMode === "sort" ? "N = " + st.n.toLocaleString() : st.step + " / 20 comparisons",
-      steps: "Step " + (scaleIndex + 1) + " / " + scaleSteps.length,
+      algo: scaleMode === "sort" ? "1M Çeşidləmə Miqyası" : "1M İkili Axtarış",
+      bigO: scaleMode === "sort" ? "O(N²) vs O(N log N)" : "O(log N) = 20 addım",
+      time: scaleSpeed + "x sürət",
+      comps: scaleMode === "sort" ? "N = " + st.n.toLocaleString() : st.step + " / 20 müqayisə",
+      steps: "Addım " + (scaleIndex + 1) + " / " + scaleSteps.length,
       stable: true,
       text: st.note,
       progress: Math.round(((scaleIndex + 1) / scaleSteps.length) * 100)
@@ -1276,7 +1282,7 @@ function toggleScalePlay() {
     scaleIndex = 0;
   }
   scalePlaying = true;
-  document.getElementById("scalePlayBtn").textContent = "Pause";
+  document.getElementById("scalePlayBtn").textContent = "Dayandır";
   tickScale();
 }
 
@@ -1301,59 +1307,59 @@ function stopScale() {
     clearTimeout(scaleTimer);
     scaleTimer = null;
   }
-  document.getElementById("scalePlayBtn").textContent = "Play";
+  document.getElementById("scalePlayBtn").textContent = "Oynat";
 }
 
 function renderEdgeCases() {
   const cases = [
-    { name: "Empty list []", items: [], note: "0 steps across all algorithms" },
-    { name: "Single product [$49.99]", items: [{ id: 1, title: "Watch", category: "watches", price: 49.99, rating: 4.9, dupRank: 0 }], note: "Preserved without swaps" },
+    { name: "Boş siyahı []", items: [], note: "Hər 3 alqoritmdə 0 addım, xətasız" },
+    { name: "Tək məhsul [$49.99]", items: [{ id: 1, title: "Saat", category: "saat", price: 49.99, rating: 4.9, dupRank: 0 }], note: "Yerdəyişmə olmadan qorunur" },
     {
-      name: "Duplicate prices (Stability)",
+      name: "Təkrarlanan qiymətlər (Sabitlik)",
       items: [
-        { id: 1, title: "Mouse A", category: "tech", price: 29.99, rating: 4.9, dupRank: 1 },
-        { id: 2, title: "Mouse B", category: "tech", price: 29.99, rating: 4.6, dupRank: 2 },
-        { id: 3, title: "Cable A", category: "tech", price: 14.99, rating: 4.8, dupRank: 0 },
-        { id: 4, title: "Mouse C", category: "tech", price: 29.99, rating: 4.1, dupRank: 3 },
-        { id: 5, title: "Case A", category: "tech", price: 9.99, rating: 4.5, dupRank: 0 },
-        { id: 6, title: "Mouse D", category: "tech", price: 29.99, rating: 3.4, dupRank: 4 }
+        { id: 1, title: "Siçan A", category: "texnika", price: 29.99, rating: 4.9, dupRank: 1 },
+        { id: 2, title: "Siçan B", category: "texnika", price: 29.99, rating: 4.6, dupRank: 2 },
+        { id: 3, title: "Kabel A", category: "texnika", price: 14.99, rating: 4.8, dupRank: 0 },
+        { id: 4, title: "Siçan C", category: "texnika", price: 29.99, rating: 4.1, dupRank: 3 },
+        { id: 5, title: "Qab A", category: "texnika", price: 9.99, rating: 4.5, dupRank: 0 },
+        { id: 6, title: "Siçan D", category: "texnika", price: 29.99, rating: 3.4, dupRank: 4 }
       ],
-      note: "Insertion & Merge = Stable · Quick = Unstable"
+      note: "Insertion və Merge = Sabit · Quick = Qeyri-sabit"
     },
     {
-      name: "Negative & zero prices",
+      name: "Mənfi və sıfır qiymətlər",
       items: [
-        { id: 1, title: "Free Gift", category: "promo", price: 0, rating: 4.5, dupRank: 0 },
-        { id: 2, title: "Coupon -20", category: "promo", price: -20, rating: 4.2, dupRank: 0 },
-        { id: 3, title: "USB Cable", category: "tech", price: 18, rating: 4.8, dupRank: 0 },
-        { id: 4, title: "Refund -5", category: "promo", price: -5, rating: 4.1, dupRank: 0 },
-        { id: 5, title: "Credit -50", category: "promo", price: -50, rating: 4.0, dupRank: 0 }
+        { id: 1, title: "Pulsuz Hədiyyə", category: "aksiya", price: 0, rating: 4.5, dupRank: 0 },
+        { id: 2, title: "Kupon -20", category: "aksiya", price: -20, rating: 4.2, dupRank: 0 },
+        { id: 3, title: "USB Kabel", category: "texnika", price: 18, rating: 4.8, dupRank: 0 },
+        { id: 4, title: "Endirim -5", category: "aksiya", price: -5, rating: 4.1, dupRank: 0 },
+        { id: 5, title: "Bonus -50", category: "aksiya", price: -50, rating: 4.0, dupRank: 0 }
       ],
-      note: "Sorted accurately from -$50 to $18"
+      note: "-$50-dən $18-ə qədər dəqiq sıralandı"
     },
     {
-      name: "Already sorted (Best Ω)",
+      name: "Artıq sıralanmış (Ən yaxşı Ω)",
       items: [
-        { id: 1, title: "Item A", category: "test", price: 10, rating: 4.5, dupRank: 0 },
-        { id: 2, title: "Item B", category: "test", price: 20, rating: 4.6, dupRank: 0 },
-        { id: 3, title: "Item C", category: "test", price: 30, rating: 4.7, dupRank: 0 },
-        { id: 4, title: "Item D", category: "test", price: 40, rating: 4.8, dupRank: 0 },
-        { id: 5, title: "Item E", category: "test", price: 50, rating: 4.4, dupRank: 0 },
-        { id: 6, title: "Item F", category: "test", price: 60, rating: 4.2, dupRank: 0 }
+        { id: 1, title: "Məhsul A", category: "test", price: 10, rating: 4.5, dupRank: 0 },
+        { id: 2, title: "Məhsul B", category: "test", price: 20, rating: 4.6, dupRank: 0 },
+        { id: 3, title: "Məhsul C", category: "test", price: 30, rating: 4.7, dupRank: 0 },
+        { id: 4, title: "Məhsul D", category: "test", price: 40, rating: 4.8, dupRank: 0 },
+        { id: 5, title: "Məhsul E", category: "test", price: 50, rating: 4.4, dupRank: 0 },
+        { id: 6, title: "Məhsul F", category: "test", price: 60, rating: 4.2, dupRank: 0 }
       ],
-      note: "Insertion takes only N-1 = 5 comparisons"
+      note: "Insertion Sort cəmi N-1 = 5 müqayisə edir"
     },
     {
-      name: "Reverse sorted (Worst O)",
+      name: "Tərs sıralanmış (Ən pis O)",
       items: [
-        { id: 1, title: "Item A", category: "test", price: 60, rating: 4.5, dupRank: 0 },
-        { id: 2, title: "Item B", category: "test", price: 50, rating: 4.6, dupRank: 0 },
-        { id: 3, title: "Item C", category: "test", price: 40, rating: 4.7, dupRank: 0 },
-        { id: 4, title: "Item D", category: "test", price: 30, rating: 4.8, dupRank: 0 },
-        { id: 5, title: "Item E", category: "test", price: 20, rating: 4.4, dupRank: 0 },
-        { id: 6, title: "Item F", category: "test", price: 10, rating: 4.2, dupRank: 0 }
+        { id: 1, title: "Məhsul A", category: "test", price: 60, rating: 4.5, dupRank: 0 },
+        { id: 2, title: "Məhsul B", category: "test", price: 50, rating: 4.6, dupRank: 0 },
+        { id: 3, title: "Məhsul C", category: "test", price: 40, rating: 4.7, dupRank: 0 },
+        { id: 4, title: "Məhsul D", category: "test", price: 30, rating: 4.8, dupRank: 0 },
+        { id: 5, title: "Məhsul E", category: "test", price: 20, rating: 4.4, dupRank: 0 },
+        { id: 6, title: "Məhsul F", category: "test", price: 10, rating: 4.2, dupRank: 0 }
       ],
-      note: "Insertion hits worst case N(N-1)/2 = 15 comparisons"
+      note: "Insertion Sort ən pis hal N(N-1)/2 = 15 müqayisə edir"
     }
   ];
 
@@ -1364,12 +1370,12 @@ function renderEdgeCases() {
     const row = document.createElement("div");
     row.className = "edge-row";
     row.innerHTML =
-      '<div class="edge-main"><span class="pill pill-green">PASS</span><strong>' + c.name + '</strong><span class="muted">' + c.note + '</span></div>';
+      '<div class="edge-main"><span class="pill pill-green">KEÇDİ</span><strong>' + c.name + '</strong><span class="muted">' + c.note + '</span></div>';
 
     if (c.items.length >= 2) {
       const btn = document.createElement("button");
       btn.className = "btn-soft";
-      btn.textContent = "Watch";
+      btn.textContent = "İzlə";
       btn.onclick = function () {
         switchTab("main");
         loadVisualizer(c.items);
@@ -1396,15 +1402,16 @@ function renderTables() {
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
     const isStable = r.stable === null ? r.algorithm !== "Quick Sort" : r.stable;
+    const orderAz = ORDER_LABELS[r.order] || r.order;
     const tr = document.createElement("tr");
     tr.innerHTML =
       '<td class="mono">' + r.n.toLocaleString() + (r.dataset === "real_1500" ? " (Real)" : "") + '</td>' +
-      '<td>' + r.order + '</td>' +
+      '<td>' + orderAz + '</td>' +
       '<td><strong>' + r.algorithm + '</strong></td>' +
       '<td class="mono">' + formatDuration(r.time_ms) + '</td>' +
       '<td class="mono">' + r.steps.toLocaleString() + '</td>' +
-      '<td><span class="pill ' + (isStable ? "pill-green" : "pill-red") + '">' + (isStable ? "Yes" : "No") + '</span></td>' +
-      '<td class="muted">' + (r.estimated ? "Projected" : "Measured") + '</td>';
+      '<td><span class="pill ' + (isStable ? "pill-green" : "pill-red") + '">' + (isStable ? "Bəli" : "Xeyr") + '</span></td>' +
+      '<td class="muted">' + (r.estimated ? "Proqnoz" : "Ölçülüb") + '</td>';
     sortBody.appendChild(tr);
   }
 
@@ -1418,9 +1425,9 @@ function renderTables() {
     tr.innerHTML =
       '<td class="mono">' + r.n.toLocaleString() + '</td>' +
       '<td class="mono">' + r.found_count.toLocaleString() + '</td>' +
-      '<td class="mono"><strong>' + r.binary_steps + ' steps</strong> (' + r.binary_time_ms.toFixed(3) + ' ms)</td>' +
-      '<td class="mono">' + r.linear_steps.toLocaleString() + ' steps (' + r.linear_time_ms.toFixed(2) + ' ms)</td>' +
-      '<td class="mono">' + ratio.toLocaleString() + 'x fewer steps</td>';
+      '<td class="mono"><strong>' + r.binary_steps + ' addım</strong> (' + r.binary_time_ms.toFixed(3) + ' ms)</td>' +
+      '<td class="mono">' + r.linear_steps.toLocaleString() + ' addım (' + r.linear_time_ms.toFixed(2) + ' ms)</td>' +
+      '<td class="mono">' + ratio.toLocaleString() + 'x az addım</td>';
     searchBody.appendChild(tr);
   }
 }
@@ -1464,13 +1471,13 @@ function switchTab(name) {
     renderScaleFrame();
   } else if (name === "report") {
     setStatus({
-      algo: "Mini-Case Report",
+      algo: "Mini-Case Hesabatı",
       bigO: "Variant B · ShopSort",
-      time: "1,500 real + 2M bench",
-      comps: "8/8 tests passed",
+      time: "1 500 real + 2M test",
+      comps: "8/8 test keçdi",
       steps: "Qarabağ Universiteti",
       stable: true,
-      text: "Tətbiqin izahı, listing mexanizmi, 3 çeşidləmə alqoritmi və AI bəyanatı.",
+      text: "Tətbiqin izahı, kataloq mexanizmi, 3 çeşidləmə alqoritmi və süni intellekt bəyanatı.",
       progress: 100
     });
   }

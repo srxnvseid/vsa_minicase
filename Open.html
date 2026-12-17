@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="az">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ShopSort — Real Listing &amp; Code Sorting Visualizer</title>
+  <title>ShopSort — Real Kataloq və Çeşidləmə Vizuallaşdırıcısı</title>
   <link rel="stylesheet" href="web/style.css">
 </head>
 <body>
@@ -12,12 +12,12 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <strong>ShopSort</strong>
-        <span class="brand-tag">1,500 Real Products · Variant B</span>
+        <span class="brand-tag">1 500 Real Məhsul · Variant B</span>
       </div>
       <nav class="tabs">
-        <button class="tab-btn active" data-tab="main">Visualizer &amp; Store</button>
-        <button class="tab-btn" data-tab="scale">1M Scale &amp; Edge Cases</button>
-        <button class="tab-btn" data-tab="report">Report &amp; Guide</button>
+        <button class="tab-btn active" data-tab="main">Vizuallaşdırıcı və Mağaza</button>
+        <button class="tab-btn" data-tab="scale">1M Miqyas və Testlər</button>
+        <button class="tab-btn" data-tab="report">Hesabat və İzah</button>
       </nav>
     </div>
 
@@ -29,12 +29,12 @@
         <span class="sep">·</span>
         <span class="mono" id="topStoreTime">0.00 ms</span>
         <span class="sep">·</span>
-        <span class="mono" id="topComps">0 comparisons</span>
+        <span class="mono" id="topComps">0 müqayisə</span>
         <span class="sep">·</span>
-        <span class="mono" id="topSteps">Step 1 / 1</span>
-        <span class="pill pill-green" id="topStability">Stable</span>
+        <span class="mono" id="topSteps">Addım 1 / 1</span>
+        <span class="pill pill-green" id="topStability">Sabit</span>
       </div>
-      <div class="status-live" id="topStepText">Ready</div>
+      <div class="status-live" id="topStepText">Hazırdır</div>
       <div class="progress-bar">
         <div class="progress-fill" id="topProgressFill"></div>
       </div>
@@ -46,18 +46,18 @@
       <div class="panel filter-panel">
         <div class="filter-row">
           <div class="filter-group">
-            <span class="label">Price Range ($)</span>
+            <span class="label">Qiymət Aralığı ($)</span>
             <div class="range-inline">
               <input type="number" id="minPriceInput" class="control num-in" min="0" step="1" placeholder="Min">
               <span class="dash">–</span>
-              <input type="number" id="maxPriceInput" class="control num-in" min="0" step="1" placeholder="Max">
+              <input type="number" id="maxPriceInput" class="control num-in" min="0" step="1" placeholder="Maks">
             </div>
           </div>
 
           <div class="filter-group">
-            <span class="label">Quick Ranges</span>
+            <span class="label">Sürətli Aralıqlar</span>
             <div class="preset-group">
-              <button class="preset-btn active" data-min="" data-max="">All</button>
+              <button class="preset-btn active" data-min="" data-max="">Hamısı</button>
               <button class="preset-btn" data-min="10" data-max="50">$10–$50</button>
               <button class="preset-btn" data-min="20" data-max="60">$20–$60</button>
               <button class="preset-btn" data-min="50" data-max="250">$50–$250</button>
@@ -65,16 +65,16 @@
           </div>
 
           <div class="filter-group">
-            <span class="label">Category</span>
+            <span class="label">Kateqoriya</span>
             <select id="categoryFilter" class="control">
-              <option value="all">All Categories</option>
+              <option value="all">Bütün kateqoriyalar</option>
             </select>
           </div>
 
           <div class="filter-group">
-            <span class="label">Min Rating</span>
+            <span class="label">Min Reytinq</span>
             <select id="ratingFilter" class="control">
-              <option value="0">Any Rating</option>
+              <option value="0">İstənilən reytinq</option>
               <option value="4.5">★ 4.5+</option>
               <option value="4">★ 4.0+</option>
               <option value="3.5">★ 3.5+</option>
@@ -83,27 +83,27 @@
           </div>
 
           <div class="filter-group grow">
-            <span class="label">Search Title</span>
-            <input type="text" id="titleSearch" class="control full" placeholder="Filter products before sorting...">
+            <span class="label">Məhsul Adı</span>
+            <input type="text" id="titleSearch" class="control full" placeholder="Çeşidləmədən əvvəl filtrlə...">
           </div>
 
           <div class="filter-group">
-            <span class="label">Input Order</span>
+            <span class="label">Giriş Sırası</span>
             <select id="inputOrderSelect" class="control">
-              <option value="random" selected>Random</option>
-              <option value="ascending">Already Sorted</option>
-              <option value="descending">Reverse Sorted</option>
+              <option value="random" selected>Təsadüfi</option>
+              <option value="ascending">Artıq sıralanmış</option>
+              <option value="descending">Tərs sıralanmış</option>
             </select>
           </div>
 
           <div class="filter-group align-end">
-            <button class="btn-soft" id="resetFiltersBtn">Reset</button>
+            <button class="btn-soft" id="resetFiltersBtn">Sıfırla</button>
           </div>
         </div>
 
         <div class="filter-summary">
-          <span class="scope-pill mono" id="filterScopePill">Active Scope: 1,500 / 1,500 products</span>
-          <span class="muted" id="binaryRangeMeta">All 3 sorting algorithms run directly on the active filtered catalog.</span>
+          <span class="scope-pill mono" id="filterScopePill">Aktiv Dəst: 1 500 / 1 500 məhsul</span>
+          <span class="muted" id="binaryRangeMeta">Hər 3 çeşidləmə alqoritmi birbaşa bu filtrlənmiş kataloq üzərində işləyir.</span>
         </div>
       </div>
 
@@ -111,14 +111,14 @@
         <button class="algo-card active" data-algo="insertion">
           <div class="algo-card-head">
             <span class="algo-card-name">Insertion Sort</span>
-            <span class="pill pill-green" id="cardInsStable">Stable</span>
+            <span class="pill pill-green" id="cardInsStable">Sabit</span>
           </div>
           <div class="algo-card-metrics mono">
             <strong id="cardInsTime">0.00 ms</strong>
-            <span class="comp-highlight" id="cardInsComps">0 comparisons</span>
+            <span class="comp-highlight" id="cardInsComps">0 müqayisə</span>
           </div>
           <div class="algo-card-meta">
-            <span class="mono" id="cardInsSteps">0 writes · 0 steps</span>
+            <span class="mono" id="cardInsSteps">0 yazma · 0 addım</span>
             <span class="algo-hint">Ω(N) / O(N²)</span>
           </div>
         </button>
@@ -126,30 +126,30 @@
         <button class="algo-card" data-algo="merge">
           <div class="algo-card-head">
             <span class="algo-card-name">Merge Sort</span>
-            <span class="pill pill-green" id="cardMrgStable">Stable</span>
+            <span class="pill pill-green" id="cardMrgStable">Sabit</span>
           </div>
           <div class="algo-card-metrics mono">
             <strong id="cardMrgTime">0.00 ms</strong>
-            <span class="comp-highlight" id="cardMrgComps">0 comparisons</span>
+            <span class="comp-highlight" id="cardMrgComps">0 müqayisə</span>
           </div>
           <div class="algo-card-meta">
-            <span class="mono" id="cardMrgSteps">0 writes · 0 steps</span>
-            <span class="algo-hint">Θ(N log N) · Recommended</span>
+            <span class="mono" id="cardMrgSteps">0 yazma · 0 addım</span>
+            <span class="algo-hint">Θ(N log N) · Tövsiyə</span>
           </div>
         </button>
 
         <button class="algo-card" data-algo="quick">
           <div class="algo-card-head">
             <span class="algo-card-name">Quick Sort</span>
-            <span class="pill pill-red" id="cardQckStable">Unstable</span>
+            <span class="pill pill-red" id="cardQckStable">Qeyri-sabit</span>
           </div>
           <div class="algo-card-metrics mono">
             <strong id="cardQckTime">0.00 ms</strong>
-            <span class="comp-highlight" id="cardQckComps">0 comparisons</span>
+            <span class="comp-highlight" id="cardQckComps">0 müqayisə</span>
           </div>
           <div class="algo-card-meta">
-            <span class="mono" id="cardQckSteps">0 writes · 0 steps</span>
-            <span class="algo-hint">Θ(N log N) · In-place</span>
+            <span class="mono" id="cardQckSteps">0 yazma · 0 addım</span>
+            <span class="algo-hint">Θ(N log N) · Yerində</span>
           </div>
         </button>
       </div>
@@ -157,10 +157,10 @@
       <div class="panel hero-panel">
         <div class="hero-controls">
           <div class="player-btns">
-            <button class="btn-soft" id="vizResetBtn" title="Shortcut: R">Reset</button>
-            <button class="btn-soft" id="vizPrevBtn" title="Shortcut: Left Arrow">Prev</button>
-            <button class="btn-primary" id="vizPlayBtn" title="Shortcut: Space">Play</button>
-            <button class="btn-soft" id="vizNextBtn" title="Shortcut: Right Arrow">Next</button>
+            <button class="btn-soft" id="vizResetBtn" title="Qısayol: R">Başlanğıc</button>
+            <button class="btn-soft" id="vizPrevBtn" title="Qısayol: Sol ox">Geri</button>
+            <button class="btn-primary" id="vizPlayBtn" title="Qısayol: Space">Oynat</button>
+            <button class="btn-soft" id="vizNextBtn" title="Qısayol: Sağ ox">İrəli</button>
           </div>
 
           <div class="scrubber-box">
@@ -170,14 +170,14 @@
 
           <div class="right-controls">
             <div class="segmented">
-              <button class="seg-btn view-mode-btn active" data-view-mode="listings">Real Listings</button>
-              <button class="seg-btn view-mode-btn" data-view-mode="bars">Bars</button>
+              <button class="seg-btn view-mode-btn active" data-view-mode="listings">Real Kartlar</button>
+              <button class="seg-btn view-mode-btn" data-view-mode="bars">Sütunlar</button>
             </div>
 
-            <select id="vizCountSelect" class="control" aria-label="Slice count">
-              <option value="8" selected>8 items</option>
-              <option value="10">10 items</option>
-              <option value="12">12 items</option>
+            <select id="vizCountSelect" class="control" aria-label="Element sayı">
+              <option value="8" selected>8 məhsul</option>
+              <option value="10">10 məhsul</option>
+              <option value="12">12 məhsul</option>
             </select>
 
             <div class="segmented">
@@ -193,10 +193,10 @@
           <div class="stage-box">
             <div class="compare-banner">
               <div class="compare-left">
-                <span class="expr-badge mono" id="vizCompareExpr">READY</span>
-                <span class="action-callout" id="vizStepNote">Press Play or Space to watch real filtered listings sort step by step.</span>
+                <span class="expr-badge mono" id="vizCompareExpr">HAZIR</span>
+                <span class="action-callout" id="vizStepNote">Real filtrlənmiş məhsulların addım-addım çeşidlənməsini izləmək üçün Oynat və ya Space basın.</span>
               </div>
-              <div class="compare-counters mono" id="vizMiniStats">0 compares · 0 writes</div>
+              <div class="compare-counters mono" id="vizMiniStats">0 müqayisə · 0 yazma</div>
             </div>
 
             <div class="listings-stage" id="vizListingsCanvas"></div>
@@ -204,23 +204,23 @@
 
             <div class="stage-foot">
               <div class="legend">
-                <span><i class="swatch s-idle"></i>Waiting</span>
-                <span><i class="swatch s-pivot"></i>Key / Pivot</span>
-                <span><i class="swatch s-compare"></i>Price Compare</span>
-                <span><i class="swatch s-swap"></i>Shift / Swap</span>
-                <span><i class="swatch s-done"></i>Sorted</span>
-                <span><i class="swatch s-dup"></i>Equal Price</span>
+                <span><i class="swatch s-idle"></i>Gözləyir</span>
+                <span><i class="swatch s-pivot"></i>Açar / Pivot</span>
+                <span><i class="swatch s-compare"></i>Qiymət müqayisəsi</span>
+                <span><i class="swatch s-swap"></i>Sürüşdürmə / Dəyişmə</span>
+                <span><i class="swatch s-done"></i>Sıralanmış</span>
+                <span><i class="swatch s-dup"></i>Eyni qiymət</span>
               </div>
               <div class="key-hints mono">
-                <kbd>Space</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Step · <kbd>R</kbd> Reset
+                <kbd>Space</kbd> Oynat · <kbd>←</kbd><kbd>→</kbd> Addım · <kbd>R</kbd> Başlanğıc
               </div>
             </div>
           </div>
 
           <div class="code-panel">
             <div class="code-head">
-              <span id="vizCodeTitle">Real Python Code · src/sorting.py</span>
-              <span class="mono code-badge" id="vizActiveLinePill">Line 1</span>
+              <span id="vizCodeTitle">Real Python Kodu · src/sorting.py</span>
+              <span class="mono code-badge" id="vizActiveLinePill">Sətir 1</span>
             </div>
             <div class="code-body" id="vizCodeViewer"></div>
             <div class="vars-strip mono" id="vizVarsStrip"></div>
@@ -230,21 +230,21 @@
 
       <div class="stability-strip">
         <div class="stability-left">
-          <span class="stability-title" id="stabilityGroupTitle">Stability Proof (Equal-Price Group):</span>
+          <span class="stability-title" id="stabilityGroupTitle">Sabitlik Sübutu (Eyni qiymətli qrup):</span>
           <div class="stability-flow" id="stabilityFlow"></div>
         </div>
-        <span class="pill pill-green" id="stabilityProofBadge">Order Kept (Stable)</span>
+        <span class="pill pill-green" id="stabilityProofBadge">Sıra Qorundu (Sabit)</span>
       </div>
 
       <div class="store-toolbar">
         <div class="store-heading">
-          <h2>Sorted Filtered Catalog</h2>
-          <span class="muted" id="catalogCount">Showing 1–20 of 1,500</span>
+          <h2>Sıralanmış və Filtrlənmiş Kataloq</h2>
+          <span class="muted" id="catalogCount">1–20 / 1 500 məhsul</span>
         </div>
         <div class="pager">
-          <button class="btn-soft" id="prevPageBtn">Prev</button>
+          <button class="btn-soft" id="prevPageBtn">Əvvəlki</button>
           <span class="mono muted" id="pageIndicator">1 / 75</span>
-          <button class="btn-soft" id="nextPageBtn">Next</button>
+          <button class="btn-soft" id="nextPageBtn">Növbəti</button>
         </div>
       </div>
 
@@ -255,21 +255,21 @@
       <div class="panel">
         <div class="panel-top">
           <div>
-            <h2>What happens at 1,000,000+ products?</h2>
-            <p class="muted">Step through sorting growth (10 → 10M) or a 20-step Binary Search on 1 million products.</p>
+            <h2>1 000 000+ məhsul olduqda nə baş verir?</h2>
+            <p class="muted">10-dan 10 milyona qədər çeşidləmə artımını və ya 1 milyon məhsulda 20 addımlıq İkili Axtarışı addım-addım izləyin.</p>
           </div>
           <div class="segmented">
-            <button class="seg-btn scale-mode-btn active" data-scale-mode="sort">Sort Growth (10 → 10M)</button>
-            <button class="seg-btn scale-mode-btn" data-scale-mode="search">Search 1M (20 Steps)</button>
+            <button class="seg-btn scale-mode-btn active" data-scale-mode="sort">Çeşidləmə Artımı (10 → 10M)</button>
+            <button class="seg-btn scale-mode-btn" data-scale-mode="search">1M İkili Axtarış (20 Addım)</button>
           </div>
         </div>
 
         <div class="hero-controls">
           <div class="player-btns">
-            <button class="btn-soft" id="scaleResetBtn">Reset</button>
-            <button class="btn-soft" id="scalePrevBtn">Prev</button>
-            <button class="btn-primary" id="scalePlayBtn">Play</button>
-            <button class="btn-soft" id="scaleNextBtn">Next</button>
+            <button class="btn-soft" id="scaleResetBtn">Başlanğıc</button>
+            <button class="btn-soft" id="scalePrevBtn">Geri</button>
+            <button class="btn-primary" id="scalePlayBtn">Oynat</button>
+            <button class="btn-soft" id="scaleNextBtn">İrəli</button>
           </div>
           <div class="scrubber-box">
             <input type="range" id="scaleSlider" class="slider" min="0" max="0" value="0">
@@ -284,14 +284,14 @@
 
         <div class="split">
           <div class="stage-box">
-            <div class="action-callout" id="scaleStageNote">Step through growth up to 1,000,000+ products.</div>
+            <div class="action-callout" id="scaleStageNote">1 000 000+ məhsula qədər böyüməni addım-addım izləyin.</div>
             <div id="scaleVisualBody"></div>
           </div>
 
           <div class="code-panel">
             <div class="code-head">
-              <span id="scaleCodeTitle">Python Logic</span>
-              <span class="mono code-badge" id="scaleLinePill">Line 1</span>
+              <span id="scaleCodeTitle">Python Məntiqi</span>
+              <span class="mono code-badge" id="scaleLinePill">Sətir 1</span>
             </div>
             <div class="code-body" id="scaleCodeViewer"></div>
             <div class="vars-strip mono" id="scaleVarsStrip"></div>
@@ -302,8 +302,8 @@
       <div class="panel">
         <div class="panel-top">
           <div>
-            <h2>Unit &amp; Edge Cases (6/6 Passed)</h2>
-            <p class="muted">Click Watch on any test to replay it live in the Real Listing &amp; Code visualizer.</p>
+            <h2>Vahid və Kənar Hal Testləri (6/6 Keçdi)</h2>
+            <p class="muted">İstənilən testi Real Kartlar və Real Kod vizuallaşdırıcısında izləmək üçün «İzlə» düyməsinə basın.</p>
           </div>
         </div>
         <div class="edge-list" id="edgeList"></div>
@@ -311,38 +311,38 @@
 
       <details class="panel">
         <summary class="details-summary">
-          <span>Full Measured Python Benchmark Tables (N = 1,000 to 2,000,000)</span>
+          <span>Tam Ölçülmüş Python Benchmark Cədvəlləri (N = 1 000 — 2 000 000)</span>
           <span class="muted" id="hardwareSummary"></span>
         </summary>
         <div class="table-section">
-          <h3>Sorting Benchmarks</h3>
+          <h3>Çeşidləmə Ölçmələri</h3>
           <div class="table-wrap">
             <table class="simple-table" id="benchmarkTable">
               <thead>
                 <tr>
-                  <th>N</th>
-                  <th>Order</th>
-                  <th>Algorithm</th>
-                  <th>Time</th>
-                  <th>Steps</th>
-                  <th>Stable</th>
-                  <th>Type</th>
+                  <th>Ölçü (N)</th>
+                  <th>Giriş</th>
+                  <th>Alqoritm</th>
+                  <th>Müddət</th>
+                  <th>Addımlar</th>
+                  <th>Sabit</th>
+                  <th>Mənbə</th>
                 </tr>
               </thead>
               <tbody></tbody>
             </table>
           </div>
 
-          <h3>Price Range Search Benchmarks ([$500, $520])</h3>
+          <h3>Qiymət Aralığı Axtarışı Ölçmələri ([$500, $520])</h3>
           <div class="table-wrap">
             <table class="simple-table" id="searchBenchmarkTable">
               <thead>
                 <tr>
-                  <th>N</th>
-                  <th>Found</th>
-                  <th>Binary Search</th>
-                  <th>Linear Scan</th>
-                  <th>Speedup</th>
+                  <th>Ölçü (N)</th>
+                  <th>Tapılan</th>
+                  <th>İkili Axtarış (Binary)</th>
+                  <th>Xətti Axtarış (Linear)</th>
+                  <th>Sürətlənmə</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -362,18 +362,18 @@
           <a class="btn-primary report-link" href="report/report.pdf" target="_blank">Tam PDF Hesabatı Aç</a>
         </div>
         <p class="report-lead">
-          <strong>Bu tətbiq nədir?</strong> ShopSort — çeşidləmə (sorting) alqoritmlərini öyrənmə prosesini sürətləndirmək üçün hazırlanmış interaktiv e-ticarət və alqoritm laboratoriyasıdır. Tətbiq DummyJSON API-dən alınan 1 500 real məhsulu qiymət aralığı, kateqoriya, reytinq və ad üzrə filtrləyir, sonra seçilmiş məhsulları sıfırdan yazılmış <strong>Insertion Sort</strong>, <strong>Merge Sort</strong> və <strong>Quick Sort</strong> alqoritmləri ilə çeşidləyərək həm <strong>Real Listing Visualizer</strong> (canlı hərəkət edən məhsul kartları), həm <strong>VisuAlgo Bars</strong>, həm də <strong>Real Code Visualizer</strong> (<span class="mono">src/sorting.py</span>) üzərində addım-addım göstərir.
+          <strong>Bu tətbiq nədir?</strong> ShopSort — çeşidləmə (sorting) alqoritmlərini öyrənmə prosesini sürətləndirmək üçün hazırlanmış interaktiv e-ticarət və alqoritm laboratoriyasıdır. Tətbiq DummyJSON API-dən alınan 1 500 real məhsulu qiymət aralığı, kateqoriya, reytinq və ad üzrə filtrləyir, sonra seçilmiş məhsulları sıfırdan yazılmış <strong>Insertion Sort</strong>, <strong>Merge Sort</strong> və <strong>Quick Sort</strong> alqoritmləri ilə çeşidləyərək həm <strong>Real Kartlar</strong> (canlı hərəkət edən məhsul kartları), həm <strong>Sütunlar</strong>, həm də <strong>Real Python Kodu</strong> (<span class="mono">src/sorting.py</span>) üzərində addım-addım göstərir.
         </p>
       </div>
 
       <div class="report-grid">
         <div class="panel">
-          <h3>Listing və Filtr Sistemi Necə İşləyir?</h3>
+          <h3>Kataloq (Listing) və Filtr Sistemi Necə İşləyir?</h3>
           <ul class="report-list">
             <li><strong>Real Məhsul Bazası:</strong> <span class="mono">src/fetch_dataset.py</span> ictimai API-dən 194 real məhsul çəkir və eyni qiymətli, fərqli reytinqli variantlarla 1 500 məhsulluq kataloq yaradır.</li>
-            <li><strong>Filtrləmə Boru Kəməri:</strong> İstifadəçi qiymət aralığı (<span class="mono">Min–Max</span>), kateqoriya, minimum reytinq və ya ad seçdikdə, əvvəlcə aktiv məhsul dəsti formalaşır və qiymət aralığı Binary Search (<span class="mono">O(log N)</span>) ilə yoxlanır.</li>
+            <li><strong>Filtrləmə Boru Kəməri:</strong> İstifadəçi qiymət aralığı (<span class="mono">Min–Maks</span>), kateqoriya, minimum reytinq və ya ad seçdikdə, əvvəlcə aktiv məhsul dəsti formalaşır və qiymət aralığı İkili Axtarış (<span class="mono">O(log N)</span>) ilə yoxlanır.</li>
             <li><strong>Canlı Müqayisə:</strong> Eyni filtrlənmiş siyahı dərhal 3 çeşidləmə alqoritminə ötürülür; vaxt (ms), qiymət müqayisələrinin sayı, yazma sayı və sabitlik canlı ölçülür.</li>
-            <li><strong>Real Listing + Real Code:</strong> Məhsul kartları müqayisə (sarı), pivot/key (bənövşəyi), sürüşdürmə/swap (qırmızı) və sıralanmış (yaşıl) vəziyyətlərlə real Python kod sətri ilə sinxron hərəkət edir.</li>
+            <li><strong>Real Kartlar + Real Kod:</strong> Məhsul kartları müqayisə (sarı), açar/pivot (bənövşəyi), sürüşdürmə/dəyişmə (qırmızı) və sıralanmış (yaşıl) vəziyyətlərlə real Python kod sətri ilə sinxron hərəkət edir.</li>
           </ul>
         </div>
 
@@ -388,7 +388,7 @@
       </div>
 
       <div class="panel">
-        <h3>Məqsəd, Texnologiya Seçimi və AI Şəffaflıq Bəyanatı</h3>
+        <h3>Məqsəd, Texnologiya Seçimi və Süni İntellekt Bəyanatı</h3>
         <div class="report-meta-grid">
           <div class="kv-box">
             <div class="kv-label">Niyə Python?</div>
@@ -409,7 +409,7 @@
 
   <footer class="footer">
     <span>Qarabağ Universiteti · VSA Mini-Case (Variant B) · Səid Saruxanov (KOM25)</span>
-    <span>DummyJSON Dataset · Python + HTML/CSS/JS</span>
+    <span>DummyJSON Kataloqu · Python + HTML/CSS/JS</span>
   </footer>
 
   <script src="data/products.js"></script>
