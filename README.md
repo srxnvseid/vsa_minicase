@@ -10,11 +10,11 @@ An interactive e-commerce marketplace and algorithm laboratory comparing **Inser
 ## Quick Start (Zero Server Required)
 
 1. **Open the Visual Marketplace & VisuAlgo Lab:**
-   - Double-click [`index.html`](index.html) directly in Chrome, Edge, or Firefox.
+   - Double-click [`Open.html`](Open.html) directly in Chrome, Edge, or Firefox.
    - Use the **3 tabs**:
-     1. **Marketplace (1,500 Products):** Sort all 1,500 products live, test Random / Ascending / Descending orders, inspect the `$29.99` equal-price stability proof, and run Binary Price Range Search.
-     2. **VisuAlgo Step-by-Step:** Watch real marketplace items sort step-by-step with synchronized Python code line highlighting, **Prev / Play / Next**, scrubber slider, and **0.5x / 1x / 2x / 4x** playback speeds.
-     3. **Edge Cases & 1M+ Scale Lab:** Run all 6+ edge cases live, step through **10 → 10,000,000** complexity growth, and step through a **20-step Binary Search on 1,000,000 products**.
+     1. **Visualizer & Store:** Filter 1,500 real products (price range, category, min rating, search, input order) directly into Insertion / Merge / Quick Sort, watch the **Real Listing Visualizer** (or **Bars**) synced with the **Real Code Visualizer** (`src/sorting.py`), and inspect live price comparison counts & stability.
+     2. **1M Scale & Edge Cases:** Run all 6+ edge cases (`Watch` replays them live), step through **10 → 10,000,000** sorting growth, and step through a **20-step Binary Search on 1,000,000 products**.
+     3. **Report & Guide:** Quick Azerbaijani overview of the app, listing pipeline, 3 sorting algorithms, and AI transparency declaration.
 
 2. **Run Python Tests & Benchmarks (Pure Python Standard Library):**
 ```powershell
@@ -68,7 +68,7 @@ python src/fetch_dataset.py
 
 ```text
 vsa_minicase/
-├── index.html                  # Standalone web marketplace & VisuAlgo visualizer
+├── Open.html                   # Standalone web marketplace, Real Listing & Real Code visualizer + in-app report
 ├── web/
 │   ├── style.css               # Clean light-mode UI stylesheet
 │   └── app.js                  # From-scratch JS algorithms & step-by-step player
