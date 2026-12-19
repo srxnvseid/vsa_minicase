@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="M4"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-27 05:00:20 PM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNDo1NDoxMyBQTTsyMjkx"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNTowMDoyMCBQTTsxOzIzODk="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="x, y, s" type="Integer" array="False" size=""/>
+            <input variable="x"/>
+            <assign variable="y" expression="x"/>
+            <assign variable="s" expression="0"/>
+            <while expression="x&gt;0">
+                <assign variable="s" expression="(x%10)+s * 10"/>
+                <assign variable="x" expression="x/10"/>
+            </while>
+            <if expression="s==y">
+                <then>
+                    <output expression="&quot;Polindromdur&quot;" newline="True"/>
+                </then>
+                <else>
+                    <output expression="&quot;Polindrom deyil&quot;" newline="True"/>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>

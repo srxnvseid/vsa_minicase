@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="T1_8"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-24 01:13:42 AM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNDsxMjo0OTozNSBBTTsyMjgw"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNDswMToxMzo0MiBBTTsyOzIzNzY="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="r, r1, r2" type="Real" array="False" size=""/>
+            <input variable="r1"/>
+            <input variable="r2"/>
+            <if expression="r1&gt;0 &amp;&amp; r2&gt;0">
+                <then>
+                    <assign variable="r" expression="(r1 * r2 ) / (r1 + r2 )"/>
+                    <output expression="r" newline="True"/>
+                </then>
+                <else>
+                    <output expression="&quot;Menfi ola bilmez&quot;" newline="True"/>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>

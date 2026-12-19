@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="MESELELER13"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-28 11:48:30 AM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yODsxMTo0MjozOSBBTTsyMjgw"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yODsxMTo0ODozMCBBTTsxOzIzODU="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="ay" type="Integer" array="False" size=""/>
+            <input variable="ay"/>
+            <if expression="ay==12 || ay&lt;=3">
+                <then>
+                    <output expression="&quot;Qis&quot;" newline="True"/>
+                </then>
+                <else>
+                    <if expression="ay==4 || ay&lt;=6">
+                        <then>
+                            <output expression="&quot;Yaz&quot;" newline="True"/>
+                        </then>
+                        <else>
+                            <if expression="ay==7 ||ay&lt;=9">
+                                <then>
+                                    <output expression="&quot;Yay&quot;" newline="True"/>
+                                </then>
+                                <else>
+                                    <output expression="&quot;Payiz&quot;" newline="True"/>
+                                </else>
+                            </if>
+                        </else>
+                    </if>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>

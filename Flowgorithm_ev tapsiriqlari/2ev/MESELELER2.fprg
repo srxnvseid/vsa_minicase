@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="MESELELER2"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-27 05:09:30 PM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNTowMzoxMiBQTTsyMjg1"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNTowOTozMCBQTTsxOzIzOTk="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="a, b, c, d, x1, x2, x" type="Real" array="False" size=""/>
+            <input variable="a"/>
+            <input variable="b"/>
+            <input variable="c"/>
+            <if expression="a==0">
+                <then>
+                    <output expression="&quot;Bu xetti tenlikdir&quot;" newline="True"/>
+                </then>
+                <else>
+                    <assign variable="D" expression="b^2 - 4*a*c"/>
+                    <if expression="D&gt;0">
+                        <then>
+                            <assign variable="x1" expression="(-b + sqrt(D)/2*a)"/>
+                            <assign variable="x2" expression="(-b - sqrt(D)/2*a)"/>
+                            <output expression="x1" newline="True"/>
+                            <output expression="x2" newline="True"/>
+                        </then>
+                        <else>
+                            <if expression="D==0">
+                                <then>
+                                    <assign variable="x" expression="-b/2*a"/>
+                                    <output expression="x" newline="True"/>
+                                </then>
+                                <else>
+                                    <output expression="&quot;Koku yoxdur&quot;" newline="True"/>
+                                </else>
+                            </if>
+                        </else>
+                    </if>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>

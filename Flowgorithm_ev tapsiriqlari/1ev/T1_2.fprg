@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="T1_2"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-24 12:22:15 AM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNDsxMjoxOTowNCBBTTsyMjcz"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNDsxMjoyMjoxNSBBTTsxOzIzNzc="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="x, y" type="Real" array="False" size=""/>
+            <input variable="X"/>
+            <if expression="x==0">
+                <then>
+                    <output expression="&quot;M&#601;xr&#601;c s&#305;f&#305;r ola bilm&#601;z&quot;" newline="True"/>
+                </then>
+                <else>
+                    <assign variable="y" expression="1/x"/>
+                    <output expression="y" newline="True"/>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>

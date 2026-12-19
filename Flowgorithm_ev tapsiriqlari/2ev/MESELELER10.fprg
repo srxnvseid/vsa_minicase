@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="MESELELER10"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-27 06:14:20 PM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNjowMjozOSBQTTsyMjk0"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNjoxNDoyMCBQTTsxOzIzOTU="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="r, r1, r2, s, s1, s2, Sb" type="Integer" array="False" size=""/>
+            <input variable="r"/>
+            <input variable="r1"/>
+            <input variable="r2"/>
+            <assign variable="s" expression="pi * r^2"/>
+            <assign variable="s1" expression="pi * r1^2"/>
+            <assign variable="s2" expression="pi * r2^2"/>
+            <assign variable="Sb" expression="s1+s2"/>
+            <if expression="Sb&lt;=s">
+                <then>
+                    <output expression="&quot;Dogru erazisi &quot; &amp;s&amp; &quot; m^2 olan erazide &quot; &amp;Sb&amp; &quot;m^2 erazide mehsul mehv olmusdur&quot;" newline="True"/>
+                </then>
+                <else>
+                    <output expression="&quot;Yalandir&quot;" newline="True"/>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>

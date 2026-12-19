@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="T1_1"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-24 12:18:43 AM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNDsxMjoxNDowMiBBTTsyMjY2"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNDsxMjoxODo0MyBBTTsxOzIzODM="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="x, y" type="Real" array="False" size=""/>
+            <input variable="x"/>
+            <assign variable="y" expression="2.7 * x^3 + 0.23 * x^2 - 1.4"/>
+            <output expression="y" newline="True"/>
+        </body>
+    </function>
+</flowgorithm>

@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="MESELELER3"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-27 05:16:32 PM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNToxMDowMyBQTTsyMjgz"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNToxNjozMiBQTTsxOzIzOTk="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="x, y, z, max" type="Integer" array="False" size=""/>
+            <input variable="x"/>
+            <input variable="y"/>
+            <input variable="z"/>
+            <assign variable="max" expression="x"/>
+            <if expression="y&gt;max">
+                <then>
+                    <assign variable="max" expression="y"/>
+                </then>
+                <else/>
+            </if>
+            <if expression="z&gt;max">
+                <then>
+                    <assign variable="max" expression="z"/>
+                </then>
+                <else/>
+            </if>
+            <output expression="max" newline="True"/>
+        </body>
+    </function>
+</flowgorithm>

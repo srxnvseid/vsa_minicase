@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="T1_5"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-24 01:11:35 AM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNDsxMjozMDo1OSBBTTsyMjc2"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNDswMToxMTozNSBBTTszOzIzNzc="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="r, h, s, v" type="Real" array="False" size=""/>
+            <input variable="r"/>
+            <input variable="h"/>
+            <if expression="r&gt;0 &amp;&amp; h&gt;0">
+                <then>
+                    <assign variable="s" expression="2 * pi * r * (h+r)"/>
+                    <assign variable="v" expression="pi * r^2 * h"/>
+                    <output expression="&quot;Sahe: &quot; &amp;s" newline="True"/>
+                    <output expression="&quot;Hecm: &quot; &amp;v" newline="True"/>
+                </then>
+                <else>
+                    <output expression="&quot;Menfi ola bilmez&quot;" newline="True"/>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>

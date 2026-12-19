@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="MESELELER5"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-27 05:25:45 PM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNToyMTo1NiBQTTsyMjkz"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNToyNTo0NSBQTTsxOzI0MDM="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="x, y, z, p, s" type="Real" array="False" size=""/>
+            <input variable="x"/>
+            <input variable="y"/>
+            <input variable="z"/>
+            <if expression="(x+y&gt;z) &amp;&amp; (x+z&gt;y) &amp;&amp;(y+z&gt;x)">
+                <then>
+                    <assign variable="p" expression="(x+y+z)/2"/>
+                    <assign variable="s" expression="sqrt(p*(p-x) + p*(p-y) + p*(p-z))"/>
+                    <output expression="s" newline="True"/>
+                </then>
+                <else>
+                    <output expression="&quot;bele ucbucaq yoxdur&quot;" newline="True"/>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>

@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="M2"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-27 04:48:25 PM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNDo0NDoxMyBQTTsyMjkw"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNzswNDo0ODoyNSBQTTsxOzI0MDU="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="fx, x, a, b" type="Integer" array="False" size=""/>
+            <input variable="x"/>
+            <input variable="a"/>
+            <input variable="b"/>
+            <if expression="x&lt;=2.5">
+                <then>
+                    <assign variable="fx" expression="x+a"/>
+                    <output expression="fx" newline="True"/>
+                </then>
+                <else>
+                    <if expression="2.5&lt;x &amp;&amp; x&lt;10">
+                        <then>
+                            <assign variable="fx" expression="x-a * b"/>
+                            <output expression="fx" newline="True"/>
+                        </then>
+                        <else>
+                            <assign variable="fx" expression="x-b"/>
+                            <output expression="fx" newline="True"/>
+                        </else>
+                    </if>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>

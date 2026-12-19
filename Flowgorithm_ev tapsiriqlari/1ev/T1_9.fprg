@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="T1_9"/>
+        <attribute name="authors" value="sxxdlp"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-09-24 01:15:14 AM"/>
+        <attribute name="created" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNDsxMjo1MTozMyBBTTsyMjcx"/>
+        <attribute name="edited" value="c3h4ZGxwO1NYWEQ7MjAyNi0wOS0yNDswMToxNToxNCBBTTszOzIzNzg="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="x1, x2, y1, y2, d" type="Real" array="False" size=""/>
+            <input variable="x1"/>
+            <input variable="x2"/>
+            <input variable="y1"/>
+            <input variable="y2"/>
+            <assign variable="d" expression="sqrt((x2-X1)^2+(y2-y1)^2 )"/>
+            <output expression="d" newline="True"/>
+        </body>
+    </function>
+</flowgorithm>
