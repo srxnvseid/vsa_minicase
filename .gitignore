@@ -1,5 +1,8 @@
 __pycache__/
 *.pyc
+*.exe
 .DS_Store
 .vscode/
+.cache/
+build/
 *.tmp
