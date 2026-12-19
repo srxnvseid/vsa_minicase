@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="3.0">
+    <attributes>
+        <attribute name="name" value=""/>
+        <attribute name="authors" value="Said"/>
+        <attribute name="about" value=""/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="n, i, j, det" type="Integer" array="False" size=""/>
+            <declare name="a" type="Integer" array="True" size="9"/>
+            <input variable="n"/>
+            <for variable="i" start="0" end="n-1" direction="inc" step="1">
+                <for variable="j" start="0" end="n-1" direction="inc" step="1">
+                    <input variable="a[i*n+j]"/>
+                </for>
+            </for>
+            <if expression="n == 2">
+                <then>
+                    <assign variable="det" expression="a[0]*a[3] - a[1]*a[2]"/>
+                </then>
+                <else>
+                    <assign variable="det" expression="a[0]*(a[4]*a[8] - a[5]*a[7]) - a[1]*(a[3]*a[8] - a[5]*a[6]) + a[2]*(a[3]*a[7] - a[4]*a[6])"/>
+                </else>
+            </if>
+            <output expression="&quot;Determinant: &quot; &amp; det" newline="True"/>
+        </body>
+    </function>
+</flowgorithm>

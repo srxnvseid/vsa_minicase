@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="3.0">
+    <attributes>
+        <attribute name="name" value=""/>
+        <attribute name="authors" value="Said"/>
+        <attribute name="about" value=""/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="n, m, i, j" type="Integer" array="False" size=""/>
+            <declare name="a, t" type="Integer" array="True" size="100"/>
+            <input variable="n"/>
+            <input variable="m"/>
+            <for variable="i" start="0" end="n-1" direction="inc" step="1">
+                <for variable="j" start="0" end="m-1" direction="inc" step="1">
+                    <input variable="a[i*m+j]"/>
+                </for>
+            </for>
+            <for variable="i" start="0" end="n-1" direction="inc" step="1">
+                <for variable="j" start="0" end="m-1" direction="inc" step="1">
+                    <assign variable="t[j*n+i]" expression="a[i*m+j]"/>
+                </for>
+            </for>
+            <output expression="&quot;Netice:&quot;" newline="True"/>
+            <for variable="i" start="0" end="m-1" direction="inc" step="1">
+                <for variable="j" start="0" end="n-1" direction="inc" step="1">
+                    <output expression="t[i*n+j] &amp; &quot; &quot;" newline="False"/>
+                </for>
+                <output expression="&quot;&quot;" newline="True"/>
+            </for>
+        </body>
+    </function>
+</flowgorithm>

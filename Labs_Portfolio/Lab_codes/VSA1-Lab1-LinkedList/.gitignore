@@ -1,0 +1,27 @@
+# Binaries & Executables
+bin/
+build/
+*.exe
+*.o
+*.obj
+*.out
+
+# Debug & symbols
+*.pdb
+*.ilk
+*.dSYM/
+
+# VS Code / IDE temporary files (keep configuration files)
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/c_cpp_properties.json
+!.vscode/settings.json
+
+# Cache
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+.cache/
+compile_commands.json
