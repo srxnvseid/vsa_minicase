@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSA & C++ STL — Universal Data Structures, Algorithms & Standard Library Guide</title>
+  <style>
+    :root {
+      --canvas: #000000; --frame: #0e0e0e; --panel: #111111; --panel-sidebar: #0b0b0b;
+      --line: #222222; --line-soft: #181818; --ink: #e6e6e6; --ink-soft: #a8a8a8;
+      --muted: #6b6b6b; --blue: #4fc1ff; --blue-accent: #007acc; --gold: #ffd700;
+      --badge-bg: #162b40; --badge-text: #8bc2f8;
+      --badge-amber-bg: #33240a; --badge-amber-text: #f5b041;
+      --badge-green-bg: #0e2a1e; --badge-green-text: #58d68d;
+      --badge-purple-bg: #2b163e; --badge-purple-text: #bb8fce;
+      --vscode-bg: #1e1e1e; --vscode-tab-bg: #2d2d2d; --vscode-tab-active: #1e1e1e;
+      --vscode-tab-border: #007acc; --vscode-gutter-num: #5c6370;
+      --vscode-kw: #569cd6; --vscode-typ: #4ec9b0; --vscode-fn: #dcdcaa;
+      --vscode-str: #ce9178; --vscode-com: #6a9955; --vscode-num: #b5cea8;
+      --vscode-op: #d4d4d4; --vscode-var: #9cdcfe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--canvas); }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 8%, rgba(255,255,255,0.03), transparent 30%), #000;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.65;
+    }
+    #scrollProgress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, #007acc, #4fc1ff, #ffd700); z-index: 1000; transition: width 0.1s linear;
+    }
+    .site-topbar {
+      position: sticky; top: 0; z-index: 100; height: 56px;
+      border-bottom: 1px solid var(--line); display: flex; align-items: center;
+      justify-content: space-between; padding: 0 24px;
+      background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 16px; }
+    .brand-mark {
+      display: flex; align-items: center; gap: 10px; color: #f2f2f2;
+      font-weight: 700; letter-spacing: .04em; font-size: 13px; text-decoration: none;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border: 1px solid #007acc; background: #007acc;
+      border-radius: 2px; box-shadow: 0 0 10px rgba(0, 122, 204, 0.6);
+    }
+    .topbar-links { display: flex; align-items: center; gap: 6px; list-style: none; }
+    .topbar-links a {
+      color: #888; text-decoration: none; font-size: 12px; padding: 6px 12px;
+      border-radius: 4px; transition: all 0.2s ease; font-weight: 500;
+    }
+    .topbar-links a:hover { color: #fff; background: #1a1a1a; }
+    .topbar-links a.icpc-nav-btn {
+      color: var(--gold); border: 1px solid rgba(255, 215, 0, 0.35); background: rgba(255, 215, 0, 0.05);
+    }
+    .topbar-links a.icpc-nav-btn:hover { background: rgba(255, 215, 0, 0.15); color: #fff; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-search-btn {
+      background: #141414; border: 1px solid #282828; color: #888; padding: 5px 12px;
+      border-radius: 5px; font-size: 11px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+    }
+    .nav-search-btn:hover { border-color: #3e3e3e; color: #ddd; }
+    .kbd-shortcut {
+      background: #202020; border: 1px solid #333; padding: 1px 5px; border-radius: 3px;
+      font-size: 10px; color: #aaa; font-family: monospace;
+    }
+    .lang-btn {
+      background: #141414; border: 1px solid #282828; color: var(--blue); padding: 5px 11px;
+      border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .lang-btn:hover { background: #1f1f1f; border-color: var(--blue); color: #fff; }
+    .floating-hub {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 95;
+      background: rgba(18, 18, 18, 0.85); border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 5px 8px;
+      border-radius: 30px; display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 1px rgba(255,255,255,0.2);
+    }
+    .hub-btn {
+      background: transparent; border: none; color: #b5b5b5; padding: 6px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px;
+      transition: all 0.2s ease; text-decoration: none;
+    }
+    .hub-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+    .hub-btn.primary { background: var(--blue-accent); color: #fff; }
+    .hub-btn.primary:hover { background: #008be5; }
+    .hub-divider { width: 1px; height: 16px; background: #2a2a2a; }
+    .quick-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px);
+      z-index: 300; display: none; align-items: flex-start; justify-content: center; padding-top: 10vh;
+    }
+    .quick-modal-backdrop.active { display: flex; }
+    .quick-modal {
+      width: min(640px, 92%); background: #141414; border: 1px solid #333; border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8); overflow: hidden; animation: modalSlide 0.18s ease-out;
+    }
+    @keyframes modalSlide {
+      from { transform: translateY(-10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-search-box {
+      padding: 14px 18px; border-bottom: 1px solid #242424; display: flex; align-items: center; gap: 12px;
+    }
+    .modal-search-box input {
+      width: 100%; background: transparent; border: none; outline: none; color: #fff; font-size: 15px; font-family: inherit;
+    }
+    .modal-links-list { max-height: 400px; overflow-y: auto; padding: 8px; list-style: none; }
+    .modal-links-list a {
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+      color: #bbb; text-decoration: none; border-radius: 5px; font-size: 13px; transition: background 0.15s, color 0.15s;
+    }
+    .modal-links-list a:hover { background: #202020; color: #fff; }
+    .modal-tag {
+      font-size: 10px; background: #1d1d1d; border: 1px solid #333; padding: 2px 6px; border-radius: 3px; color: #888;
+    }
+    .workspace {
+      width: min(1400px, calc(100% - 32px)); margin: 20px auto 80px; border: 1px solid var(--line);
+      background: var(--frame); box-shadow: 0 30px 100px rgba(0,0,0,0.65); border-radius: 8px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .window-chrome {
+      height: 40px; display: grid; grid-template-columns: 100px 1fr 100px; align-items: center;
+      border-bottom: 1px solid var(--line); background: #0a0a0a; color: #666; font-size: 11px;
+    }
+    .window-dots { display: flex; gap: 6px; padding-left: 16px; }
+    .window-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #333; display: block; }
+    .window-tab {
+      display: flex; align-items: center; justify-content: center; gap: 8px; color: #aaa;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px;
+    }
+    .tab-icon { color: var(--blue); font-size: 10px; border: 1px solid #28527a; padding: 1px 4px; border-radius: 3px; }
+    .window-actions { text-align: right; padding-right: 16px; color: #444; }
+    .workspace-body { display: flex; flex-direction: row; align-items: stretch; width: 100%; position: relative; }
+    nav.sidebar {
+      position: sticky; top: 56px; width: 280px; height: calc(100vh - 56px); background: var(--panel-sidebar);
+      border-right: 1px solid var(--line); padding: 20px 14px 40px; overflow-y: auto; flex-shrink: 0;
+      scrollbar-width: thin; scrollbar-color: #2b2b2b transparent; z-index: 80;
+    }
+    nav.sidebar h2 {
+      margin: 18px 8px 8px; color: #606060; font-size: 10px; font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase;
+    }
+    nav.sidebar h2:first-child { margin-top: 0; }
+    nav.sidebar h2.icpc-header { color: #f5b041; }
+    nav.sidebar ul { list-style: none; margin-bottom: 14px; }
+    nav.sidebar li { margin-bottom: 2px; }
+    nav.sidebar a {
+      position: relative; color: #7e7e7e; display: block; padding: 6px 10px; border-radius: 4px;
+      font-size: 12px; text-decoration: none; transition: color 0.15s ease, background 0.15s ease;
+    }
+    nav.sidebar a:hover { color: #fff; background: #161616; }
+    nav.sidebar a.is-active { color: #ffffff; background: #1a1a1a; font-weight: 500; }
+    nav.sidebar a.is-active::before {
+      content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px;
+      background: var(--blue); border-radius: 2px;
+    }
+    nav.sidebar a.icpc-link { color: #e5b93b; }
+    nav.sidebar a.icpc-link:hover { color: #fff; background: rgba(255, 215, 0, 0.1); }
+    main.content { flex: 1; min-width: 0; padding: 0 44px 80px; background: #0d0d0d; overflow-x: hidden; }
+    .hero { padding: 40px 0 24px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+    .eyebrow {
+      color: #666; font-size: 10px; letter-spacing: .16em; font-weight: 600;
+      display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+    }
+    .eyebrow-line { width: 20px; height: 1px; background: #444; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 220px; gap: 36px; align-items: end; }
+    h1 {
+      color: #f3f3f3; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.1;
+      letter-spacing: -0.04em; font-weight: 700; margin-bottom: 16px;
+    }
+    h1 span { color: #6f6f6f; }
+    .lead { max-width: 740px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.7; }
+    .hero-side { border-left: 1px solid var(--line); padding-left: 20px; }
+    .hero-stat {
+      display: flex; align-items: baseline; justify-content: space-between; padding: 6px 0;
+      border-bottom: 1px solid #161616; font-size: 10px; color: #666;
+    }
+    .hero-stat strong {
+      color: #bdbdbd; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600;
+    }
+    .section-title {
+      color: #ededed; font-size: 21px; letter-spacing: -.03em; font-weight: 600;
+      margin: 48px 0 16px; display: flex; align-items: center; gap: 10px;
+    }
+    .section-title::before {
+      content: ""; width: 6px; height: 6px; background: var(--blue); border-radius: 1px; display: inline-block;
+    }
+    .section-title.gold-accent::before { background: var(--gold); }
+    .sub-title { color: #d6d6d6; font-size: 14.5px; font-weight: 600; margin: 26px 0 12px; }
+    .card {
+      background: #111111; border: 1px solid #202020; border-radius: 6px; padding: 18px 20px;
+      margin-bottom: 20px; transition: border-color 0.2s ease;
+    }
+    .card:hover { border-color: #2e2e2e; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .card-title {
+      font-size: 1.05rem; color: #fff; font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .badge {
+      display: inline-block; background: var(--badge-bg); color: var(--badge-text);
+      font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 3px;
+      border: 1px solid #244b6b; letter-spacing: 0.04em;
+    }
+    .badge.amber { background: var(--badge-amber-bg); color: var(--badge-amber-text); border-color: #5d4013; }
+    .badge.green { background: var(--badge-green-bg); color: var(--badge-green-text); border-color: #1a4d33; }
+    .badge.purple { background: var(--badge-purple-bg); color: var(--badge-purple-text); border-color: #4a2366; }
+    ul.feature-list { list-style-type: none; margin-bottom: 1rem; }
+    ul.feature-list li {
+      position: relative; padding-left: 1.25rem; margin-bottom: 0.4rem; color: #a4a4a4; font-size: 0.9rem;
+    }
+    ul.feature-list li::before { content: "•"; position: absolute; left: 0; color: var(--blue); font-weight: bold; }
+    .use-case-box {
+      background: #151515; border-left: 2px solid #38719f; padding: 0.75rem 1rem;
+      border-radius: 0 4px 4px 0; font-size: 0.88rem; color: #9e9e9e; margin: 12px 0 16px;
+    }
+    .use-case-box.gold-edge { border-left-color: #f5b041; background: #17150f; }
+    .use-case-box strong { color: #ddd; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 1rem 0 1.8rem; background: #101010;
+      border: 1px solid #202020; border-radius: 6px; overflow: hidden;
+    }
+    th, td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid #1c1c1c; font-size: 0.88rem; }
+    th {
+      background: #0a0a0a; color: #777; font-size: 0.75rem; text-transform: uppercase;
+      letter-spacing: 0.08em; font-weight: 600;
+    }
+    td { color: #9c9c9c; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #141414; }
+    .callout {
+      border-left: 3px solid var(--blue-accent); background: rgba(0, 122, 204, 0.08);
+      padding: 0.9rem 1.15rem; border-radius: 0 5px 5px 0; margin: 1.25rem 0;
+      font-size: 0.9rem; color: #a9a9a9;
+    }
+    .callout.amber { border-left-color: #f5b041; background: rgba(245, 176, 65, 0.08); }
+    .callout strong { color: #e0e0e0; }
+    p code, li code, td code {
+      background: #181818; color: #9cdcfe; border: 1px solid #282828; border-radius: 3px;
+      padding: 1px 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em;
+    }
+    .vscode-window {
+      background: var(--vscode-bg); border: 1px solid #2b2b2b; border-radius: 6px;
+      margin: 14px 0 18px; overflow: hidden; font-family: Consolas, "Courier New", ui-monospace, monospace;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    .vscode-top-tab {
+      background: #252526; display: flex; align-items: center; border-bottom: 1px solid #1c1c1c;
+      height: 32px; padding-left: 8px;
+    }
+    .vscode-tab {
+      background: var(--vscode-tab-active); color: #ffffff; font-size: 12px; padding: 0 14px;
+      height: 32px; display: inline-flex; align-items: center; gap: 7px;
+      border-top: 2px solid var(--vscode-tab-border);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .vscode-tab-icon { color: #519aba; font-size: 11px; font-weight: bold; }
+    .vscode-breadcrumbs {
+      background: #1e1e1e; border-bottom: 1px solid #282828; padding: 3px 14px;
+      font-size: 11px; color: #7f7f7f; display: flex; align-items: center; gap: 5px;
+    }
+    .vscode-breadcrumbs span { color: #cccccc; }
+    .vscode-editor-body { display: flex; overflow-x: auto; padding: 8px 0; line-height: 1.5; font-size: 13px; }
+    .vscode-gutter {
+      user-select: none; text-align: right; padding: 0 14px 0 12px; color: var(--vscode-gutter-num);
+      border-right: 1px solid #282828; display: flex; flex-direction: column;
+    }
+    .vscode-code-content { padding-left: 14px; padding-right: 20px; white-space: pre; color: var(--vscode-op); }
+    .kw  { color: var(--vscode-kw); }
+    .typ { color: var(--vscode-typ); }
+    .fn  { color: var(--vscode-fn); }
+    .str { color: var(--vscode-str); }
+    .com { color: var(--vscode-com); font-style: italic; }
+    .num { color: var(--vscode-num); }
+    .var { color: var(--vscode-var); }
+    .pseudo-rule-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0;
+    }
+    .pseudo-rule-card {
+      background: #161616; border: 1px solid #262626; border-radius: 6px; padding: 12px 14px;
+    }
+    .pseudo-rule-card h5 { color: var(--blue); font-size: 12.5px; margin-bottom: 6px; }
+    .site-statusbar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 24px; background: #090909;
+      border-top: 1px solid #1a1a1a; display: flex; align-items: center; gap: 18px;
+      padding: 0 16px; color: #666; font-size: 10px; letter-spacing: .08em; z-index: 50;
+    }
+    .site-statusbar b { color: #888; }
+    .status-right { margin-left: auto; }
+    .concept-box {
+      background: #0f1419; border: 1px solid #1e2a36; border-radius: 6px;
+      padding: 14px 16px; margin: 14px 0; font-size: 0.9rem; color: #a8b5c0;
+    }
+    .concept-box strong { color: #7ec8e3; }
+    @media (max-width: 980px) {
+      .topbar-links { display: none; }
+      .workspace { width: calc(100% - 16px); margin: 12px auto 60px; }
+      .workspace-body { flex-direction: column; }
+      nav.sidebar {
+        position: fixed; left: -320px; top: 56px; width: 300px; height: calc(100vh - 56px);
+        background: #0d0d0d; box-shadow: 10px 0 30px rgba(0,0,0,0.8);
+        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1); z-index: 200;
+      }
+      nav.sidebar.open { left: 0; }
+      .sidebar-backdrop {
+        position: fixed; top: 56px; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.7); display: none; z-index: 150;
+      }
+      .sidebar-backdrop.active { display: block; }
+      main.content { padding: 0 18px 60px; width: 100%; }
+      .hero-grid { grid-template-columns: 1fr; gap: 20px; }
+      .hero-side { border-left: none; border-top: 1px solid var(--line); padding: 12px 0 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scrollProgress"></div>
+  <header class="site-topbar">
+    <div class="topbar-left">
+      <a href="#" class="brand-mark">
+        <span class="brand-dot"></span>
+        <span data-i18n="brand_title">DSA &amp; C++ STL</span>
+      </a>
+      <ul class="topbar-links">
+        <li><a href="#dsa-core-philosophy" data-i18n="nav_philosophy">Nəzəriyyə</a></li>
+        <li><a href="#pseudocode-guide" data-i18n="nav_pseudo_rules">Psevdokod</a></li>
+        <li><a href="#complexity-reference" data-i18n="nav_complexity">Big-O</a></li>
+        <li><a href="#searching-algorithms" data-i18n="nav_searching">Axtarış</a></li>
+        <li><a href="#sorting-algorithms" data-i18n="nav_sorting">Çeşidləmə</a></li>
+        <li><a href="#data-structures" data-i18n="nav_ds_section">Strukturlar</a></li>
+        <li><a href="#stl-algorithms-deep-dive" data-i18n="nav_stl_deep_dive">STL Alqoritmləri</a></li>
+        <li><a href="#decision-guide" data-i18n="nav_decision">Qərar Matrisi</a></li>
+        <li><a href="#icpc-master-roadmap" class="icpc-nav-btn" data-i18n="nav_icpc_special">🏆 ICPC Bölməsi</a></li>
+      </ul>
+    </div>
+    <div class="topbar-actions">
+      <button class="nav-search-btn" id="openSearchBtn" aria-label="Axtarış">
+        🔍 <span data-i18n="nav_search">Axtar...</span>
+        <span class="kbd-shortcut">Ctrl+K</span>
+      </button>
+      <button class="lang-btn" id="langToggle" aria-label="Toggle language">
+        🌐 <span id="langLabel">AZ / EN</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="floating-hub" aria-label="Universal Navigation Hub">
+    <button class="hub-btn primary" id="hubIndexBtn">📑 <span data-i18n="hub_index">Bölmələr</span></button>
+    <div class="hub-divider"></div>
+    <a href="#icpc-master-roadmap" class="hub-btn" style="color:var(--gold);">🏆 ICPC</a>
+    <div class="hub-divider"></div>
+    <button class="hub-btn" id="hubSearchBtn">🔍 <span data-i18n="hub_search">Axtar</span></button>
+    <div class="hub-divider"></div>
+    <a href="#" class="hub-btn" id="scrollTopBtn" title="Yuxarı qayıt">▲ <span data-i18n="hub_top">Yuxarı</span></a>
+  </aside>
+
+  <div class="quick-modal-backdrop" id="searchModal">
+    <div class="quick-modal">
+      <div class="modal-search-box">
+        <span>🔍</span>
+        <input type="text" id="modalSearchInput" placeholder="Bölmə, alqoritm və ya struktur axtarın..." autocomplete="off">
+        <span class="kbd-shortcut">ESC</span>
+      </div>
+      <ul class="modal-links-list" id="modalLinksList">
+        <li><a href="#pseudocode-guide"><span data-i18n="search_1">1. Psevdokod</span> <span class="modal-tag">Logic</span></a></li>
+        <li><a href="#complexity-reference"><span data-i18n="search_7">2. Big-O</span> <span class="modal-tag">Analysis</span></a></li>
+        <li><a href="#linear-search"><span data-i18n="search_linear">3. Linear Search</span> <span class="modal-tag">O(n)</span></a></li>
+        <li><a href="#binary-search"><span data-i18n="search_5">4. Binary Search</span> <span class="modal-tag">O(log n)</span></a></li>
+        <li><a href="#bubble-sort"><span data-i18n="search_3">5. Bubble Sort</span> <span class="modal-tag">O(n²)</span></a></li>
+        <li><a href="#selection-insertion"><span data-i18n="search_4">6. Selection &amp; Insertion</span> <span class="modal-tag">Sort</span></a></li>
+        <li><a href="#c-vector"><span data-i18n="search_8">7. std::vector</span> <span class="modal-tag">Sequence</span></a></li>
+        <li><a href="#c-list"><span data-i18n="search_9">8. list &amp; deque</span> <span class="modal-tag">Nodes</span></a></li>
+        <li><a href="#container-adaptors"><span data-i18n="search_10">9. Stack, Queue, PQ</span> <span class="modal-tag">Adaptors</span></a></li>
+        <li><a href="#associative-containers"><span data-i18n="search_11">10. Map, Set, Hash</span> <span class="modal-tag">Associative</span></a></li>
+        <li><a href="#stl-algorithms-deep-dive"><span data-i18n="search_6">11. STL Algorithms</span> <span class="modal-tag">STL</span></a></li>
+        <li><a href="#decision-guide"><span data-i18n="search_13">12. Decision Matrix</span> <span class="modal-tag">Summary</span></a></li>
+        <li><a href="#icpc-p0-template"><span>13. ICPC: Fast I/O &amp; Anti-Hash</span> <span class="modal-tag">ICPC P0</span></a></li>
+        <li><a href="#icpc-p1-prefix"><span>14. ICPC: 2D Prefix Sums</span> <span class="modal-tag">ICPC P1</span></a></li>
+        <li><a href="#icpc-p1-twopointers"><span>15. ICPC: Sliding Window</span> <span class="modal-tag">ICPC P1</span></a></li>
+        <li><a href="#icpc-p1-bsearch-ans"><span>16. ICPC: Monotonic Binary Search</span> <span class="modal-tag">ICPC P1</span></a></li>
+        <li><a href="#icpc-p1-math"><span>17. ICPC: Modulo Pow &amp; Fermat</span> <span class="modal-tag">ICPC P1</span></a></li>
+        <li><a href="#icpc-p1-dsu"><span>18. ICPC: Disjoint Set Union</span> <span class="modal-tag">ICPC P1</span></a></li>
+        <li><a href="#icpc-p2-dp"><span>19. ICPC: 1D Knapsack &amp; LIS</span> <span class="modal-tag">ICPC P2</span></a></li>
+        <li><a href="#icpc-p2-graphs"><span>20. ICPC: Dijkstra &amp; Kruskal</span> <span class="modal-tag">ICPC P2</span></a></li>
+        <li><a href="#icpc-p2-range"><span>21. ICPC: Segment Tree</span> <span class="modal-tag">ICPC P2</span></a></li>
+        <li><a href="#icpc-p3-rules"><span>22. ICPC: Scoreboard &amp; Penalty Rules</span> <span class="modal-tag">ICPC P3</span></a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="workspace">
+    <div class="window-chrome">
+      <div class="window-dots"><i></i><i></i><i></i></div>
+      <div class="window-tab"><span class="tab-icon">DSA</span> dsa_and_cpp_stl_guide.cpp</div>
+      <div class="window-actions">● ○</div>
+    </div>
+    <div class="workspace-body">
+      <nav class="sidebar" id="mainSidebar">
+        <h2 data-i18n="nav_dsa_foundations">I. Əsaslar &amp; Psevdokod</h2>
+        <ul>
+          <li><a href="#dsa-core-philosophy" data-i18n="nav_philosophy">Nəzəriyyə vs C++ STL</a></li>
+          <li><a href="#pseudocode-guide" data-i18n="nav_pseudo_rules">Psevdokod Qaydaları</a></li>
+          <li><a href="#pseudo-examples" data-i18n="nav_pseudo_examples">Məsələ → Kod</a></li>
+          <li><a href="#pseudo-best-practices" data-i18n="nav_pseudo_tips">Qızıl Qaydalar</a></li>
+        </ul>
+        <h2 data-i18n="nav_complexity_section">II. Mürəkkəblik Analizi</h2>
+        <ul>
+          <li><a href="#complexity-reference" data-i18n="nav_complexity">Big-O Cədvəli</a></li>
+        </ul>
+        <h2 data-i18n="nav_searching_section">III. Axtarış Alqoritmləri</h2>
+        <ul>
+          <li><a href="#linear-search" style="padding-left:1rem;" data-i18n="nav_lsearch">Linear Search</a></li>
+          <li><a href="#binary-search" style="padding-left:1rem;" data-i18n="nav_bsearch">Binary Search</a></li>
+        </ul>
+        <h2 data-i18n="nav_sorting_section">IV. Çeşidləmə Alqoritmləri</h2>
+        <ul>
+          <li><a href="#bubble-sort" style="padding-left:1rem;" data-i18n="nav_bsort">Bubble Sort</a></li>
+          <li><a href="#selection-insertion" style="padding-left:1rem;" data-i18n="nav_se_in">Selection &amp; Insertion</a></li>
+        </ul>
+        <h2 data-i18n="nav_ds_section">V. Məlumat Strukturları</h2>
+        <ul>
+          <li><a href="#data-structures" data-i18n="nav_ds_overview">Strukturların Xəritəsi</a></li>
+          <li><a href="#c-vector" style="padding-left:1rem;" data-i18n="nav_vector">vector</a></li>
+          <li><a href="#c-list" style="padding-left:1rem;" data-i18n="nav_list">list &amp; deque</a></li>
+          <li><a href="#container-adaptors" style="padding-left:1rem;" data-i18n="nav_adaptors">Stack, Queue, Heap</a></li>
+          <li><a href="#associative-containers" style="padding-left:1rem;" data-i18n="nav_trees">Map, Set, Hash</a></li>
+        </ul>
+        <h2 data-i18n="nav_stl_section">VI. C++ STL Alqoritmləri</h2>
+        <ul>
+          <li><a href="#stl-algorithms-deep-dive" data-i18n="nav_stl_concepts">STL Konseptləri</a></li>
+          <li><a href="#algo-sorting" data-i18n="nav_sort_search">Çeşidləmə &amp; Axtarış</a></li>
+          <li><a href="#algo-modifying" data-i18n="nav_modifying">Modifikasiya</a></li>
+          <li><a href="#decision-guide" data-i18n="nav_decision">Qərar Matrisi</a></li>
+        </ul>
+
+        <!-- YENİ ICPC XÜSUSİ BÖLMƏSİ -->
+        <h2 class="icpc-header" data-i18n="nav_icpc_side_title">🏆 IX. ICPC Yarış Bölməsi</h2>
+        <ul>
+          <li><a href="#icpc-p0-template" class="icpc-link">P0: Fast I/O &amp; Anti-Hash</a></li>
+          <li><a href="#icpc-p0-overflow" class="icpc-link">P0: 64-bit Overflow &amp; Ops</a></li>
+          <li><a href="#icpc-p1-prefix" class="icpc-link">P1: Prefix Sums &amp; 2D Grid</a></li>
+          <li><a href="#icpc-p1-twopointers" class="icpc-link">P1: Two Pointers &amp; Window</a></li>
+          <li><a href="#icpc-p1-bsearch-ans" class="icpc-link">P1: Binary Search on Answer</a></li>
+          <li><a href="#icpc-p1-math" class="icpc-link">P1: Sieve &amp; Modulo Inverse</a></li>
+          <li><a href="#icpc-p1-dsu" class="icpc-link">P1: Disjoint Set Union (DSU)</a></li>
+          <li><a href="#icpc-p2-dp" class="icpc-link">P2: 1D Knapsack &amp; LIS</a></li>
+          <li><a href="#icpc-p2-graphs" class="icpc-link">P2: Dijkstra &amp; Kruskal MST</a></li>
+          <li><a href="#icpc-p2-range" class="icpc-link">P2: Segment Tree</a></li>
+          <li><a href="#icpc-p3-rules" class="icpc-link">P3: Penalty &amp; Scoreboard</a></li>
+          <li><a href="#icpc-p3-complexity" class="icpc-link">P3: N vs Asimptotika</a></li>
+          <li><a href="#icpc-p3-strategy" class="icpc-link">P3: 1 PC Dinamikası &amp; Vərəq</a></li>
+        </ul>
+      </nav>
+
+      <main class="content">
+        <header class="hero">
+          <div class="eyebrow"><span class="eyebrow-line"></span> DATA STRUCTURES, ALGORITHMS &amp; C++ STL</div>
+          <div class="hero-grid">
+            <div>
+              <h1 id="heroTitle">DSA və C++ STL:<br><span>Konsepsiyadan Realizasiyaya</span></h1>
+              <p class="lead" id="heroLead">
+                Tək bir C++ sintaksis bələdçisi deyil; alqoritmik təfəkkürü (psevdokod, asimptotik analiz, xətti və qeyri-xətti məlumat strukturları) öyrənib, onları C++ Standart Kitabxanası (STL) ilə optimallaşdırma platformasıdır[cite: 1].
+              </p>
+            </div>
+            <div class="hero-side">
+              <div class="hero-stat"><strong>01</strong><span data-i18n="stat_dsa">DSA Məntiqi</span></div>
+              <div class="hero-stat"><strong>02</strong><span data-i18n="stat_pseudo">Psevdokod</span></div>
+              <div class="hero-stat"><strong>03</strong><span data-i18n="stat_ds">Strukturlar</span></div>
+              <div class="hero-stat"><strong>04</strong><span data-i18n="stat_stl">C++ STL Gücü</span></div>
+            </div>
+          </div>
+        </header>
+
+        <!-- 1. PHILOSOPHY -->
+        <section id="dsa-core-philosophy">
+          <h2 class="section-title" data-i18n="philo_title">DSA və C++ STL Arasındakı Əlaqə</h2>
+          <div class="callout">
+            <strong data-i18n="philo_callout_title">Əsas Filosofiya:</strong>
+            <span data-i18n="philo_callout_body">
+              DSA (Məlumat Strukturları və Alqoritmlər) problemin həll formuludur: <em>"Bu məsələ üçün massiv, əlaqəli siyahı, yoxsa qırmızı-qara ağac lazımdır?"</em>[cite: 1]. C++ STL isə bu nəzəri strukturların ən yüksək optimizasiya ilə sıfırdan yazılmadan istifadə edilə bilən peşəkar kod təcəssümüdür[cite: 1]. Biri olmadan digərini dərindən anlamaq mümkün deyil[cite: 1].
+            </span>
+          </div>
+          <div class="concept-box">
+            <strong data-i18n="philo_extra_title">Öyrənmə yolu:</strong>
+            <span data-i18n="philo_extra_body"> Əvvəlcə məntiqi (psevdokod) qurun → mürəkkəbliyi qiymətləndirin (Big-O) → sadə axtarış/çeşidləmə alqoritmlərini əl ilə yazın → uyğun məlumat strukturunu seçin → nəhayət STL-in hazır, optimallaşdırılmış versiyasından istifadə edin[cite: 1].</span>
+          </div>
+        </section>
+
+        <!-- 2. PSEUDOCODE -->
+        <section id="pseudocode-guide">
+          <h2 class="section-title" data-i18n="pseudo_title">Psevdokod (Pseudocode) Yazma Bacarığının İnkişafı</h2>
+          <p style="color: var(--ink-soft); margin-bottom: 1.2rem;" data-i18n="pseudo_intro">
+            <strong>Psevdokod</strong> — proqramlaşdırma dilinin sintaksis qaydalarına bağlı qalmadan alqoritmin məntiqini insan dilində aydın və sistemli şəkildə ifadə etməkdir[cite: 1]. Müsahibələrdə və sistem dizaynında ideyanı kodlaşdırmazdan öncə təsdiqləməyin yeganə yoludur[cite: 1].
+          </p>
+          <h3 class="sub-title" data-i18n="pseudo_standards_title">1. Standart Psevdokod Qaydaları və Konvensiyaları</h3>
+          <div class="pseudo-rule-grid">
+            <div class="pseudo-rule-card">
+              <h5 data-i18n="rule_flow_title">1. İdarəetmə Axını (Control Flow)</h5>
+              <p style="font-size: 0.85rem; color: #a0a0a0;" data-i18n="rule_flow_desc">Açar sözləri böyük hərflərlə yazın: <code>IF</code>, <code>THEN</code>, <code>ELSE</code>, <code>WHILE</code>, <code>FOR</code>, <code>REPEAT-UNTIL</code>, <code>RETURN</code>[cite: 1].</p>
+            </div>
+            <div class="pseudo-rule-card">
+              <h5 data-i18n="rule_assign_title">2. Mənimsətmə və Şərtlər</h5>
+              <p style="font-size: 0.85rem; color: #a0a0a0;" data-i18n="rule_assign_desc">Dəyər mənimsətmək üçün <code>&larr;</code> və ya <code>:=</code> istifadə edin (məs: <code>min &larr; A[0]</code>)[cite: 1]. Bərabərlik üçün <code>==</code> və ya <code>equals</code> yazın[cite: 1].</p>
+            </div>
+            <div class="pseudo-rule-card">
+              <h5 data-i18n="rule_indent_title">3. İndentasiya (Abzas)</h5>
+              <p style="font-size: 0.85rem; color: #a0a0a0;" data-i18n="rule_indent_desc">Mötərizələr <code>{}</code> əvəzinə abzaslardan istifadə edərək dövr və şərt bloklarını vizual olaraq fərqləndirin[cite: 1].</p>
+            </div>
+            <div class="pseudo-rule-card">
+              <h5 data-i18n="rule_io_title">4. Giriş / Çıxış (I/O)</h5>
+              <p style="font-size: 0.85rem; color: #a0a0a0;" data-i18n="rule_io_desc">Verilənləri oxumaq və ya nəticəni qaytarmaq üçün <code>INPUT</code>, <code>READ</code>, <code>PRINT</code> və ya <code>OUTPUT</code> fellərini seçin[cite: 1].</p>
+            </div>
+          </div>
+
+          <h3 class="sub-title" id="pseudo-examples" data-i18n="pseudo_steps_title">2. Məsələ → Psevdokod → C++ STL Keçidi</h3>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title" data-i18n="ex_title">Nümunə: Massivdə Ən Böyük Ədədin Tapılması</span>
+              <span class="badge" data-i18n="badge_method">Nəzəriyyədən Koda</span>
+            </div>
+            <p style="color: var(--ink-soft); font-size: 0.9rem; margin-bottom: 0.75rem;">
+              <strong data-i18n="step1_label">Addım 1: İdeyanın sözlə ifadəsi:</strong>
+              <span data-i18n="step1_desc">İlk elementi ən böyük qəbul edirik. Digər bütün elementləri gəzərək, qarşılaşdığımız element əgər indiki maksimumdan böyükdürsə, maksimumu yeniləyirik[cite: 1].</span>
+            </p>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">TXT</span> find_max.pseudo</div></div>
+              <div class="vscode-breadcrumbs">dsa &gt; pseudocode &gt; <span>FindMaximum</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+                <div class="vscode-code-content"><span class="kw">ALGORITHM</span> <span class="fn">FindMaximum</span>(A: array of integers, n: size)
+    <span class="kw">IF</span> n &lt;= 0 <span class="kw">THEN</span>
+        <span class="kw">RETURN</span> -1 <span class="com">// Xəta: massiv boşdur</span>
+    max_val &larr; A[0]
+    <span class="kw">FOR</span> i &larr; 1 <span class="kw">TO</span> n - 1 <span class="kw">DO</span>
+        <span class="kw">IF</span> A[i] &gt; max_val <span class="kw">THEN</span>
+            max_val &larr; A[i]
+    <span class="kw">RETURN</span> max_val
+<span class="kw">END ALGORITHM</span></div>
+              </div>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> find_max.cpp</div></div>
+              <div class="vscode-breadcrumbs">src &gt; dsa &gt; <span>findMax</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+                <div class="vscode-code-content"><span class="com">// Raw C++ Implementation</span>
+<span class="typ">int</span> <span class="fn">findMax</span>(<span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt;&amp; <span class="var">A</span>) {
+    <span class="kw">if</span> (<span class="var">A</span>.<span class="fn">empty</span>()) <span class="kw">return</span> -<span class="num">1</span>;
+    <span class="typ">int</span> <span class="var">max_val</span> = <span class="var">A</span>[<span class="num">0</span>];
+    <span class="kw">for</span> (<span class="typ">size_t</span> <span class="var">i</span> = <span class="num">1</span>; <span class="var">i</span> &lt; <span class="var">A</span>.<span class="fn">size</span>(); ++<span class="var">i</span>) {
+        <span class="kw">if</span> (<span class="var">A</span>[<span class="var">i</span>] &gt; <span class="var">max_val</span>) <span class="var">max_val</span> = <span class="var">A</span>[<span class="var">i</span>];
+    }
+    <span class="kw">return</span> <span class="var">max_val</span>;
+}
+<span class="com">// Equivalent 1-Line STL: *std::max_element(A.begin(), A.end());</span></div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="sub-title" id="pseudo-best-practices" data-i18n="pseudo_best_practices_title">3. Psevdokod Yazarkən Edilən 4 Səhv və Həlli</h3>
+          <div class="card">
+            <ul class="feature-list">
+              <li><strong data-i18n="err1_title">Həddindən artıq dil sintaksisinə bağlanmaq:</strong> <span data-i18n="err1_desc"><code>#include &lt;vector&gt;</code>, <code>std::cout</code> yazmaq düzgün deyil[cite: 1]. Psevdokod istənilən dildə anlaşılan olmalıdır[cite: 1].</span></li>
+              <li><strong data-i18n="err2_title">Çox qeyri-müəyyən yazmaq:</strong> <span data-i18n="err2_desc"><em>"Massivi çeşidlə və cavabı tap"</em> bir alqoritm deyil, istəkdir[cite: 1]. Şərtləri və addımları mütləq göstərin[cite: 1].</span></li>
+              <li><strong data-i18n="err3_title">Sərhəd şərtlərini unutmaq:</strong> <span data-i18n="err3_desc">Giriş massivinin boş olması və ya axtarılan elementin tapılmaması vəziyyətlərini həmişə nəzərə alın[cite: 1].</span></li>
+              <li><strong data-i18n="err4_title">İndeksləmə aydınlığı:</strong> <span data-i18n="err4_desc">Massivin 0-dan və ya 1-dən başladığını alqoritmin başında dəqiqləşdirin[cite: 1].</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 3. COMPLEXITY -->
+        <section id="complexity-reference">
+          <h2 class="section-title" data-i18n="comp_title">Zaman və Yaddaş Mürəkkəbliyi (Big-O)</h2>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title" data-i18n="comp_exp_title">Big-O nədir və niyə vacibdir?</span>
+              <span class="badge" data-i18n="badge_master">Master Summary</span>
+            </div>
+            <p style="color: var(--ink-soft); font-size: 0.92rem; margin-bottom: 12px;" data-i18n="comp_exp_desc">
+              Big-O notasiyası alqoritmin giriş ölçüsü böyüdükcə performansının necə dəyişdiyini göstərir[cite: 1]. O, "ən pis hal" davranışını təsvir edir və sabit amilləri nəzərə almır — yalnız böyümə sürətini[cite: 1].
+            </p>
+            <ul class="feature-list">
+              <li data-i18n="comp_o1"><strong>O(1)</strong> — Sabit vaxt: ölçüdən asılı deyil (məs: massivdən indekslə oxuma)[cite: 1].</li>
+              <li data-i18n="comp_o_log"><strong>O(log n)</strong> — Loqarifmik: hər addımda axtarış sahəsi yarıya düşür (Binary Search)[cite: 1].</li>
+              <li data-i18n="comp_o_n"><strong>O(n)</strong> — Xətti: bütün elementləri bir dəfə gəzir (Linear Search)[cite: 1].</li>
+              <li data-i18n="comp_o_nlog"><strong>O(n log n)</strong> — Effektiv çeşidləmə (std::sort, Merge Sort)[cite: 1].</li>
+              <li data-i18n="comp_o_n2"><strong>O(n²)</strong> — Kvadrat: hər element digər hər elementlə müqayisə olunur (Bubble, Selection)[cite: 1].</li>
+            </ul>
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="comp_th_algo">Alqoritm</th>
+                  <th data-i18n="comp_th_best">Ən Yaxşı Hal</th>
+                  <th data-i18n="comp_th_avg">Orta Hal</th>
+                  <th data-i18n="comp_th_worst">Ən Pis Hal</th>
+                  <th data-i18n="comp_th_space">Əlavə Yaddaş</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Linear Search</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(1)[cite: 1]</td></tr>
+                <tr><td>Binary Search</td><td>O(1)</td><td>O(log n)</td><td>O(log n)</td><td>O(1)[cite: 1]</td></tr>
+                <tr><td>Bubble Sort</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)[cite: 1]</td></tr>
+                <tr><td>Insertion Sort</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)[cite: 1]</td></tr>
+                <tr><td>Selection Sort</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)[cite: 1]</td></tr>
+                <tr><td><code>std::sort</code> (IntroSort)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(log n)[cite: 1]</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. SEARCHING -->
+        <section id="searching-algorithms">
+          <h2 class="section-title" data-i18n="searching_title">Axtarış Alqoritmləri</h2>
+
+          <div class="card" id="linear-search">
+            <div class="card-header">
+              <span class="card-title" data-i18n="lsearch_title">1. Linear Search (Xətti Axtarış)</span>
+              <span class="badge">O(n) Time</span>
+            </div>
+            <p style="color: var(--ink-soft); font-size: 0.92rem;" data-i18n="lsearch_desc">
+              <strong>Məntiq:</strong> Massivi soldan sağa bir-bir gəzir[cite: 1]. Hədəf tapılana və ya sona çatana qədər davam edir[cite: 1]. Çeşidlənməmiş massivlərdə yeganə sadə seçimdir[cite: 1].
+            </p>
+            <div class="use-case-box">
+              <strong data-i18n="usecase_label">İstifadə halları:</strong>
+              <span data-i18n="lsearch_use">Kiçik massivlər, çeşidlənməmiş məlumat, və ya yalnız bir dəfə axtarış lazım olduqda[cite: 1].</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">TXT</span> linear_search.pseudo</div></div>
+              <div class="vscode-breadcrumbs">dsa &gt; algorithms &gt; <span>LinearSearch</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+                <div class="vscode-code-content"><span class="kw">ALGORITHM</span> <span class="fn">LinearSearch</span>(A, n, target)
+    <span class="kw">FOR</span> i &larr; 0 <span class="kw">TO</span> n - 1 <span class="kw">DO</span>
+        <span class="kw">IF</span> A[i] == target <span class="kw">THEN</span>
+            <span class="kw">RETURN</span> i
+    <span class="kw">RETURN</span> -1
+<span class="kw">END ALGORITHM</span></div>
+              </div>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> linear_search.cpp</div></div>
+              <div class="vscode-breadcrumbs">src &gt; algorithms &gt; <span>linearSearch</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+                <div class="vscode-code-content"><span class="typ">int</span> <span class="fn">linearSearch</span>(<span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt;&amp; <span class="var">arr</span>, <span class="typ">int</span> <span class="var">target</span>) {
+    <span class="kw">for</span> (<span class="typ">size_t</span> <span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">arr</span>.<span class="fn">size</span>(); ++<span class="var">i</span>) {
+        <span class="kw">if</span> (<span class="var">arr</span>[<span class="var">i</span>] == <span class="var">target</span>) <span class="kw">return</span> <span class="kw">static_cast</span>&lt;<span class="typ">int</span>&gt;(<span class="var">i</span>);
+    }
+    <span class="kw">return</span> -<span class="num">1</span>;
+}
+<span class="com">// STL: auto it = find(arr.begin(), arr.end(), target);</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="binary-search">
+            <div class="card-header">
+              <span class="card-title" data-i18n="bsearch_title">2. Binary Search (İkili Axtarış)</span>
+              <span class="badge">O(log n) Fast</span>
+            </div>
+            <p style="color: var(--ink-soft); font-size: 0.92rem;" data-i18n="bin_search_desc">
+              <strong>Şərt:</strong> Yalnız <strong>çeşidlənmiş (sorted)</strong> ardıcıllıqlarda işləyir[cite: 1]. Hər addımda massivin ortadakı elementini hədəflə müqayisə edir və axtarış sahəsini yarıya endirir[cite: 1].
+            </p>
+            <div class="use-case-box">
+              <strong data-i18n="usecase_label">İstifadə halları:</strong>
+              <span data-i18n="bsearch_use">Böyük çeşidlənmiş massivlərdə tez axtarış, lower_bound/upper_bound ilə diapazon sorğuları[cite: 1].</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">TXT</span> binary_search.pseudo</div></div>
+              <div class="vscode-breadcrumbs">dsa &gt; algorithms &gt; <span>BinarySearch</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+                <div class="vscode-code-content"><span class="kw">ALGORITHM</span> <span class="fn">BinarySearch</span>(A, target, low, high)
+    <span class="kw">WHILE</span> low &lt;= high <span class="kw">DO</span>
+        mid &larr; low + (high - low) / 2
+        <span class="kw">IF</span> A[mid] == target <span class="kw">THEN</span>
+            <span class="kw">RETURN</span> mid
+        <span class="kw">ELSE IF</span> A[mid] &lt; target <span class="kw">THEN</span>
+            low &larr; mid + 1
+        <span class="kw">ELSE</span>
+            high &larr; mid - 1
+    <span class="kw">RETURN</span> -1
+<span class="kw">END ALGORITHM</span></div>
+              </div>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> binary_search.cpp</div></div>
+              <div class="vscode-breadcrumbs">src &gt; algorithms &gt; <span>binarySearch</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+                <div class="vscode-code-content"><span class="typ">int</span> <span class="fn">binarySearch</span>(<span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt;&amp; <span class="var">arr</span>, <span class="typ">int</span> <span class="var">target</span>) {
+    <span class="typ">int</span> <span class="var">low</span> = <span class="num">0</span>, <span class="var">high</span> = <span class="var">arr</span>.<span class="fn">size</span>() - <span class="num">1</span>;
+    <span class="kw">while</span> (<span class="var">low</span> &lt;= <span class="var">high</span>) {
+        <span class="typ">int</span> <span class="var">mid</span> = <span class="var">low</span> + (<span class="var">high</span> - <span class="var">low</span>) / <span class="num">2</span>;
+        <span class="kw">if</span> (<span class="var">arr</span>[<span class="var">mid</span>] == <span class="var">target</span>) <span class="kw">return</span> <span class="var">mid</span>;
+        <span class="kw">if</span> (<span class="var">arr</span>[<span class="var">mid</span>] &lt; <span class="var">target</span>) <span class="var">low</span> = <span class="var">mid</span> + <span class="num">1</span>;
+        <span class="kw">else</span> <span class="var">high</span> = <span class="var">mid</span> - <span class="num">1</span>;
+    }
+    <span class="kw">return</span> -<span class="num">1</span>;
+}</div>
+              </div>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> binary_search_stl.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; algorithms &gt; <span>bounds</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+                <div class="vscode-code-content"><span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; <span class="var">data</span> = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">20</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>};
+<span class="com">// lower_bound: first element &gt;= 20</span>
+<span class="kw">auto</span> <span class="var">lb</span> = <span class="fn">lower_bound</span>(<span class="var">data</span>.<span class="fn">begin</span>(), <span class="var">data</span>.<span class="fn">end</span>(), <span class="num">20</span>);
+<span class="com">// upper_bound: first element &gt; 20</span>
+<span class="kw">auto</span> <span class="var">ub</span> = <span class="fn">upper_bound</span>(<span class="var">data</span>.<span class="fn">begin</span>(), <span class="var">data</span>.<span class="fn">end</span>(), <span class="num">20</span>);
+<span class="typ">int</span> <span class="var">count_20</span> = <span class="var">ub</span> - <span class="var">lb</span>; <span class="com">// 3</span>
+<span class="typ">bool</span> <span class="var">exists</span> = <span class="fn">binary_search</span>(<span class="var">data</span>.<span class="fn">begin</span>(), <span class="var">data</span>.<span class="fn">end</span>(), <span class="num">30</span>);</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. SORTING -->
+        <section id="sorting-algorithms">
+          <h2 class="section-title" data-i18n="sorting_title">Çeşidləmə Alqoritmləri</h2>
+
+          <div class="card" id="bubble-sort">
+            <div class="card-header">
+              <span class="card-title" data-i18n="bsort_title">1. Bubble Sort (Qabarcıqlı Çeşidləmə)</span>
+              <span class="badge">O(n²) Time</span>
+            </div>
+            <p style="color: var(--ink-soft); font-size: 0.92rem;" data-i18n="bubble_desc">
+              <strong>Məntiq:</strong> Qonşu elementlər cüt-cüt müqayisə edilir və əgər soldakı sağdakından böyükdürsə, yerləri dəyişdirilir (swap)[cite: 1]. Hər keçiddə ən böyük element massivin sonuna qabarcıq kimi qalxır[cite: 1].
+            </p>
+            <div class="use-case-box">
+              <strong data-i18n="usecase_label">İstifadə halları:</strong>
+              <span data-i18n="bubble_use">Tədris məqsədi, çox kiçik massivlər, və ya artıq demək olar ki, çeşidlənmiş massivlər (optimallaşdırılmış versiya)[cite: 1].</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">TXT</span> bubble_sort.pseudo</div></div>
+              <div class="vscode-breadcrumbs">dsa &gt; algorithms &gt; <span>BubbleSort</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+                <div class="vscode-code-content"><span class="kw">ALGORITHM</span> <span class="fn">BubbleSort</span>(A, n)
+    <span class="kw">FOR</span> i &larr; 0 <span class="kw">TO</span> n - 2 <span class="kw">DO</span>
+        swapped &larr; <span class="kw">false</span>
+        <span class="kw">FOR</span> j &larr; 0 <span class="kw">TO</span> n - i - 2 <span class="kw">DO</span>
+            <span class="kw">IF</span> A[j] &gt; A[j + 1] <span class="kw">THEN</span>
+                <span class="fn">SWAP</span>(A[j], A[j + 1])
+                swapped &larr; <span class="kw">true</span>
+        <span class="kw">IF</span> swapped == <span class="kw">false</span> <span class="kw">THEN</span> <span class="kw">BREAK</span>
+<span class="kw">END ALGORITHM</span></div>
+              </div>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> bubble_sort.cpp</div></div>
+              <div class="vscode-breadcrumbs">src &gt; algorithms &gt; <span>bubbleSort</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+                <div class="vscode-code-content"><span class="kw">void</span> <span class="fn">bubbleSort</span>(<span class="typ">vector</span>&lt;<span class="typ">int</span>&gt;&amp; <span class="var">arr</span>) {
+    <span class="typ">int</span> <span class="var">n</span> = <span class="var">arr</span>.<span class="fn">size</span>();
+    <span class="kw">for</span> (<span class="typ">int</span> <span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span> - <span class="num">1</span>; ++<span class="var">i</span>) {
+        <span class="typ">bool</span> <span class="var">swapped</span> = <span class="kw">false</span>;
+        <span class="kw">for</span> (<span class="typ">int</span> <span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; <span class="var">n</span> - <span class="var">i</span> - <span class="num">1</span>; ++<span class="var">j</span>) {
+            <span class="kw">if</span> (<span class="var">arr</span>[<span class="var">j</span>] &gt; <span class="var">arr</span>[<span class="var">j</span> + <span class="num">1</span>]) {
+                <span class="fn">swap</span>(<span class="var">arr</span>[<span class="var">j</span>], <span class="var">arr</span>[<span class="var">j</span> + <span class="num">1</span>]);
+                <span class="var">swapped</span> = <span class="kw">true</span>;
+            }
+        }
+        <span class="kw">if</span> (!<span class="var">swapped</span>) <span class="kw">break</span>;
+    }
+}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="selection-insertion">
+            <div class="card-header">
+              <span class="card-title" data-i18n="se_in_title">2. Selection &amp; Insertion Sort</span>
+              <span class="badge" data-i18n="badge_fund">Fundamental Sorts</span>
+            </div>
+            <p style="color: var(--ink-soft); font-size: 0.92rem;" data-i18n="select_insert_desc">
+              <strong>Selection Sort:</strong> Hər addımda massivin çeşidlənməmiş hissəsindən ən kiçik elementi tapır və başa qoyur[cite: 1]. Yaddaşa ən az yazma (swap) edən alqoritmdir[cite: 1].<br>
+              <strong>Insertion Sort:</strong> Hər elementi özündən əvvəlki çeşidlənmiş hissədə uyğun yerə daxil edir[cite: 1]. Kiçik və ya qismən çeşidlənmiş massivlərdə çox sürətlidir[cite: 1].
+            </p>
+            <div class="use-case-box">
+              <strong data-i18n="usecase_label">İstifadə halları:</strong>
+              <span data-i18n="se_in_use">Selection: yazma əməliyyatı bahalı olduqda[cite: 1]. Insertion: online çeşidləmə, demək olar ki, çeşidlənmiş məlumat, və ya n &lt; 50 olduqda[cite: 1].</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> selection_sort.cpp</div></div>
+              <div class="vscode-breadcrumbs">src &gt; algorithms &gt; <span>selectionSort</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+                <div class="vscode-code-content"><span class="kw">void</span> <span class="fn">selectionSort</span>(<span class="typ">vector</span>&lt;<span class="typ">int</span>&gt;&amp; <span class="var">arr</span>) {
+    <span class="typ">int</span> <span class="var">n</span> = <span class="var">arr</span>.<span class="fn">size</span>();
+    <span class="kw">for</span> (<span class="typ">int</span> <span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span> - <span class="num">1</span>; ++<span class="var">i</span>) {
+        <span class="typ">int</span> <span class="var">minIdx</span> = <span class="var">i</span>;
+        <span class="kw">for</span> (<span class="typ">int</span> <span class="var">j</span> = <span class="var">i</span> + <span class="num">1</span>; <span class="var">j</span> &lt; <span class="var">n</span>; ++<span class="var">j</span>)
+            <span class="kw">if</span> (<span class="var">arr</span>[<span class="var">j</span>] &lt; <span class="var">arr</span>[<span class="var">minIdx</span>]) <span class="var">minIdx</span> = <span class="var">j</span>;
+        <span class="fn">swap</span>(<span class="var">arr</span>[<span class="var">i</span>], <span class="var">arr</span>[<span class="var">minIdx</span>]);
+    }
+}</div>
+              </div>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> insertion_sort.cpp</div></div>
+              <div class="vscode-breadcrumbs">src &gt; algorithms &gt; <span>insertionSort</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+                <div class="vscode-code-content"><span class="kw">void</span> <span class="fn">insertionSort</span>(<span class="typ">vector</span>&lt;<span class="typ">int</span>&gt;&amp; <span class="var">arr</span>) {
+    <span class="kw">for</span> (<span class="typ">size_t</span> <span class="var">i</span> = <span class="num">1</span>; <span class="var">i</span> &lt; <span class="var">arr</span>.<span class="fn">size</span>(); ++<span class="var">i</span>) {
+        <span class="typ">int</span> <span class="var">key</span> = <span class="var">arr</span>[<span class="var">i</span>];
+        <span class="typ">int</span> <span class="var">j</span> = <span class="kw">static_cast</span>&lt;<span class="typ">int</span>&gt;(<span class="var">i</span>) - <span class="num">1</span>;
+        <span class="kw">while</span> (<span class="var">j</span> &gt;= <span class="num">0</span> &amp;&amp; <span class="var">arr</span>[<span class="var">j</span>] &gt; <span class="var">key</span>) {
+            <span class="var">arr</span>[<span class="var">j</span> + <span class="num">1</span>] = <span class="var">arr</span>[<span class="var">j</span>];
+            --<span class="var">j</span>;
+        }
+        <span class="var">arr</span>[<span class="var">j</span> + <span class="num">1</span>] = <span class="var">key</span>;
+    }
+}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. DATA STRUCTURES -->
+        <section id="data-structures">
+          <h2 class="section-title" data-i18n="ds_title">Məlumat Strukturları və C++ STL Qarşılığı</h2>
+          <p style="color: var(--ink-soft); margin-bottom: 1rem;" data-i18n="ds_intro">
+            Hər bir STL konteyneri kompüter elmlərindəki xüsusi bir məlumat strukturunun birbaşa realizasiyasıdır[cite: 1].
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_structure">DSA Nəzəri Quruluşu</th>
+                <th data-i18n="th_memory">C++ STL Realizasiyası</th>
+                <th data-i18n="th_strengths">Əsas Güclü Tərəfi</th>
+                <th data-i18n="th_complexity">Əsas Mürəkkəblik</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td data-i18n="ds_t1">Dinamik Bitişik Massiv</td><td><code>std::vector</code></td><td data-i18n="ds_s1">Sürətli indeksləşmə, cache-friendly</td><td data-i18n="ds_c1">Access O(1), append amort. O(1)[cite: 1]</td></tr>
+              <tr><td data-i18n="ds_t2">İkiistiqamətli Əlaqəli Siyahı</td><td><code>std::list</code></td><td data-i18n="ds_s2">İteratorla O(1) araya daxil etmə</td><td data-i18n="ds_c2">Axtarış O(n), silmə/əlavə O(1)[cite: 1]</td></tr>
+              <tr><td data-i18n="ds_t3">Seqmentli Dinamik Bufer</td><td><code>std::deque</code></td><td data-i18n="ds_s3">Həm başdan, həm sondan sürətli əlavə</td><td data-i18n="ds_c3">Giriş O(1), hər iki uc O(1)[cite: 1]</td></tr>
+              <tr><td data-i18n="ds_t4">LIFO (Last In First Out)</td><td><code>std::stack</code></td><td data-i18n="ds_s4">Geri alma (Undo) və rekursiya simulyasiyası</td><td data-i18n="ds_c4">push/pop/top O(1)[cite: 1]</td></tr>
+              <tr><td data-i18n="ds_t5">FIFO (First In First Out)</td><td><code>std::queue</code></td><td data-i18n="ds_s5">Növbə prosesi, BFS qraf axtarışı</td><td data-i18n="ds_c5">push/pop/front O(1)[cite: 1]</td></tr>
+              <tr><td data-i18n="ds_t6">Max/Min Heap (Piramida)</td><td><code>std::priority_queue</code></td><td data-i18n="ds_s6">Daim ən böyük/kiçik elementi vermək</td><td data-i18n="ds_c6">top O(1), push/pop O(log n)[cite: 1]</td></tr>
+              <tr><td data-i18n="ds_t7">Balanslaşdırılmış Ağac (Red-Black)</td><td><code>std::set</code> / <code>std::map</code></td><td data-i18n="ds_s7">Həmişə çeşidlənmiş unikal açarlar</td><td data-i18n="ds_c7">Axtarış/əlavə O(log n)[cite: 1]</td></tr>
+              <tr><td data-i18n="ds_t8">Həş-Cədvəl (Hash Table)</td><td><code>std::unordered_map</code></td><td data-i18n="ds_s8">Ən sürətli açar-dəyər axtarışı</td><td data-i18n="ds_c8">Orta O(1), ən pis O(n)[cite: 1]</td></tr>
+            </tbody>
+          </table>
+
+          <div class="card" id="c-vector">
+            <div class="card-header">
+              <span class="card-title" data-i18n="c_vec_title">1. Dinamik Massiv → std::vector</span>
+              <span class="badge">DSA Contiguous Memory</span>
+            </div>
+            <ul class="feature-list">
+              <li data-i18n="vec_f1">Yaddaşda ardıcıl (contiguous) saxlanılır, CPU cache xətlərindən maksimal istifadə edir[cite: 1].</li>
+              <li data-i18n="vec_f2">İndekslə təsadüfi müraciət: O(1)[cite: 1].</li>
+              <li data-i18n="vec_f3">Sona əlavə etmək (<code>push_back</code>): Amortizasiyalı O(1)[cite: 1].</li>
+              <li data-i18n="vec_f4">Ortaya əlavə və ya silmə: O(n) elementlərin sürüşdürülməsi tələb olunur[cite: 1].</li>
+            </ul>
+            <div class="use-case-box">
+              <strong data-i18n="usecase_label">İstifadə halları:</strong>
+              <span data-i18n="vec_use">Default konteyner; massiv lazım olan demək olar ki, bütün hallarda ilk seçim[cite: 1].</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> vector_basics.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; containers &gt; <span>vector_usage</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+                <div class="vscode-code-content"><span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; <span class="var">v</span> = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>};
+<span class="var">v</span>.<span class="fn">push_back</span>(<span class="num">4</span>);         <span class="com">// Sona əlavə O(1) amort.</span>
+<span class="typ">int</span> <span class="var">second</span> = <span class="var">v</span>[<span class="num">1</span>];      <span class="com">// O(1) indeks</span>
+<span class="var">v</span>.<span class="fn">pop_back</span>();           <span class="com">// Son elementi sil</span>
+<span class="var">v</span>.<span class="fn">reserve</span>(<span class="num">100</span>);         <span class="com">// Yenidən ayırmanı azaldır</span>
+<span class="var">v</span>.<span class="fn">resize</span>(<span class="num">10</span>, <span class="num">0</span>);       <span class="com">// Ölçünü dəyiş, yeni yerləri 0 et</span></div>
+              </div>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> vector_iterators.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; containers &gt; <span>vector_iter</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+                <div class="vscode-code-content"><span class="com">// İteratorlarla gəzmək və silmək</span>
+<span class="kw">for</span> (<span class="kw">auto</span> <span class="var">it</span> = <span class="var">v</span>.<span class="fn">begin</span>(); <span class="var">it</span> != <span class="var">v</span>.<span class="fn">end</span>(); ) {
+    <span class="kw">if</span> (*<span class="var">it</span> % <span class="num">2</span> == <span class="num">0</span>) <span class="var">it</span> = <span class="var">v</span>.<span class="fn">erase</span>(<span class="var">it</span>);
+    <span class="kw">else</span> ++<span class="var">it</span>;
+}
+<span class="com">// Daha yaxşı: erase-remove idiom</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="c-list">
+            <div class="card-header">
+              <span class="card-title" data-i18n="c_list_title">2. Əlaqəli Siyahılar → std::list &amp; std::deque</span>
+              <span class="badge">Nodes &amp; Chunks</span>
+            </div>
+            <ul class="feature-list">
+              <li><strong data-i18n="list_f1_t">std::list:</strong> <span data-i18n="list_f1_d">Qovşaqlar (nodes) vasitəsilə qurulan ikiqat əlaqəli siyahı[cite: 1]. İndekslə oxumaq yoxdur, amma mövqe bilindikdə araya daxil etmək O(1)-dir[cite: 1].</span></li>
+              <li><strong data-i18n="deque_f1_t">std::deque:</strong> <span data-i18n="deque_f1_d">Bloklara bölünmüş bufer[cite: 1]. Həm əvvəldən, həm də sondan sürətli O(1) əməliyyat aparmağa imkan verir[cite: 1].</span></li>
+            </ul>
+            <div class="use-case-box">
+              <strong data-i18n="usecase_label">İstifadə halları:</strong>
+              <span data-i18n="list_use">list: tez-tez araya daxil etmə/silmə[cite: 1]. deque: hər iki ucda əməliyyat (məsələn, sürüşən pəncərə)[cite: 1].</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> list_deque.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; containers &gt; <span>list_deque</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+                <div class="vscode-code-content"><span class="typ">list</span>&lt;<span class="typ">int</span>&gt; <span class="var">lst</span> = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>};
+<span class="kw">auto</span> <span class="var">it</span> = <span class="var">lst</span>.<span class="fn">begin</span>();
+++<span class="var">it</span>;
+<span class="var">lst</span>.<span class="fn">insert</span>(<span class="var">it</span>, <span class="num">99</span>);     <span class="com">// 1, 99, 2, 3 — O(1)</span>
+
+<span class="typ">deque</span>&lt;<span class="typ">int</span>&gt; <span class="var">dq</span>;
+<span class="var">dq</span>.<span class="fn">push_front</span>(<span class="num">10</span>);      <span class="com">// Başdan əlavə O(1)</span>
+<span class="var">dq</span>.<span class="fn">push_back</span>(<span class="num">20</span>);       <span class="com">// Sondan əlavə O(1)</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="container-adaptors">
+            <div class="card-header">
+              <span class="card-title" data-i18n="c_adapt_title">3. DSA Adaptorları: stack, queue, priority_queue</span>
+              <span class="badge">Abstract Data Types</span>
+            </div>
+            <p style="color: var(--ink-soft); font-size: 0.9rem;" data-i18n="c_adapt_desc">
+              Adaptorlar mövcud ardıcıl strukturların üzərində məhdudlaşdırılmış xüsusi qaydalar (LIFO, FIFO, Heap) tətbiq edir[cite: 1].
+            </p>
+            <div class="use-case-box">
+              <strong data-i18n="usecase_label">İstifadə halları:</strong>
+              <span data-i18n="adapt_use">stack: undo, DFS, mötərizə yoxlaması[cite: 1]. queue: BFS, task növbəsi[cite: 1]. priority_queue: Dijkstra, Top-K, event scheduling[cite: 1].</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> adaptors.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; adaptors &gt; <span>stack_queue_pq</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span></div>
+                <div class="vscode-code-content"><span class="typ">stack</span>&lt;<span class="typ">int</span>&gt; <span class="var">st</span>;
+<span class="var">st</span>.<span class="fn">push</span>(<span class="num">1</span>); <span class="var">st</span>.<span class="fn">push</span>(<span class="num">2</span>);
+<span class="typ">int</span> <span class="var">top</span> = <span class="var">st</span>.<span class="fn">top</span>(); <span class="var">st</span>.<span class="fn">pop</span>();   <span class="com">// LIFO</span>
+
+<span class="typ">queue</span>&lt;<span class="typ">int</span>&gt; <span class="var">q</span>;
+<span class="var">q</span>.<span class="fn">push</span>(<span class="num">1</span>); <span class="var">q</span>.<span class="fn">push</span>(<span class="num">2</span>);
+<span class="typ">int</span> <span class="var">front</span> = <span class="var">q</span>.<span class="fn">front</span>(); <span class="var">q</span>.<span class="fn">pop</span>(); <span class="com">// FIFO</span>
+
+<span class="typ">priority_queue</span>&lt;<span class="typ">int</span>&gt; <span class="var">pq</span>;          <span class="com">// Max-heap by default</span>
+<span class="var">pq</span>.<span class="fn">push</span>(<span class="num">3</span>); <span class="var">pq</span>.<span class="fn">push</span>(<span class="num">1</span>); <span class="var">pq</span>.<span class="fn">push</span>(<span class="num">4</span>);
+<span class="typ">int</span> <span class="var">maxVal</span> = <span class="var">pq</span>.<span class="fn">top</span>();         <span class="com">// 4</span></div>
+              </div>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> min_heap.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; adaptors &gt; <span>min_heap</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span></div>
+                <div class="vscode-code-content"><span class="com">// Min-heap: greater&lt;int&gt; comparator</span>
+<span class="typ">priority_queue</span>&lt;<span class="typ">int</span>, <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt;, <span class="typ">greater</span>&lt;<span class="typ">int</span>&gt;&gt; <span class="var">minHeap</span>;
+<span class="var">minHeap</span>.<span class="fn">push</span>(<span class="num">5</span>); <span class="var">minHeap</span>.<span class="fn">push</span>(<span class="num">1</span>); <span class="com">// top() == 1</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="associative-containers">
+            <div class="card-header">
+              <span class="card-title" data-i18n="c_assoc_title">4. Ağaclar və Həş-Cədvəllər: std::map &amp; std::unordered_map</span>
+              <span class="badge">Search Trees vs Hash Maps</span>
+            </div>
+            <div class="use-case-box">
+              <strong data-i18n="usecase_label">İstifadə halları:</strong>
+              <span data-i18n="assoc_use">map/set: çeşidlənmiş açarlar, diapazon sorğuları[cite: 1]. unordered_map: maksimum axtarış sürəti, sıra önəmsizdirsə[cite: 1].</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> map_and_hash.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; associative &gt; <span>map_and_hash</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+                <div class="vscode-code-content"><span class="com">// Red-Black Tree: sorted unique keys, O(log n)</span>
+<span class="typ">map</span>&lt;<span class="typ">string</span>, <span class="typ">int</span>&gt; <span class="var">treeMap</span>;
+<span class="var">treeMap</span>[<span class="str">"Karabakh"</span>] = <span class="num">2020</span>;
+<span class="var">treeMap</span>.<span class="fn">insert</span>({<span class="str">"Shusha"</span>, <span class="num">1752</span>});
+
+<span class="com">// Hash Table: average O(1), no order</span>
+<span class="typ">unordered_map</span>&lt;<span class="typ">string</span>, <span class="typ">int</span>&gt; <span class="var">hashMap</span>;
+<span class="var">hashMap</span>[<span class="str">"Baku"</span>] = <span class="num">1111</span>;</div>
+              </div>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> set_usage.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; associative &gt; <span>set</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+                <div class="vscode-code-content"><span class="typ">set</span>&lt;<span class="typ">int</span>&gt; <span class="var">s</span> = {<span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">5</span>}; <span class="com">// {1,3,4,5}</span>
+<span class="var">s</span>.<span class="fn">insert</span>(<span class="num">2</span>);
+<span class="kw">if</span> (<span class="var">s</span>.<span class="fn">count</span>(<span class="num">4</span>)) { <span class="com">/* exists */</span> }
+<span class="kw">auto</span> <span class="var">it</span> = <span class="var">s</span>.<span class="fn">lower_bound</span>(<span class="num">3</span>);  <span class="com">// first &gt;= 3</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. STL ALGORITHMS -->
+        <section id="stl-algorithms-deep-dive">
+          <h2 class="section-title" data-i18n="stl_concepts_card_title">STL Alqoritmlərinin Daxili Məntiqi</h2>
+          <div class="card">
+            <p style="color: var(--ink-soft); font-size: 0.92rem; margin-bottom: 12px;" data-i18n="stl_concepts_desc">
+              STL alqoritmləri konteynerlərdən tamamilə təcrid olunmuş şəkildə işləyir[cite: 1]. Onlar məlumatı birbaşa konteynerdən deyil, <strong>İteratorlar</strong> vasitəsilə <code>[begin, end)</code> yarım-açıq intervalı şəklində qəbul edirlər[cite: 1].
+            </p>
+            <ul class="feature-list">
+              <li>
+                <strong data-i18n="stl_concept_1_title">1. std::sort → Introsort Hibrid Alqoritmi:</strong>
+                <span data-i18n="stl_concept_1_desc">std::sort tək bir alqoritm deyil[cite: 1]. O, Quick Sort ilə başlayır, rekursiya dərinliyi 2*log(n) həddini aşdıqda Heap Sort-a keçir, alt-massivlər 16 elementdən kiçik olduqda isə Insertion Sort-a keçir[cite: 1].</span>
+              </li>
+              <li>
+                <strong data-i18n="stl_concept_2_title">2. İkili Axtarışın 4 Forması:</strong>
+                <span data-i18n="stl_concept_2_desc"><code>binary_search</code> yalnız mövcudluğu bildirir[cite: 1]. <code>lower_bound</code> ≥, <code>upper_bound</code> &gt;, <code>equal_range</code> isə təkrarlananların intervalını qaytarır[cite: 1].</span>
+              </li>
+              <li>
+                <strong data-i18n="stl_concept_3_title">3. Erase-Remove İdiomu:</strong>
+                <span data-i18n="stl_concept_3_desc"><code>std::remove</code> ölçünü kiçiltmir[cite: 1]. Saxlanılacaq elementləri irəli sürüşdürür; fiziki silinmə üçün <code>v.erase()</code> lazımdır[cite: 1].</span>
+              </li>
+              <li>
+                <strong data-i18n="stl_concept_4_title">4. Strict Weak Ordering:</strong>
+                <span data-i18n="stl_concept_4_desc">Müqayisə funksiyaları yalnız <code>a &lt; b</code> prinsipinə tabe olmalıdır[cite: 1]. <code>a &lt;= b</code> yazmaq undefined behavior yaradır[cite: 1].</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card" id="algo-sorting">
+            <div class="card-header">
+              <span class="card-title" data-i18n="stl_lib_title">&lt;algorithm&gt; Kitabxanasının İstifadəsi</span>
+              <span class="badge">Standard Library</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> stl_sort_search.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; algorithms &gt; <span>sort_and_search</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+                <div class="vscode-code-content"><span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; <span class="var">v</span> = {<span class="num">40</span>, <span class="num">10</span>, <span class="num">30</span>, <span class="num">20</span>};
+<span class="fn">sort</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>());              <span class="com">// O(n log n)</span>
+<span class="typ">bool</span> <span class="var">found</span> = <span class="fn">binary_search</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>(), <span class="num">30</span>);
+<span class="kw">auto</span> <span class="var">it</span> = <span class="fn">lower_bound</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>(), <span class="num">25</span>);
+<span class="fn">stable_sort</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>());       <span class="com">// stabil çeşidləmə</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="algo-modifying">
+            <div class="card-header">
+              <span class="card-title" data-i18n="erase_rem_title">Erase-Remove İdiomu və digər modifikasiyalar</span>
+              <span class="badge">Canonical Pattern</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> erase_remove.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; algorithms &gt; <span>erase_remove</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+                <div class="vscode-code-content"><span class="com">// Bütün 3-ləri sil</span>
+<span class="var">v</span>.<span class="fn">erase</span>(<span class="fn">remove</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>(), <span class="num">3</span>), <span class="var">v</span>.<span class="fn">end</span>());
+
+<span class="com">// Unikal elementləri saxla (əvvəl sort et)</span>
+<span class="var">v</span>.<span class="fn">erase</span>(<span class="fn">unique</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>()), <span class="var">v</span>.<span class="fn">end</span>());</div>
+              </div>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> other_algos.cpp</div></div>
+              <div class="vscode-breadcrumbs">stl &gt; algorithms &gt; <span>misc</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+                <div class="vscode-code-content"><span class="typ">int</span> <span class="var">cnt</span> = <span class="fn">count</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>(), <span class="num">20</span>);
+<span class="kw">auto</span> <span class="var">mx</span> = <span class="fn">max_element</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>());
+<span class="fn">reverse</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>());
+<span class="fn">fill</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>(), <span class="num">0</span>);
+<span class="fn">iota</span>(<span class="var">v</span>.<span class="fn">begin</span>(), <span class="var">v</span>.<span class="fn">end</span>(), <span class="num">1</span>);   <span class="com">// 1,2,3,...</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. DECISION GUIDE -->
+        <section id="decision-guide">
+          <h2 class="section-title" data-i18n="decision_title">DSA → C++ STL Qərar Matrisi</h2>
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_need">Tələb və ya Məsələnin Xüsusiyyəti</th>
+                <th data-i18n="th_recommended">Seçilməli STL Konteyneri</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td data-i18n="dec_1">İndekslə sürətli oxuma, əsasən sona əlavə</td><td><code>std::vector</code>[cite: 1]</td></tr>
+              <tr><td data-i18n="dec_2">Mövqe bilindikdə araya sürətli əlavə/silmə</td><td><code>std::list</code>[cite: 1]</td></tr>
+              <tr><td data-i18n="dec_3">Həm əvvəldən, həm sondan tez-tez əlavə etmək</td><td><code>std::deque</code>[cite: 1]</td></tr>
+              <tr><td data-i18n="dec_4">Təkrarlanmayan və həmişə çeşidlənmiş açarlar</td><td><code>std::set</code>[cite: 1]</td></tr>
+              <tr><td data-i18n="dec_5">Açar-Dəyər cütü və çeşidli nizam</td><td><code>std::map</code>[cite: 1]</td></tr>
+              <tr><td data-i18n="dec_6">Maksimal axtarış sürəti (sıra önəmsizdirsə)</td><td><code>std::unordered_map</code>[cite: 1]</td></tr>
+              <tr><td data-i18n="dec_7">LIFO (Geri alma / Rekursiya simulyasiyası)</td><td><code>std::stack</code>[cite: 1]</td></tr>
+              <tr><td data-i18n="dec_8">FIFO (Növbə sistemi, Qrafda BFS axtarışı)</td><td><code>std::queue</code>[cite: 1]</td></tr>
+              <tr><td data-i18n="dec_9">Daim ən böyük/kiçik elementi çəkmək (Greedy, Dijkstra)</td><td><code>std::priority_queue</code>[cite: 1]</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- =================== IX. ICPC YARIŞ VƏ HAZIRLIQ BÖLMƏSİ =================== -->
+        <!-- ========================================================================= -->
+        <section id="icpc-master-roadmap">
+          <div class="eyebrow" style="color:var(--gold);"><span class="eyebrow-line" style="background:var(--gold);"></span> COMPETITIVE PROGRAMMING SPECIAL DIVISION</div>
+          <h2 class="section-title gold-accent" data-i18n="icpc_main_title">IX. ICPC Yarış Bölməsi &amp; Alqoritmik Hazırlıq Sistemi</h2>
+          <div class="callout amber">
+            <strong data-i18n="icpc_callout_title">ICPC Xüsusi Bölməsi Nədir?</strong>
+            <span data-i18n="icpc_callout_desc">
+              Bu bölmə klassik fundamental DSA-dan fərqli olaraq, birbaşa universitetdaxili seçmə və regional ICPC yarışlarında vaxt, cərimə xalları və mürəkkəblik limitləri altında qələbə qazanmaq üçün tələb olunan xüsusi yarış texnikalarını (Phase 0 – Phase 3) təqdim edir.
+            </span>
+          </div>
+
+          <!-- ICPC PHASE 0 -->
+          <h3 class="sub-title" style="color:var(--gold);">Phase 0: Yarış Mühərriki, Sürət &amp; Təhlükəsizlik</h3>
+
+          <div class="card" id="icpc-p0-template">
+            <div class="card-header">
+              <span class="card-title">1. Yarış Şablonu, Fast I/O &amp; Anti-Hash Mühafizəsi</span>
+              <span class="badge green">Must-Have Boilerplate</span>
+            </div>
+            <p style="color: var(--ink-soft); font-size: 0.92rem;">
+              C++ <code>cin/cout</code> standart halda C-nin <code>stdio</code> buferini boşaldır və böyük girişlərdə <strong>TLE (Time Limit Exceeded)</strong> yaradır. <code>unordered_map</code> isə Codeforces platformasında xüsusi testlərlə O(N²) vaxta çökdürülür. Bu şablon hər iki problemi aradan qaldırır.
+            </p>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> icpc_template.cpp</div></div>
+              <div class="vscode-breadcrumbs">icpc &gt; phase0 &gt; <span>boilerplate.cpp</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span></div>
+                <div class="vscode-code-content"><span class="com">#include &lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> <span class="typ">std</span>;
+<span class="kw">using</span> <span class="typ">ll</span> = <span class="typ">long long</span>;
+
+<span class="kw">struct</span> <span class="typ">custom_hash</span> {
+    <span class="kw">static</span> <span class="typ">uint64_t</span> <span class="fn">splitmix64</span>(<span class="typ">uint64_t</span> <span class="var">x</span>) {
+        <span class="var">x</span> += <span class="num">0x9e3779b97f4a7c15</span>;
+        <span class="var">x</span> = (<span class="var">x</span> ^ (<span class="var">x</span> &gt;&gt; <span class="num">30</span>)) * <span class="num">0xbf58476d1ce4e5b9</span>;
+        <span class="var">x</span> = (<span class="var">x</span> ^ (<span class="var">x</span> &gt;&gt; <span class="num">27</span>)) * <span class="num">0x94d049bb133111eb</span>;
+        <span class="kw">return</span> <span class="var">x</span> ^ (<span class="var">x</span> &gt;&gt; <span class="num">31</span>);
+    }
+    <span class="typ">size_t</span> <span class="kw">operator</span>()(<span class="typ">uint64_t</span> <span class="var">x</span>) <span class="kw">const</span> {
+        <span class="kw">static const</span> <span class="typ">uint64_t</span> <span class="var">FIXED_RANDOM</span> = <span class="typ">chrono</span>::<span class="fn">steady_clock</span>::<span class="fn">now</span>().<span class="fn">time_since_epoch</span>().<span class="fn">count</span>();
+        <span class="kw">return</span> <span class="fn">splitmix64</span>(<span class="var">x</span> + <span class="var">FIXED_RANDOM</span>);
+    }
+};
+
+<span class="typ">int</span> <span class="fn">main</span>() {
+    <span class="typ">ios_base</span>::<span class="fn">sync_with_stdio</span>(<span class="kw">false</span>);
+    <span class="typ">cin</span>.<span class="fn">tie</span>(<span class="kw">nullptr</span>);
+    <span class="typ">unordered_map</span>&lt;<span class="typ">ll</span>, <span class="typ">int</span>, <span class="typ">custom_hash</span>&gt; <span class="var">safe_map</span>;
+    <span class="kw">return</span> <span class="num">0</span>;
+}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="icpc-p0-overflow">
+            <div class="card-header">
+              <span class="card-title">2. 64-bit Overflow &amp; 1 Saniyəlik Əməliyyat Limiti</span>
+              <span class="badge amber">Diagnostic Guard</span>
+            </div>
+            <p style="color: var(--ink-soft); font-size: 0.92rem;">
+              Yarış serverlərində 1 saniyədə təxminən <strong>$10^8$ (100 milyon)</strong> əməliyyat icra olunur. 32-bit <code>int</code> yalnız $2 \times 10^9$-a qədər tutur. İki ədəd vurulduqda və ya toplandıqda daşma baş verərsə nəticə mənfiyə yuvarlanaraq xəbərdarlıqsız <code>Wrong Answer</code> verir. Cəmlər və hasillər üçün daima <code>long long</code> istifadə edin.
+            </p>
+          </div>
+
+          <!-- ICPC PHASE 1 -->
+          <h3 class="sub-title" style="color:var(--gold);">Phase 1: Alətlər, Göstəricilər və Say Nəzəriyyəsi</h3>
+
+          <div class="card" id="icpc-p1-prefix">
+            <div class="card-header">
+              <span class="card-title">3. 2D Alt-şəbəkə Prefix Cəmləri</span>
+              <span class="badge green">O(1) Subgrid Query</span>
+            </div>
+            <p style="color: var(--ink-soft); font-size: 0.92rem;">
+              $(r_1, c_1)$ və $(r_2, c_2)$ düzbucaqlısının cəmini İkiqat Daxil Olma-Xaric Olma prinsipi ilə $O(1)$-də hesablamaq üçün istifadə edilir.
+            </p>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> prefix_2d.cpp</div></div>
+              <div class="vscode-breadcrumbs">icpc &gt; phase1 &gt; <span>prefix_2d.cpp</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span></div>
+                <div class="vscode-code-content"><span class="typ">ll</span> <span class="var">pref</span>[<span class="num">1005</span>][<span class="num">1005</span>];
+<span class="kw">void</span> <span class="fn">build2D</span>(<span class="typ">int</span> <span class="var">n</span>, <span class="typ">int</span> <span class="var">m</span>, <span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">vector</span>&lt;<span class="typ">ll</span>&gt;&gt;&amp; <span class="var">grid</span>) {
+    <span class="kw">for</span> (<span class="typ">int</span> <span class="var">i</span> = <span class="num">1</span>; <span class="var">i</span> &lt;= <span class="var">n</span>; ++<span class="var">i</span>) {
+        <span class="kw">for</span> (<span class="typ">int</span> <span class="var">j</span> = <span class="num">1</span>; <span class="var">j</span> &lt;= <span class="var">m</span>; ++<span class="var">j</span>) {
+            <span class="var">pref</span>[<span class="var">i</span>][<span class="var">j</span>] = <span class="var">grid</span>[<span class="var">i</span> - <span class="num">1</span>][<span class="var">j</span> - <span class="num">1</span>] + <span class="var">pref</span>[<span class="var">i</span> - <span class="num">1</span>][<span class="var">j</span>] + <span class="var">pref</span>[<span class="var">i</span>][<span class="var">j</span> - <span class="num">1</span>] - <span class="var">pref</span>[<span class="var">i</span> - <span class="num">1</span>][<span class="var">j</span> - <span class="num">1</span>];
+        }
+    }
+}
+<span class="typ">ll</span> <span class="fn">query2D</span>(<span class="typ">int</span> <span class="var">r1</span>, <span class="typ">int</span> <span class="var">c1</span>, <span class="typ">int</span> <span class="var">r2</span>, <span class="typ">int</span> <span class="var">c2</span>) {
+    <span class="kw">return</span> <span class="var">pref</span>[<span class="var">r2</span>][<span class="var">c2</span>] - <span class="var">pref</span>[<span class="var">r1</span> - <span class="num">1</span>][<span class="var">c2</span>] - <span class="var">pref</span>[<span class="var">r2</span>][<span class="var">c1</span> - <span class="num">1</span>] + <span class="var">pref</span>[<span class="var">r1</span> - <span class="num">1</span>][<span class="var">c1</span> - <span class="num">1</span>];
+}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="icpc-p1-twopointers">
+            <div class="card-header">
+              <span class="card-title">4. Sürüşən Pəncərə (Sliding Window &amp; Two Pointers)</span>
+              <span class="badge">O(N) Optimization</span>
+            </div>
+            <div class="use-case-box gold-edge">
+              <strong>Yarış Məsələsi:</strong> Cəmi ən azı $S$ olan ən qısa alt-massivin tapılması (CSES / LeetCode 209).
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> min_subarray.cpp</div></div>
+              <div class="vscode-breadcrumbs">icpc &gt; phase1 &gt; <span>sliding_window.cpp</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span></div>
+                <div class="vscode-code-content"><span class="typ">int</span> <span class="fn">minSubArrayLen</span>(<span class="typ">ll</span> <span class="var">target</span>, <span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">ll</span>&gt;&amp; <span class="var">nums</span>) {
+    <span class="typ">int</span> <span class="var">n</span> = <span class="var">nums</span>.<span class="fn">size</span>(), <span class="var">l</span> = <span class="num">0</span>, <span class="var">best</span> = <span class="num">1e9</span>;
+    <span class="typ">ll</span> <span class="var">sum</span> = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="typ">int</span> <span class="var">r</span> = <span class="num">0</span>; <span class="var">r</span> &lt; <span class="var">n</span>; ++<span class="var">r</span>) {
+        <span class="var">sum</span> += <span class="var">nums</span>[<span class="var">r</span>];
+        <span class="kw">while</span> (<span class="var">sum</span> &gt;= <span class="var">target</span>) {
+            <span class="var">best</span> = <span class="fn">min</span>(<span class="var">best</span>, <span class="var">r</span> - <span class="var">l</span> + <span class="num">1</span>);
+            <span class="var">sum</span> -= <span class="var">nums</span>[<span class="var">l</span>++];
+        }
+    }
+    <span class="kw">return</span> (<span class="var">best</span> == <span class="num">1e9</span> ? <span class="num">0</span> : <span class="var">best</span>);
+}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="icpc-p1-bsearch-ans">
+            <div class="card-header">
+              <span class="card-title">5. Cavab Üzrə İkili Axtarış (Binary Search on Answer)</span>
+              <span class="badge amber">O(N log(Range))</span>
+            </div>
+            <div class="use-case-box gold-edge">
+              <strong>Klassik ICPC Şablonu:</strong> CSES Factory Machines — $k$ məhsulu hazırlamaq üçün tələb olunan minimum ümumi vaxt.
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> factory_machines.cpp</div></div>
+              <div class="vscode-breadcrumbs">icpc &gt; phase1 &gt; <span>bs_answer.cpp</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span></div>
+                <div class="vscode-code-content"><span class="typ">bool</span> <span class="fn">check</span>(<span class="typ">ll</span> <span class="var">time_limit</span>, <span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">ll</span>&gt;&amp; <span class="var">t</span>, <span class="typ">ll</span> <span class="var">k</span>) {
+    <span class="typ">ll</span> <span class="var">products</span> = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="typ">ll</span> <span class="var">m_time</span> : <span class="var">t</span>) {
+        <span class="var">products</span> += (<span class="var">time_limit</span> / <span class="var">m_time</span>);
+        <span class="kw">if</span> (<span class="var">products</span> &gt;= <span class="var">k</span>) <span class="kw">return</span> <span class="kw">true</span>;
+    }
+    <span class="kw">return</span> <span class="kw">false</span>;
+}
+<span class="typ">ll</span> <span class="fn">solveFactory</span>(<span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">ll</span>&gt;&amp; <span class="var">t</span>, <span class="typ">ll</span> <span class="var">k</span>) {
+    <span class="typ">ll</span> <span class="var">low</span> = <span class="num">1</span>, <span class="var">high</span> = <span class="num">1e18</span>, <span class="var">ans</span> = <span class="var">high</span>;
+    <span class="kw">while</span> (<span class="var">low</span> &lt;= <span class="var">high</span>) {
+        <span class="typ">ll</span> <span class="var">mid</span> = <span class="var">low</span> + (<span class="var">high</span> - <span class="var">low</span>) / <span class="num">2</span>;
+        <span class="kw">if</span> (<span class="fn">check</span>(<span class="var">mid</span>, <span class="var">t</span>, <span class="var">k</span>)) { <span class="var">ans</span> = <span class="var">mid</span>; <span class="var">high</span> = <span class="var">mid</span> - <span class="num">1</span>; }
+        <span class="kw">else</span> { <span class="var">low</span> = <span class="var">mid</span> + <span class="num">1</span>; }
+    }
+    <span class="kw">return</span> <span class="var">ans</span>;
+}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="icpc-p1-math">
+            <div class="card-header">
+              <span class="card-title">6. Modulo Qüvvət &amp; Fermat Teoremi ilə Tərs Element</span>
+              <span class="badge">O(log B) Exponent</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> modular_arithmetic.cpp</div></div>
+              <div class="vscode-breadcrumbs">icpc &gt; phase1 &gt; <span>math.cpp</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+                <div class="vscode-code-content"><span class="kw">const</span> <span class="typ">ll</span> <span class="var">MOD</span> = <span class="num">1e9</span> + <span class="num">7</span>;
+<span class="typ">ll</span> <span class="fn">powerMod</span>(<span class="typ">ll</span> <span class="var">base</span>, <span class="typ">ll</span> <span class="var">exp</span>) {
+    <span class="typ">ll</span> <span class="var">res</span> = <span class="num">1</span>; <span class="var">base</span> %= <span class="var">MOD</span>;
+    <span class="kw">while</span> (<span class="var">exp</span> &gt; <span class="num">0</span>) {
+        <span class="kw">if</span> (<span class="var">exp</span> &amp; <span class="num">1</span>) <span class="var">res</span> = (__int128)<span class="var">res</span> * <span class="var">base</span> % <span class="var">MOD</span>;
+        <span class="var">base</span> = (__int128)<span class="var">base</span> * <span class="var">base</span> % <span class="var">MOD</span>;
+        <span class="var">exp</span> &gt;&gt;= <span class="num">1</span>;
+    }
+    <span class="kw">return</span> <span class="var">res</span>;
+}
+<span class="typ">ll</span> <span class="fn">modInverse</span>(<span class="typ">ll</span> <span class="var">n</span>) { <span class="kw">return</span> <span class="fn">powerMod</span>(<span class="var">n</span>, <span class="var">MOD</span> - <span class="num">2</span>); }</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="icpc-p1-dsu">
+            <div class="card-header">
+              <span class="card-title">7. Disjoint Set Union (DSU / Union-Find)</span>
+              <span class="badge green">Amortized O(&alpha;(N))</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> dsu.cpp</div></div>
+              <div class="vscode-breadcrumbs">icpc &gt; phase1 &gt; <span>dsu_structure.cpp</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span></div>
+                <div class="vscode-code-content"><span class="kw">struct</span> <span class="typ">DSU</span> {
+    <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; <span class="var">parent</span>, <span class="var">sz</span>;
+    <span class="fn">DSU</span>(<span class="typ">int</span> <span class="var">n</span>) : <span class="var">parent</span>(<span class="var">n</span> + <span class="num">1</span>), <span class="var">sz</span>(<span class="var">n</span> + <span class="num">1</span>, <span class="num">1</span>) {
+        <span class="fn">iota</span>(<span class="var">parent</span>.<span class="fn">begin</span>(), <span class="var">parent</span>.<span class="fn">end</span>(), <span class="num">0</span>);
+    }
+    <span class="typ">int</span> <span class="fn">find</span>(<span class="typ">int</span> <span class="var">i</span>) {
+        <span class="kw">return</span> (<span class="var">parent</span>[<span class="var">i</span>] == <span class="var">i</span>) ? <span class="var">i</span> : (<span class="var">parent</span>[<span class="var">i</span>] = <span class="fn">find</span>(<span class="var">parent</span>[<span class="var">i</span>]));
+    }
+    <span class="typ">bool</span> <span class="fn">unite</span>(<span class="typ">int</span> <span class="var">i</span>, <span class="typ">int</span> <span class="var">j</span>) {
+        <span class="typ">int</span> <span class="var">root_i</span> = <span class="fn">find</span>(<span class="var">i</span>), <span class="var">root_j</span> = <span class="fn">find</span>(<span class="var">j</span>);
+        <span class="kw">if</span> (<span class="var">root_i</span> == <span class="var">root_j</span>) <span class="kw">return</span> <span class="kw">false</span>;
+        <span class="kw">if</span> (<span class="var">sz</span>[<span class="var">root_i</span>] &lt; <span class="var">sz</span>[<span class="var">root_j</span>]) <span class="fn">swap</span>(<span class="var">root_i</span>, <span class="var">root_j</span>);
+        <span class="var">parent</span>[<span class="var">root_j</span>] = <span class="var">root_i</span>; <span class="var">sz</span>[<span class="var">root_i</span>] += <span class="var">sz</span>[<span class="var">root_j</span>];
+        <span class="kw">return</span> <span class="kw">true</span>;
+    }
+};</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ICPC PHASE 2 -->
+          <h3 class="sub-title" style="color:var(--gold);">Phase 2: Əsas ICPC Sütunları (DP, Qraflar &amp; Seqment Ağacları)</h3>
+
+          <div class="card" id="icpc-p2-dp">
+            <div class="card-header">
+              <span class="card-title">8. Dinamik Proqramlaşdırma: 1D Knapsack &amp; LIS O(N log N)</span>
+              <span class="badge amber">Core DP</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> dp_patterns.cpp</div></div>
+              <div class="vscode-breadcrumbs">icpc &gt; phase2 &gt; <span>knapsack_lis.cpp</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span></div>
+                <div class="vscode-code-content"><span class="com">// 1D Knapsack O(W) memory</span>
+<span class="typ">ll</span> <span class="fn">knapsack</span>(<span class="typ">int</span> <span class="var">W</span>, <span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt;&amp; <span class="var">wt</span>, <span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">ll</span>&gt;&amp; <span class="var">val</span>) {
+    <span class="typ">vector</span>&lt;<span class="typ">ll</span>&gt; <span class="var">dp</span>(<span class="var">W</span> + <span class="num">1</span>, <span class="num">0</span>);
+    <span class="kw">for</span> (<span class="typ">size_t</span> <span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">wt</span>.<span class="fn">size</span>(); ++<span class="var">i</span>)
+        <span class="kw">for</span> (<span class="typ">int</span> <span class="var">w</span> = <span class="var">W</span>; <span class="var">w</span> &gt;= <span class="var">wt</span>[<span class="var">i</span>]; --<span class="var">w</span>)
+            <span class="var">dp</span>[<span class="var">w</span>] = <span class="fn">max</span>(<span class="var">dp</span>[<span class="var">w</span>], <span class="var">dp</span>[<span class="var">w</span> - <span class="var">wt</span>[<span class="var">i</span>]] + <span class="var">val</span>[<span class="var">i</span>]);
+    <span class="kw">return</span> <span class="var">dp</span>[<span class="var">W</span>];
+}
+
+<span class="com">// LIS in O(N log N) with lower_bound</span>
+<span class="typ">int</span> <span class="fn">lengthOfLIS</span>(<span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt;&amp; <span class="var">nums</span>) {
+    <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; <span class="var">tails</span>;
+    <span class="kw">for</span> (<span class="typ">int</span> <span class="var">x</span> : <span class="var">nums</span>) {
+        <span class="kw">auto</span> <span class="var">it</span> = <span class="fn">lower_bound</span>(<span class="var">tails</span>.<span class="fn">begin</span>(), <span class="var">tails</span>.<span class="fn">end</span>(), <span class="var">x</span>);
+        <span class="kw">if</span> (<span class="var">it</span> == <span class="var">tails</span>.<span class="fn">end</span>()) <span class="var">tails</span>.<span class="fn">push_back</span>(<span class="var">x</span>);
+        <span class="kw">else</span> *<span class="var">it</span> = <span class="var">x</span>;
+    }
+    <span class="kw">return</span> <span class="var">tails</span>.<span class="fn">size</span>();
+}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="icpc-p2-graphs">
+            <div class="card-header">
+              <span class="card-title">9. Dijkstra Ən Qısa Yol (priority_queue ilə)</span>
+              <span class="badge">O(M log N) Shortest Path</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> dijkstra.cpp</div></div>
+              <div class="vscode-breadcrumbs">icpc &gt; phase2 &gt; <span>dijkstra.cpp</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span></div>
+                <div class="vscode-code-content"><span class="typ">vector</span>&lt;<span class="typ">ll</span>&gt; <span class="fn">dijkstra</span>(<span class="typ">int</span> <span class="var">src</span>, <span class="typ">int</span> <span class="var">n</span>, <span class="kw">const</span> <span class="typ">vector</span>&lt;<span class="typ">vector</span>&lt;<span class="typ">pair</span>&lt;<span class="typ">int</span>, <span class="typ">ll</span>&gt;&gt;&gt;&amp; <span class="var">adj</span>) {
+    <span class="typ">vector</span>&lt;<span class="typ">ll</span>&gt; <span class="var">dist</span>(<span class="var">n</span> + <span class="num">1</span>, <span class="num">1e18</span>);
+    <span class="typ">priority_queue</span>&lt;<span class="typ">pair</span>&lt;<span class="typ">ll</span>, <span class="typ">int</span>&gt;, <span class="typ">vector</span>&lt;<span class="typ">pair</span>&lt;<span class="typ">ll</span>, <span class="typ">int</span>&gt;&gt;, <span class="typ">greater</span>&lt;<span class="typ">pair</span>&lt;<span class="typ">ll</span>, <span class="typ">int</span>&gt;&gt;&gt; <span class="var">pq</span>;
+    <span class="var">dist</span>[<span class="var">src</span>] = <span class="num">0</span>; <span class="var">pq</span>.<span class="fn">push</span>({<span class="num">0</span>, <span class="var">src</span>});
+    <span class="kw">while</span> (!<span class="var">pq</span>.<span class="fn">empty</span>()) {
+        <span class="kw">auto</span> [<span class="var">d</span>, <span class="var">u</span>] = <span class="var">pq</span>.<span class="fn">top</span>(); <span class="var">pq</span>.<span class="fn">pop</span>();
+        <span class="kw">if</span> (<span class="var">d</span> &gt; <span class="var">dist</span>[<span class="var">u</span>]) <span class="kw">continue</span>;
+        <span class="kw">for</span> (<span class="kw">auto</span>&amp; [<span class="var">v</span>, <span class="var">w</span>] : <span class="var">adj</span>[<span class="var">u</span>]) {
+            <span class="kw">if</span> (<span class="var">dist</span>[<span class="var">u</span>] + <span class="var">w</span> &lt; <span class="var">dist</span>[<span class="var">v</span>]) {
+                <span class="var">dist</span>[<span class="var">v</span>] = <span class="var">dist</span>[<span class="var">u</span>] + <span class="var">w</span>;
+                <span class="var">pq</span>.<span class="fn">push</span>({<span class="var">dist</span>[<span class="var">v</span>], <span class="var">v</span>});
+            }
+        }
+    }
+    <span class="kw">return</span> <span class="var">dist</span>;
+}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="icpc-p2-range">
+            <div class="card-header">
+              <span class="card-title">10. Seqment Ağacı (Segment Tree — Point Update, Range Query)</span>
+              <span class="badge green">O(log N) Dynamic Queries</span>
+            </div>
+            <div class="vscode-window">
+              <div class="vscode-top-tab"><div class="vscode-tab"><span class="vscode-tab-icon">C++</span> segment_tree.cpp</div></div>
+              <div class="vscode-breadcrumbs">icpc &gt; phase2 &gt; <span>segtree.cpp</span></div>
+              <div class="vscode-editor-body">
+                <div class="vscode-gutter"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span></div>
+                <div class="vscode-code-content"><span class="kw">struct</span> <span class="typ">SegTree</span> {
+    <span class="typ">int</span> <span class="var">sz</span>; <span class="typ">vector</span>&lt;<span class="typ">ll</span>&gt; <span class="var">tree</span>;
+    <span class="fn">SegTree</span>(<span class="typ">int</span> <span class="var">n</span>) {
+        <span class="var">sz</span> = <span class="num">1</span>; <span class="kw">while</span> (<span class="var">sz</span> &lt; <span class="var">n</span>) <span class="var">sz</span> *= <span class="num">2</span>;
+        <span class="var">tree</span>.<span class="fn">assign</span>(<span class="num">2</span> * <span class="var">sz</span>, <span class="num">0</span>);
+    }
+    <span class="kw">void</span> <span class="fn">update</span>(<span class="typ">int</span> <span class="var">i</span>, <span class="typ">ll</span> <span class="var">v</span>, <span class="typ">int</span> <span class="var">x</span>, <span class="typ">int</span> <span class="var">lx</span>, <span class="typ">int</span> <span class="var">rx</span>) {
+        <span class="kw">if</span> (<span class="var">rx</span> - <span class="var">lx</span> == <span class="num">1</span>) { <span class="var">tree</span>[<span class="var">x</span>] = <span class="var">v</span>; <span class="kw">return</span>; }
+        <span class="typ">int</span> <span class="var">m</span> = (lx + rx) / <span class="num">2</span>;
+        <span class="kw">if</span> (<span class="var">i</span> &lt; <span class="var">m</span>) <span class="fn">update</span>(<span class="var">i</span>, <span class="var">v</span>, <span class="num">2</span> * <span class="var">x</span> + <span class="num">1</span>, <span class="var">lx</span>, <span class="var">m</span>);
+        <span class="kw">else</span> <span class="fn">update</span>(<span class="var">i</span>, <span class="var">v</span>, <span class="num">2</span> * <span class="var">x</span> + <span class="num">2</span>, <span class="var">m</span>, <span class="var">rx</span>);
+        <span class="var">tree</span>[<span class="var">x</span>] = <span class="var">tree</span>[<span class="num">2</span> * <span class="var">x</span> + <span class="num">1</span>] + <span class="var">tree</span>[<span class="num">2</span> * <span class="var">x</span> + <span class="num">2</span>];
+    }
+    <span class="typ">ll</span> <span class="fn">query</span>(<span class="typ">int</span> <span class="var">l</span>, <span class="typ">int</span> <span class="var">r</span>, <span class="typ">int</span> <span class="var">x</span>, <span class="typ">int</span> <span class="var">lx</span>, <span class="typ">int</span> <span class="var">rx</span>) {
+        <span class="kw">if</span> (<span class="var">lx</span> &gt;= <span class="var">r</span> || <span class="var">l</span> &gt;= <span class="var">rx</span>) <span class="kw">return</span> <span class="num">0</span>;
+        <span class="kw">if</span> (<span class="var">lx</span> &gt;= <span class="var">l</span> &amp;&amp; <span class="var">rx</span> &lt;= <span class="var">r</span>) <span class="kw">return</span> <span class="var">tree</span>[<span class="var">x</span>];
+        <span class="typ">int</span> <span class="var">m</span> = (lx + rx) / <span class="num">2</span>;
+        <span class="kw">return</span> <span class="fn">query</span>(<span class="var">l</span>, <span class="var">r</span>, <span class="num">2</span> * <span class="var">x</span> + <span class="num">1</span>, <span class="var">lx</span>, <span class="var">m</span>) + <span class="fn">query</span>(<span class="var">l</span>, <span class="var">r</span>, <span class="num">2</span> * <span class="var">x</span> + <span class="num">2</span>, <span class="var">m</span>, <span class="var">rx</span>);
+    }
+};</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ICPC PHASE 3 -->
+          <h3 class="sub-title" style="color:var(--gold);">Phase 3: Yarış Taktikası, Scoreboard &amp; Komanda Dinamikası</h3>
+
+          <div class="card" id="icpc-p3-rules">
+            <div class="card-header">
+              <span class="card-title">11. ICPC Cərimələri &amp; "Qoyun Strategiyası"</span>
+              <span class="badge amber">Contest Economics</span>
+            </div>
+            <div class="callout amber">
+              <strong>Cərimə Hesablama Düsturu:</strong><br>
+              <code>Ümumi Cərimə = &sum; (Həll edildiyi dəqiqə + 20 &times; Səhv cəhdlər sayı)</code><br>
+              <em>Həll edilməyən məsələ üçün cərimə yazılmır. Əmin olmadan judge-a kod göndərmək cərimənizi darmadağın edər!</em>
+            </div>
+            <ul class="feature-list">
+              <li><strong>Scoreboard İzləmə (Sheep Strategy):</strong> Məsələlər çətinliyə görə sıralanmır. Liderlər lövhəsində hamının həll etdiyi ən çox yaşıl bayraqlı məsələni birinci tapıb həll edin.</li>
+              <li><strong>Freeze (Dondurma):</strong> Son 1 saatda scoreboard dondurulur, soyuqqanlı şəkildə ən real məsələyə köklənin.</li>
+            </ul>
+          </div>
+
+          <div class="card" id="icpc-p3-complexity">
+            <div class="card-header">
+              <span class="card-title">12. Giriş Ölçüləri ($N$) &rarr; Tələb Olunan Mürəkkəblik Cədvəli</span>
+              <span class="badge">Rule of Thumb</span>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Giriş Ölçüsü ($N$)</th><th>Tələb Olunan Mürəkkəblik</th><th>Uyğun Gələn Alqoritmlər</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>$N \le 10 \dots 11$</td><td>$O(N!)$ və ya $O(N^2 2^N)$</td><td>Tam axtarış, <code>next_permutation</code>, TSP Bitmask DP.</td></tr>
+                <tr><td>$N \le 20 \dots 22$</td><td>$O(2^N \cdot N)$</td><td>Bitmask DP, Meet-in-the-middle.</td></tr>
+                <tr><td>$N \le 400 \dots 500$</td><td>$O(N^3)$</td><td>Floyd-Warshall, 3 iç-içə dövr, İnterval DP.</td></tr>
+                <tr><td>$N \le 3\,000 \dots 5\,000$</td><td>$O(N^2)$</td><td>2D DP, Cütlərin yoxlanması.</td></tr>
+                <tr><td>$N \le 2 \times 10^5$</td><td>$O(N \log N)$ və ya $O(N)$</td><td>Çeşidləmə, Binary Search, DSU, Segment Tree, Dijkstra.</td></tr>
+                <tr><td>$N \le 10^9 \dots 10^{18}$</td><td>$O(\log N)$ və ya $O(1)$</td><td>Sürətli Modulo Qüvvət, Matrix Exponentiation, Riyazi düstur.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card" id="icpc-p3-strategy">
+            <div class="card-header">
+              <span class="card-title">13. Tək Kompüter Dinamikası &amp; 25 Səhifəlik Notebook</span>
+              <span class="badge purple">Team Strategy</span>
+            </div>
+            <ul class="feature-list">
+              <li><strong>3 İnsan, 1 Klaviatura:</strong> Vərəqdə alqoritmin bütün kənar halları (corner cases) yazılmadan klaviaturaya toxunmaq olmaz. Kompüteri yalnız kod yazmağa tam hazır olan üzv tutur. Digər iki üzv yeni məsələləri analiz edir.</li>
+              <li><strong>25 Səhifəlik Çap Notebook-u:</strong> Yarışa aparmağa icazə verilən çap vərəqlərində Dinic Max Flow, Centroid Decomposition, NTT/FFT və Həndəsə şablonları hazır saxlanmalıdır.</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="site-statusbar">
+    <span><b>DSA</b> &bull; C++ STL UNIFIED</span>
+    <span>PSEUDOCODE</span>
+    <span>BIG-O</span>
+    <span>ICPC DIVISION</span>
+    <span class="status-right" data-i18n="status_right">MÖVZULAR ÜZRƏ SƏRBƏST KEÇİD</span>
+  </div>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('scrollProgress').style.width = (winScroll / height) * 100 + '%';
+    });
+
+    const i18n = {
+      az: {
+        brand_title:"DSA & C++ STL", nav_philosophy:"Nəzəriyyə", nav_pseudo_rules:"Psevdokod",
+        nav_stl_deep_dive:"STL Alqoritmləri", nav_ds_section:"Strukturlar", nav_decision:"Qərar Matrisi",
+        nav_icpc_special:"🏆 ICPC Bölməsi", nav_icpc_side_title:"🏆 IX. ICPC Yarış Bölməsi",
+        nav_search:"Axtar...", hub_index:"Bölmələr", hub_search:"Axtar", hub_top:"Yuxarı",
+        nav_dsa_foundations:"I. Əsaslar & Psevdokod", nav_pseudo_examples:"Məsələ → Kod",
+        nav_pseudo_tips:"Qızıl Qaydalar", nav_complexity_section:"II. Mürəkkəblik Analizi",
+        nav_complexity:"Big-O Cədvəli", nav_searching_section:"III. Axtarış Alqoritmləri",
+        nav_lsearch:"Linear Search", nav_bsearch:"Binary Search",
+        nav_sorting_section:"IV. Çeşidləmə Alqoritmləri", nav_bsort:"Bubble Sort",
+        nav_se_in:"Selection & Insertion", nav_ds_overview:"Strukturların Xəritəsi",
+        nav_vector:"vector", nav_list:"list & deque", nav_adaptors:"Stack, Queue, Heap",
+        nav_trees:"Map, Set, Hash", nav_stl_section:"VI. C++ STL Alqoritmləri",
+        nav_stl_concepts:"STL Konseptləri", nav_sort_search:"Çeşidləmə & Axtarış",
+        nav_modifying:"Modifikasiya", nav_searching:"Axtarış", nav_sorting:"Çeşidləmə",
+        heroTitle:"DSA və C++ STL:<br><span>Konsepsiyadan Realizasiyaya</span>",
+        heroLead:"Tək bir C++ sintaksis bələdçisi deyil; alqoritmik təfəkkürü (psevdokod, asimptotik analiz, xətti və qeyri-xətti məlumat strukturları) öyrənib, onları C++ Standart Kitabxanası (STL) ilə optimallaşdırma platformasıdır.",
+        stat_dsa:"DSA Məntiqi", stat_pseudo:"Psevdokod", stat_ds:"Strukturlar", stat_stl:"C++ STL Gücü",
+        philo_title:"DSA və C++ STL Arasındakı Əlaqə", philo_callout_title:"Əsas Filosofiya:",
+        philo_callout_body:"DSA (Məlumat Strukturları və Alqoritmlər) problemin həll formuludur: 'Bu məsələ üçün massiv, əlaqəli siyahı, yoxsa qırmızı-qara ağac lazımdır?'. C++ STL isə bu nəzəri strukturların ən yüksək optimizasiya ilə sıfırdan yazılmadan istifadə edilə bilən peşəkar kod təcəssümüdür. Biri olmadan digərini dərindən anlamaq mümkün deyil.",
+        philo_extra_title:"Öyrənmə yolu:", philo_extra_body:" Əvvəlcə məntiqi (psevdokod) qurun → mürəkkəbliyi qiymətləndirin (Big-O) → sadə axtarış/çeşidləmə alqoritmlərini əl ilə yazın → uyğun məlumat strukturunu seçin → nəhayət STL-in hazır, optimallaşdırılmış versiyasından istifadə edin.",
+        pseudo_title:"Psevdokod (Pseudocode) Yazma Bacarığının İnkişafı",
+        pseudo_intro:"Psevdokod — proqramlaşdırma dilinin sintaksis qaydalarına bağlı qalmadan alqoritmin məntiqini insan dilində aydın və sistemli şəkildə ifadə etməkdir. Müsahibələrdə və sistem dizaynında ideyanı kodlaşdırmazdan öncə təsdiqləməyin yeganə yoludur.",
+        pseudo_standards_title:"1. Standart Psevdokod Qaydaları və Konvensiyaları",
+        rule_flow_title:"1. İdarəetmə Axını (Control Flow)", rule_flow_desc:"Açar sözləri böyük hərflərlə yazın: IF, THEN, ELSE, WHILE, FOR, REPEAT-UNTIL, RETURN.",
+        rule_assign_title:"2. Mənimsətmə və Şərtlər", rule_assign_desc:"Dəyər mənimsətmək üçün ← və ya := istifadə edin (məs: min ← A[0]). Bərabərlik üçün == və ya equals yazın.",
+        rule_indent_title:"3. İndentasiya (Abzas)", rule_indent_desc:"Mötərizələr {} əvəzinə abzaslardan istifadə edərək dövr və şərt bloklarını vizual olaraq fərqləndirin.",
+        rule_io_title:"4. Giriş / Çıxış (I/O)", rule_io_desc:"Verilənləri oxumaq və ya nəticəni qaytarmaq üçün INPUT, READ, PRINT və ya OUTPUT fellərini seçin.",
+        pseudo_steps_title:"2. Məsələ → Psevdokod → C++ STL Keçidi",
+        ex_title:"Nümunə: Massivdə Ən Böyük Ədədin Tapılması", badge_method:"Nəzəriyyədən Koda",
+        badge_fund:"Fundamental Sorts", badge_master:"Master Summary",
+        step1_label:"Addım 1: İdeyanın sözlə ifadəsi:", step1_desc:"İlk elementi ən böyük qəbul edirik. Digər bütün elementləri gəzərək, qarşılaşdığımız element əgər indiki maksimumdan böyükdürsə, maksimumu yeniləyirik.",
+        pseudo_best_practices_title:"3. Psevdokod Yazarkən Edilən 4 Səhv və Həlli",
+        err1_title:"Həddindən artıq dil sintaksisinə bağlanmaq:", err1_desc:"<code>#include &lt;vector&gt;</code>, <code>std::cout</code> yazmaq düzgün deyil. Psevdokod istənilən dildə anlaşılan olmalıdır.",
+        err2_title:"Çox qeyri-müəyyən yazmaq:", err2_desc:"<em>'Massivi çeşidlə və cavabı tap'</em> bir alqoritm deyil, istəkdir. Şərtləri və addımları mütləq göstərin.",
+        err3_title:"Sərhəd şərtlərini unutmaq:", err3_desc:"Giriş massivinin boş olması və ya axtarılan elementin tapılmaması vəziyyətlərini həmişə nəzərə alın.",
+        err4_title:"İndeksləmə aydınlığı:", err4_desc:"Massivin 0-dan və ya 1-dən başladığını alqoritmin başında dəqiqləşdirin.",
+        comp_title:"Zaman və Yaddaş Mürəkkəbliyi (Big-O)", comp_exp_title:"Big-O nədir və niyə vacibdir?",
+        comp_exp_desc:"Big-O notasiyası alqoritmin giriş ölçüsü böyüdükcə performansının necə dəyişdiyini göstərir. O, \"ən pis hal\" davranışını təsvir edir və sabit amilləri nəzərə almır — yalnız böyümə sürətini.",
+        comp_o1:"<strong>O(1)</strong> — Sabit vaxt: ölçüdən asılı deyil (məs: massivdən indekslə oxuma).",
+        comp_o_log:"<strong>O(log n)</strong> — Loqarifmik: hər addımda axtarış sahəsi yarıya düşür (Binary Search).",
+        comp_o_n:"<strong>O(n)</strong> — Xətti: bütün elementləri bir dəfə gəzir (Linear Search).",
+        comp_o_nlog:"<strong>O(n log n)</strong> — Effektiv çeşidləmə (std::sort, Merge Sort).",
+        comp_o_n2:"<strong>O(n²)</strong> — Kvadrat: hər element digər hər elementlə müqayisə olunur (Bubble, Selection).",
+        comp_th_algo:"Alqoritm", comp_th_best:"Ən Yaxşı Hal", comp_th_avg:"Orta Hal",
+        comp_th_worst:"Ən Pis Hal", comp_th_space:"Əlavə Yaddaş",
+        searching_title:"Axtarış Alqoritmləri", lsearch_title:"1. Linear Search (Xətti Axtarış)",
+        lsearch_desc:"<strong>Məntiq:</strong> Massivi soldan sağa bir-bir gəzir. Hədəf tapılana və ya sona çatana qədər davam edir. Çeşidlənməmiş massivlərdə yeganə sadə seçimdir.",
+        lsearch_use:"Kiçik massivlər, çeşidlənməmiş məlumat, və ya yalnız bir dəfə axtarış lazım olduqda.",
+        bsearch_title:"2. Binary Search (İkili Axtarış)",
+        bin_search_desc:"<strong>Şərt:</strong> Yalnız <strong>çeşidlənmiş (sorted)</strong> ardıcıllıqlarda işləyir. Hər addımda massivin ortadakı elementini hədəflə müqayisə edir və axtarış sahəsini yarıya endirir.",
+        bsearch_use:"Böyük çeşidlənmiş massivlərdə tez axtarış, lower_bound/upper_bound ilə diapazon sorğuları.",
+        sorting_title:"Çeşidləmə Alqoritmləri", bsort_title:"1. Bubble Sort (Qabarcıqlı Çeşidləmə)",
+        bubble_desc:"<strong>Məntiq:</strong> Qonşu elementlər cüt-cüt müqayisə edilir və əgər soldakı sağdakından böyükdürsə, yerləri dəyişdirilir (swap). Hər keçiddə ən böyük element massivin sonuna qabarcıq kimi qalxır.",
+        bubble_use:"Tədris məqsədi, çox kiçik massivlər, və ya artıq demək olar ki, çeşidlənmiş massivlər (optimallaşdırılmış versiya).",
+        se_in_title:"2. Selection & Insertion Sort",
+        select_insert_desc:"<strong>Selection Sort:</strong> Hər addımda massivin çeşidlənməmiş hissəsindən ən kiçik elementi tapır və başa qoyur. Yaddaşa ən az yazma (swap) edən alqoritmdir.<br><strong>Insertion Sort:</strong> Hər elementi özündən əvvəlki çeşidlənmiş hissədə uyğun yerə daxil edir. Kiçik və ya qismən çeşidlənmiş massivlərdə çox sürətlidir.",
+        se_in_use:"Selection: yazma əməliyyatı bahalı olduqda. Insertion: online çeşidləmə, demək olar ki, çeşidlənmiş məlumat, və ya n &lt; 50 olduqda.",
+        ds_title:"Məlumat Strukturları və C++ STL Qarşılığı",
+        ds_intro:"Hər bir STL konteyneri kompüter elmlərindəki xüsusi bir məlumat strukturunun birbaşa realizasiyasıdır.",
+        th_structure:"DSA Nəzəri Quruluşu", th_memory:"C++ STL Realizasiyası",
+        th_strengths:"Əsas Güclü Tərəfi", th_complexity:"Əsas Mürəkkəblik",
+        ds_t1:"Dinamik Bitişik Massiv", ds_s1:"Sürətli indeksləşmə, cache-friendly", ds_c1:"Giriş O(1), append amort. O(1)",
+        ds_t2:"İkiistiqamətli Əlaqəli Siyahı", ds_s2:"İteratorla O(1) araya daxil etmə", ds_c2:"Axtarış O(n), silmə/əlavə O(1)",
+        ds_t3:"Seqmentli Dinamik Bufer", ds_s3:"Həm başdan, həm sondan sürətli əlavə", ds_c3:"Giriş O(1), hər iki uc O(1)",
+        ds_t4:"LIFO (Last In First Out)", ds_s4:"Geri alma (Undo) və rekursiya simulyasiyası", ds_c4:"push/pop/top O(1)",
+        ds_t5:"FIFO (First In First Out)", ds_s5:"Növbə prosesi, BFS qraf axtarışı", ds_c5:"push/pop/front O(1)",
+        ds_t6:"Max/Min Heap (Piramida)", ds_s6:"Daim ən böyük/kiçik elementi vermək", ds_c6:"top O(1), push/pop O(log n)",
+        ds_t7:"Balanslaşdırılmış Ağac (Red-Black)", ds_s7:"Həmişə çeşidlənmiş unikal açarlar", ds_c7:"Axtarış/əlavə O(log n)",
+        ds_t8:"Həş-Cədvəl (Hash Table)", ds_s8:"Ən sürətli açar-dəyər axtarışı", ds_c8:"Orta O(1), ən pis O(n)",
+        c_vec_title:"1. Dinamik Massiv → std::vector",
+        vec_f1:"Yaddaşda ardıcıl (contiguous) saxlanılır, CPU cache xətlərindən maksimal istifadə edir.",
+        vec_f2:"İndekslə təsadüfi müraciət: O(1).", vec_f3:"Sona əlavə etmək (<code>push_back</code>): Amortizasiyalı O(1).",
+        vec_f4:"Ortaya əlavə və ya silmə: O(n) elementlərin sürüşdürülməsi tələb olunur.",
+        vec_use:"Default konteyner; massiv lazım olan demək olar ki, bütün hallarda ilk seçim.",
+        c_list_title:"2. Əlaqəli Siyahılar → std::list & std::deque",
+        list_f1_t:"std::list:", list_f1_d:"Qovşaqlar (nodes) vasitəsilə qurulan ikiqat əlaqəli siyahı. İndekslə oxumaq yoxdur, amma mövqe bilindikdə araya daxil etmək O(1)-dir.",
+        deque_f1_t:"std::deque:", deque_f1_d:"Bloklara bölünmüş bufer. Həm əvvəldən, həm də sondan sürətli O(1) əməliyyat aparmağa imkan verir.",
+        list_use:"list: tez-tez araya daxil etmə/silmə. deque: hər iki ucda əməliyyat (məsələn, sürüşən pəncərə).",
+        c_adapt_title:"3. DSA Adaptorları: stack, queue, priority_queue",
+        c_adapt_desc:"Adaptorlar mövcud ardıcıl strukturların üzərində məhdudlaşdırılmış xüsusi qaydalar (LIFO, FIFO, Heap) tətbiq edir.",
+        adapt_use:"stack: undo, DFS, mötərizə yoxlaması. queue: BFS, task növbəsi. priority_queue: Dijkstra, Top-K, event scheduling.",
+        c_assoc_title:"4. Ağaclar və Həş-Cədvəllər: std::map & std::unordered_map",
+        assoc_use:"map/set: çeşidlənmiş açarlar, diapazon sorğuları. unordered_map: maksimum axtarış sürəti, sıra önəmsizdirsə.",
+        stl_concepts_card_title:"STL Alqoritmlərinin Daxili Məntiqi",
+        stl_concepts_desc:"STL alqoritmləri konteynerlərdən tamamilə təcrid olunmuş şəkildə işləyir. Onlar məlumatı birbaşa konteynerdən deyil, <strong>İteratorlar</strong> vasitəsilə <code>[begin, end)</code> yarım-açıq intervalı şəklində qəbul edirlər.",
+        stl_concept_1_title:"1. std::sort → Introsort Hibrid Alqoritmi:",
+        stl_concept_1_desc:"std::sort tək bir alqoritm deyil. O, Quick Sort ilə başlayır, rekursiya dərinliyi 2*log(n) həddini aşdıqda Heap Sort-a keçir, alt-massivlər 16 elementdən kiçik olduqda isə Insertion Sort-a keçir.",
+        stl_concept_2_title:"2. İkili Axtarışın 4 Forması:",
+        stl_concept_2_desc:"<code>binary_search</code> yalnız mövcudluğu bildirir. <code>lower_bound</code> ≥, <code>upper_bound</code> &gt;, <code>equal_range</code> isə təkrarlananların intervalını qaytarır.",
+        stl_concept_3_title:"3. Erase-Remove İdiomu:",
+        stl_concept_3_desc:"<code>std::remove</code> ölçünü kiçiltmir. Saxlanılacaq elementləri irəli sürüşdürür; fiziki silinmə üçün <code>v.erase()</code> lazımdır.",
+        stl_concept_4_title:"4. Strict Weak Ordering:",
+        stl_concept_4_desc:"Müqayisə funksiyaları yalnız <code>a &lt; b</code> prinsipinə tabe olmalıdır. <code>a &lt;= b</code> yazmaq undefined behavior yaradır.",
+        stl_lib_title:"<algorithm> Kitabxanasının İstifadəsi",
+        erase_rem_title:"Erase-Remove İdiomu və digər modifikasiyalar",
+        decision_title:"DSA → C++ STL Qərar Matrisi",
+        th_need:"Tələb və ya Məsələnin Xüsusiyyəti", th_recommended:"Seçilməli STL Konteyneri",
+        dec_1:"İndekslə sürətli oxuma, əsasən sona əlavə", dec_2:"Mövqe bilindikdə araya sürətli əlavə/silmə",
+        dec_3:"Həm əvvəldən, həm sondan tez-tez əlavə etmək", dec_4:"Təkrarlanmayan və həmişə çeşidlənmiş açarlar",
+        dec_5:"Açar-Dəyər cütü və çeşidli nizam", dec_6:"Maksimal axtarış sürəti (sıra önəmli deyil)",
+        dec_7:"LIFO (Geri alma / Rekursiya simulyasiyası)", dec_8:"FIFO (Növbə sistemi, Qrafda BFS axtarışı)",
+        dec_9:"Daim ən böyük/kiçik elementi çəkmək (Greedy, Dijkstra)",
+        usecase_label:"İstifadə halları:",
+        search_1:"1. Psevdokod", search_7:"2. Big-O", search_linear:"3. Linear Search",
+        search_5:"4. Binary Search", search_3:"5. Bubble Sort", search_4:"6. Selection & Insertion",
+        search_8:"7. std::vector", search_9:"8. list & deque", search_10:"9. Stack, Queue, PQ",
+        search_11:"10. Map, Set, Hash", search_6:"11. STL Algorithms", search_13:"12. Decision Matrix",
+        status_right:"MÖVZULAR ÜZRƏ SƏRBƏST KEÇİD",
+        icpc_main_title:"IX. ICPC Yarış Bölməsi & Alqoritmik Hazırlıq Sistemi",
+        icpc_callout_title:"ICPC Xüsusi Bölməsi Nədir?",
+        icpc_callout_desc:"Bu bölmə klassik fundamental DSA-dan fərqli olaraq, birbaşa universitetdaxili seçmə və regional ICPC yarışlarında vaxt, cərimə xalları və mürəkkəblik limitləri altında qələbə qazanmaq üçün tələb olunan xüsusi yarış texnikalarını (Phase 0 – Phase 3) təqdim edir."
+      },
+      en: {
+        brand_title:"DSA & C++ STL", nav_philosophy:"Theory", nav_pseudo_rules:"Pseudocode",
+        nav_stl_deep_dive:"STL Algorithms", nav_ds_section:"Structures", nav_decision:"Decision Matrix",
+        nav_icpc_special:"🏆 ICPC Division", nav_icpc_side_title:"🏆 IX. ICPC Division",
+        nav_search:"Search...", hub_index:"Index", hub_search:"Search", hub_top:"Top",
+        nav_dsa_foundations:"I. Foundations & Pseudocode", nav_pseudo_examples:"Problem → Code",
+        nav_pseudo_tips:"Core Rules", nav_complexity_section:"II. Complexity Analysis",
+        nav_complexity:"Big-O Table", nav_searching_section:"III. Searching Algorithms",
+        nav_lsearch:"Linear Search", nav_bsearch:"Binary Search",
+        nav_sorting_section:"IV. Sorting Algorithms", nav_bsort:"Bubble Sort",
+        nav_se_in:"Selection & Insertion", nav_ds_overview:"Data Structures Map",
+        nav_vector:"vector", nav_list:"list & deque", nav_adaptors:"Stack, Queue, Heap",
+        nav_trees:"Map, Set, Hash", nav_stl_section:"VI. C++ STL Algorithms",
+        nav_stl_concepts:"STL Concepts", nav_sort_search:"Sorting & Searching",
+        nav_modifying:"Modifying", nav_searching:"Searching", nav_sorting:"Sorting",
+        heroTitle:"DSA & C++ STL:<br><span>From Concept to Production</span>",
+        heroLead:"More than just a C++ syntax cheatsheet; this is an integrated platform for mastering algorithmic problem solving (pseudocode, asymptotic complexity, linear & non-linear data structures) and their production-grade C++ STL implementations.",
+        stat_dsa:"DSA Logic", stat_pseudo:"Pseudocode", stat_ds:"Structures", stat_stl:"C++ STL Power",
+        philo_title:"Bridging DSA Theory and C++ STL", philo_callout_title:"Core Philosophy:",
+        philo_callout_body:"DSA (Data Structures and Algorithms) is the mathematical blueprint: 'Does this problem call for an array, a doubly linked list, or a red-black balanced tree?'. The C++ Standard Template Library (STL) is the battle-tested, zero-overhead industrial realization of these structures. Mastering one without the other is incomplete.",
+        philo_extra_title:"Learning path:", philo_extra_body:" First build the logic (pseudocode) → evaluate complexity (Big-O) → implement simple search/sort by hand → choose the right data structure → finally use the production-ready optimized STL version.",
+        pseudo_title:"Mastering Pseudocode Writing",
+        pseudo_intro:"Pseudocode is an informal, human-readable description of an algorithm that remains free from the syntactical baggage of programming languages. It allows engineers to plan, communicate, and verify algorithms before writing code.",
+        pseudo_standards_title:"1. Pseudocode Standards and Conventions",
+        rule_flow_title:"1. Control Flow", rule_flow_desc:"Capitalize flow directives: IF, THEN, ELSE, WHILE, FOR, REPEAT-UNTIL, RETURN.",
+        rule_assign_title:"2. Assignment & Equality", rule_assign_desc:"Use ← or := for variable assignment (e.g., min ← A[0]). Use == or equals for comparison.",
+        rule_indent_title:"3. Strict Indentation", rule_indent_desc:"Use clean whitespace indentation instead of curly braces {} to establish hierarchy and scope clearly.",
+        rule_io_title:"4. Input & Output", rule_io_desc:"Use explicit verbs such as INPUT, READ, PRINT, or OUTPUT for clarity.",
+        pseudo_steps_title:"2. The Pipeline: Problem → Pseudocode → C++ STL",
+        ex_title:"Example: Locating the Maximum Element in an Array", badge_method:"Theory to Code",
+        badge_fund:"Fundamental Sorts", badge_master:"Master Summary",
+        step1_label:"Step 1: Conceptualization:", step1_desc:"Assume the first item is the global maximum. Linearly inspect the rest of the collection; whenever a larger item is encountered, update the recorded maximum.",
+        pseudo_best_practices_title:"3. Four Common Pseudocode Mistakes & Fixes",
+        err1_title:"Language syntax leakage:", err1_desc:"Avoid writing <code>#include &lt;vector&gt;</code> or <code>std::cout</code>. Pseudocode must be language-agnostic.",
+        err2_title:"Excessive ambiguity:", err2_desc:"Writing <em>'Sort the array and find answer'</em> is an intent, not an algorithm. Specify loops and conditions.",
+        err3_title:"Ignoring boundary conditions (edge cases):", err3_desc:"Always account for empty collections, single-element structures, and targets that do not exist.",
+        err4_title:"Ambiguous array indexing:", err4_desc:"Explicitly declare whether your algorithm assumes 0-based or 1-based indexing at the beginning.",
+        comp_title:"Time & Space Complexity Reference (Big-O)", comp_exp_title:"What is Big-O and why does it matter?",
+        comp_exp_desc:"Big-O notation describes how an algorithm's performance scales as the input size grows. It captures worst-case growth rate and ignores constant factors — only the asymptotic rate matters.",
+        comp_o1:"<strong>O(1)</strong> — Constant time: independent of size (e.g., indexed array access).",
+        comp_o_log:"<strong>O(log n)</strong> — Logarithmic: search space halves each step (Binary Search).",
+        comp_o_n:"<strong>O(n)</strong> — Linear: visit every element once (Linear Search).",
+        comp_o_nlog:"<strong>O(n log n)</strong> — Efficient sorting (std::sort, Merge Sort).",
+        comp_o_n2:"<strong>O(n²)</strong> — Quadratic: every element compared with every other (Bubble, Selection).",
+        comp_th_algo:"Algorithm", comp_th_best:"Best Case", comp_th_avg:"Average Case",
+        comp_th_worst:"Worst Case", comp_th_space:"Auxiliary Space",
+        searching_title:"Searching Algorithms", lsearch_title:"1. Linear Search",
+        lsearch_desc:"<strong>Logic:</strong> Scan the array from left to right one by one until the target is found or the end is reached. The only simple option for unsorted data.",
+        lsearch_use:"Small arrays, unsorted data, or one-off lookups.",
+        bsearch_title:"2. Binary Search",
+        bin_search_desc:"<strong>Requirement:</strong> Operates strictly on <strong>sorted</strong> sequences. Repeatedly inspects the midpoint element, halving the remaining search space with each comparison.",
+        bsearch_use:"Fast lookup on large sorted arrays; range queries via lower_bound/upper_bound.",
+        sorting_title:"Sorting Algorithms", bsort_title:"1. Bubble Sort",
+        bubble_desc:"<strong>Logic:</strong> Linearly scan adjacent pairs and swap them if out of order. With each full pass, the largest remaining unsorted value 'bubbles up' to its final index at the back.",
+        bubble_use:"Teaching, very small arrays, or nearly-sorted data (optimized variant).",
+        se_in_title:"2. Selection & Insertion Sort",
+        select_insert_desc:"<strong>Selection Sort:</strong> Repeatedly finds the smallest item in the unsorted suffix and swaps it to the front (minimizes memory writes).<br><strong>Insertion Sort:</strong> Progressively places each new element into its correct sorted prefix position (fast on small or partially-sorted ranges).",
+        se_in_use:"Selection: when writes are expensive. Insertion: online sorting, nearly-sorted data, or n &lt; 50.",
+        ds_title:"Data Structures & Their Concrete C++ STL Counterparts",
+        ds_intro:"Every container in the C++ Standard Template Library directly implements a canonical abstract data structure from computer science.",
+        th_structure:"DSA Theoretical Model", th_memory:"C++ STL Realization",
+        th_strengths:"Core Architectural Advantage", th_complexity:"Key Asymptotic Complexity",
+        ds_t1:"Dynamic Contiguous Array", ds_s1:"O(1) indexing, maximum cache-locality", ds_c1:"Access O(1), append amort. O(1)",
+        ds_t2:"Doubly Linked List", ds_s2:"O(1) middle node insert/delete with iterator", ds_c2:"Search O(n), insert/erase O(1)",
+        ds_t3:"Segmented Chunk Buffer", ds_s3:"Fast O(1) mutations at both ends", ds_c3:"Access O(1), both ends O(1)",
+        ds_t4:"LIFO Container Adaptor", ds_s4:"Last In, First Out (DFS, parsing, undo)", ds_c4:"push/pop/top O(1)",
+        ds_t5:"FIFO Container Adaptor", ds_s5:"First In, First Out (BFS, message buffers)", ds_c5:"push/pop/front O(1)",
+        ds_t6:"Binary Heap (Max/Min)", ds_s6:"Instant access to extreme element (Dijkstra)", ds_c6:"top O(1), push/pop O(log n)",
+        ds_t7:"Red-Black Balanced Search Tree", ds_s7:"Strictly sorted unique keys, range queries", ds_c7:"Search/insert/erase O(log n)",
+        ds_t8:"Hash Table (Buckets)", ds_s8:"Fastest key lookup when order is irrelevant", ds_c8:"Average O(1), worst-case O(n)",
+        c_vec_title:"1. Dynamic Array → std::vector",
+        vec_f1:"Stored contiguously in memory for optimal hardware cache prefetching.",
+        vec_f2:"Direct random access: O(1) via operator[].", vec_f3:"Append at end (<code>push_back</code>): Amortized O(1).",
+        vec_f4:"Middle insertion or deletion: O(n) due to linear element shifting.",
+        vec_use:"Default container; first choice almost whenever an array is needed.",
+        c_list_title:"2. Linked Lists → std::list & std::deque",
+        list_f1_t:"std::list:", list_f1_d:"Heap-allocated doubly linked nodes. Zero random indexing, but O(1) insertion once iterator is positioned.",
+        deque_f1_t:"std::deque:", deque_f1_d:"Segmented chunk buffer. Fast O(1) insertion and deletion at both front and back.",
+        list_use:"list: frequent middle insert/delete. deque: operations at both ends (e.g., sliding window).",
+        c_adapt_title:"3. DSA Adaptors: stack, queue, priority_queue",
+        c_adapt_desc:"Adaptors wrap underlying sequence containers with restricted policies (LIFO, FIFO, or Heap ordering).",
+        adapt_use:"stack: undo, DFS, bracket matching. queue: BFS, task queues. priority_queue: Dijkstra, Top-K, event scheduling.",
+        c_assoc_title:"4. Trees & Hash Tables: std::map & std::unordered_map",
+        assoc_use:"map/set: sorted keys, range queries. unordered_map: maximum lookup speed when order is irrelevant.",
+        stl_concepts_card_title:"Under the Hood: How STL Algorithms Actually Work",
+        stl_concepts_desc:"STL algorithms are completely decoupled from containers. They never touch memory buffers directly; instead, they operate exclusively across half-open iterator ranges <code>[begin, end)</code>.",
+        stl_concept_1_title:"1. std::sort → The Hybrid Introsort Algorithm:",
+        stl_concept_1_desc:"std::sort is not pure Quick Sort. It starts as Quick Sort, switches to Heap Sort if the recursion depth exceeds 2*log(n) (guaranteeing O(n log n) worst-case), and finishes with Insertion Sort once partitions fall below 16 elements.",
+        stl_concept_2_title:"2. The Four Flavors of Binary Search:",
+        stl_concept_2_desc:"<code>std::binary_search</code> only returns a boolean. <code>std::lower_bound</code> finds the first element ≥ target; <code>std::upper_bound</code> finds the first element > target; <code>std::equal_range</code> returns the exact subrange of all duplicate matches.",
+        stl_concept_3_title:"3. The Erase-Remove Idiom:",
+        stl_concept_3_desc:"<code>std::remove</code> cannot alter container capacity because iterators cannot reallocate memory. It merely shifts matching elements backward and returns a past-the-end iterator. You must call <code>v.erase()</code> to resize.",
+        stl_concept_4_title:"4. Strict Weak Ordering:",
+        stl_concept_4_desc:"Comparison lambdas passed into STL algorithms must follow strict weak ordering (return true only for <code>a &lt; b</code>). Writing <code>a &lt;= b</code> violates irreflexivity and causes undefined behavior.",
+        stl_lib_title:"Standard &lt;algorithm&gt; Utilities",
+        erase_rem_title:"Erase-Remove Idiom & Other Modifications",
+        decision_title:"DSA → C++ STL Container Decision Matrix",
+        th_need:"Workload Requirement / Access Pattern", th_recommended:"Recommended STL Container",
+        dec_1:"Fast random access by index, append at tail", dec_2:"Frequent insert/delete in middle with iterator stability",
+        dec_3:"Frequent pushes and pops at both front and back", dec_4:"Unique keys maintained in sorted order",
+        dec_5:"Key-value associations sorted by key", dec_6:"Maximum throughput lookup (ordering irrelevant)",
+        dec_7:"LIFO pattern (undo history, DFS traversal)", dec_8:"FIFO pattern (task queues, BFS traversal)",
+        dec_9:"Always extract highest or lowest priority item",
+        usecase_label:"Use cases:",
+        search_1:"1. Pseudocode", search_7:"2. Big-O", search_linear:"3. Linear Search",
+        search_5:"4. Binary Search", search_3:"5. Bubble Sort", search_4:"6. Selection & Insertion",
+        search_8:"7. std::vector", search_9:"8. list & deque", search_10:"9. Stack, Queue, PQ",
+        search_11:"10. Map, Set, Hash", search_6:"11. STL Algorithms", search_13:"12. Decision Matrix",
+        status_right:"INTERACTIVE TOPIC BROWSER",
+        icpc_main_title:"IX. ICPC Division & Algorithmic Competition Hub",
+        icpc_callout_title:"What is the ICPC Special Division?",
+        icpc_callout_desc:"Unlike classical academic DSA, this division delivers the specialized speed, penalty management, and high-performance algorithms (Phase 0 through Phase 3) required for campus qualifiers and regional competitions."
+      }
+    };
+
+    let currentLang = 'az';
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang] && i18n[lang][key]) el.innerHTML = i18n[lang][key];
+      });
+      const titleEl = document.getElementById('heroTitle');
+      const leadEl = document.getElementById('heroLead');
+      if (titleEl) titleEl.innerHTML = i18n[lang].heroTitle;
+      if (leadEl) leadEl.innerHTML = i18n[lang].heroLead;
+      document.getElementById('langLabel').textContent = lang === 'az' ? 'AZ / EN' : 'EN / AZ';
+      document.getElementById('modalSearchInput').placeholder = lang === 'az'
+        ? "Bölmə, alqoritm və ya struktur axtarın..."
+        : "Search section, algorithm, or data structure...";
+    }
+    document.getElementById('langToggle').addEventListener('click', () => {
+      setLanguage(currentLang === 'az' ? 'en' : 'az');
+    });
+
+    const searchModal = document.getElementById('searchModal');
+    const openSearchBtn = document.getElementById('openSearchBtn');
+    const hubSearchBtn = document.getElementById('hubSearchBtn');
+    const modalSearchInput = document.getElementById('modalSearchInput');
+    const modalLinksList = document.getElementById('modalLinksList');
+
+    function openModal() {
+      searchModal.classList.add('active');
+      modalSearchInput.value = '';
+      filterLinks('');
+      setTimeout(() => modalSearchInput.focus(), 50);
+    }
+    function closeModal() { searchModal.classList.remove('active'); }
+    openSearchBtn.addEventListener('click', openModal);
+    hubSearchBtn.addEventListener('click', openModal);
+    searchModal.addEventListener('click', (e) => { if (e.target === searchModal) closeModal(); });
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchModal.classList.contains('active') ? closeModal() : openModal();
+      }
+      if (e.key === 'Escape') { closeModal(); closeSidebar(); }
+    });
+    modalSearchInput.addEventListener('input', (e) => filterLinks(e.target.value.toLowerCase()));
+    function filterLinks(query) {
+      modalLinksList.querySelectorAll('li').forEach(item => {
+        item.style.display = item.textContent.toLowerCase().includes(query) ? 'block' : 'none';
+      });
+    }
+    modalLinksList.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeModal()));
+
+    const sidebar = document.getElementById('mainSidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const hubIndexBtn = document.getElementById('hubIndexBtn');
+    function toggleSidebar() {
+      if (window.innerWidth <= 980) {
+        const isOpen = sidebar.classList.toggle('open');
+        sidebarBackdrop.classList.toggle('active', isOpen);
+      } else sidebar.scrollIntoView({ behavior: 'smooth' });
+    }
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      sidebarBackdrop.classList.remove('active');
+    }
+    hubIndexBtn.addEventListener('click', toggleSidebar);
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+    document.querySelectorAll('.sidebar a').forEach(a => {
+      a.addEventListener('click', () => { if (window.innerWidth <= 980) closeSidebar(); });
+    });
+
+    const navLinks = [...document.querySelectorAll('.sidebar a[href^="#"]')];
+    const sections = navLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach(link => link.classList.remove('is-active'));
+        const active = document.querySelector(`.sidebar a[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('is-active');
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+    sections.forEach(section => observer.observe(section));
+
+    document.getElementById('scrollTopBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
